@@ -13,8 +13,13 @@ public class Tablero {
 
     //Constructor: únicamente le pasamos el jugador banca (que se creará desde el menú).
     public Tablero(Jugador banca) {
+        this.banca = banca;
+        generarCasillas();
     }
 
+    public Casilla obtenerCasillaSalida(){
+        return this.posiciones.getFirst().getFirst();
+    }
     
     //Método para crear todas las casillas del tablero. Formado a su vez por cuatro métodos (1/lado).
     private void generarCasillas() {
@@ -36,6 +41,20 @@ public class Tablero {
         Casilla suerte = new Casilla("Suerte", "suerte", 8, null);
         Casilla solar4 = new Casilla("Solar4", "solar", 9, 1000000, null);
         Casilla solar5 = new Casilla("Solar5", "solar", 10, 1200000, null);
+
+        ArrayList<Casilla> lado_sur =  new ArrayList<>();
+        lado_sur.add(salida);
+        lado_sur.add(solar1);
+        lado_sur.add(caja);
+        lado_sur.add(solar2);
+        lado_sur.add(imp1);
+        lado_sur.add(trans1);
+        lado_sur.add(solar3);
+        lado_sur.add(suerte);
+        lado_sur.add(solar4);
+        lado_sur.add(solar5);
+
+        posiciones.add(lado_sur);
     }
 
     //Método para insertar las casillas del lado oeste.
@@ -50,6 +69,21 @@ public class Tablero {
         Casilla solar10 = new Casilla("Solar10", "solar", 18, 1800000, null);
         Casilla caja = new Casilla("Caja", "caja", 19, null);
         Casilla solar11 = new Casilla("Solar11", "solar", 20, 2200000, null);
+
+        ArrayList<Casilla> lado_oeste =  new ArrayList<>();
+        lado_oeste.add(carcel);
+        lado_oeste.add(solar6);
+        lado_oeste.add(serv1);
+        lado_oeste.add(solar7);
+        lado_oeste.add(solar8);
+        lado_oeste.add(trans2);
+        lado_oeste.add(solar9);
+        lado_oeste.add(solar10);
+        lado_oeste.add(caja);
+        lado_oeste.add(solar11);
+
+
+        posiciones.add(lado_oeste);
     }
 
     //Método para insertar las casillas del lado norte.
@@ -64,6 +98,20 @@ public class Tablero {
         Casilla solar16 = new Casilla("Solar16", "solar", 28, 2600000, null);
         Casilla serv2 = new Casilla("Serv2", "servicio", 29, 1500000, null);
         Casilla solar17 = new Casilla("Solar17", "solar", 30, 2800000, null);
+
+        ArrayList<Casilla> lado_norte =  new ArrayList<>();
+        lado_norte.add(parking);
+        lado_norte.add(solar12);
+        lado_norte.add(suerte);
+        lado_norte.add(solar13);
+        lado_norte.add(solar14);
+        lado_norte.add(trans3);
+        lado_norte.add(solar15);
+        lado_norte.add(solar16);
+        lado_norte.add(serv2);
+        lado_norte.add(solar17);
+
+        posiciones.add(lado_norte);
     }
 
     //Método que inserta casillas del lado este.
@@ -78,6 +126,20 @@ public class Tablero {
         Casilla solar21 = new Casilla("Solar21", "solar", 38, 3500000, null);
         Casilla imp2 = new Casilla("Imp2", 39, 200000, null);
         Casilla solar22 = new Casilla("Solar22", "solar", 40, 4000000, null);
+
+        ArrayList<Casilla> lado_este =  new ArrayList<>();
+        lado_este.add(irCarcel);
+        lado_este.add(solar18);
+        lado_este.add(solar19);
+        lado_este.add(caja);
+        lado_este.add(solar20);
+        lado_este.add(trans4);
+        lado_este.add(suerte);
+        lado_este.add(solar21);
+        lado_este.add(imp2);
+        lado_este.add(solar22);
+
+        posiciones.add(lado_este);
     }
 
 

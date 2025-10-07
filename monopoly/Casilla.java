@@ -5,7 +5,6 @@ import java.util.ArrayList;
 
 
 public class Casilla {
-
     //Atributos:
     private String nombre; //Nombre de la casilla
     private String tipo; //Tipo de casilla (Solar, Especial, Transporte, Servicios, Comunidad, Suerte y Impuesto).
@@ -17,6 +16,11 @@ public class Casilla {
     private float hipoteca; //Valor otorgado por hipotecar una casilla
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
 
+    public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
+    private float[] precios_compra;         //longitud 5 para los precios de compra, casa, hotel, piscina, pista de deporte
+    private float[] precios_alquiler;       //longitud 5 para los precios de compra, casa, hotel, piscina, pista de deporte
+    private int nivel;                      // para saber si es casa, hotel....
+
     //Constructores:
     public Casilla() {
     }//Parámetros vacíos
@@ -26,6 +30,7 @@ public class Casilla {
      */
     public Casilla(String nombre, String tipo, int posicion, float valor, Jugador duenho) {
     }
+
 
     /*Constructor utilizado para inicializar las casillas de tipo IMPUESTOS.
     * Parámetros: nombre, posición en el tablero, impuesto establecido y dueño.
@@ -38,6 +43,99 @@ public class Casilla {
      */
     public Casilla(String nombre, String tipo, int posicion, Jugador duenho) {
     }
+
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public int getPosicion() {
+        return posicion;
+    }
+
+    public void setPosicion(int posicion) {
+        this.posicion = posicion;
+    }
+
+    public void setValor(float valor) {
+        this.valor = valor;
+    }
+
+    public Jugador getDuenho() {
+        return duenho;
+    }
+
+    public void setDuenho(Jugador duenho) {
+        this.duenho = duenho;
+    }
+
+    public Grupo getGrupo() {
+        return grupo;
+    }
+
+    public void setGrupo(Grupo grupo) {
+        this.grupo = grupo;
+    }
+
+    public float getHipoteca() {
+        return hipoteca;
+    }
+
+    public void setHipoteca(float hipoteca) {
+        this.hipoteca = hipoteca;
+    }
+
+    public float getImpuesto() {
+        return impuesto;
+    }
+
+    public void setImpuesto(float impuesto) {
+        this.impuesto = impuesto;
+    }
+
+    public ArrayList<Avatar> getAvatares() {
+        return avatares;
+    }
+
+    public void setAvatares(ArrayList<Avatar> avatares) {
+        this.avatares = avatares;
+    }
+
+    public float[] getPrecios_alquiler() {
+        return precios_alquiler;
+    }
+
+    public void setPrecios_alquiler(float[] precios_alquiler) {
+        this.precios_alquiler = precios_alquiler;
+    }
+
+    public float[] getPrecios_compra() {
+        return precios_compra;
+    }
+
+    public void setPrecios_compra(float[] precios_compra) {
+        this.precios_compra = precios_compra;
+    }
+
+    public int getNivel() {
+        return nivel;
+    }
+
+    public void setNivel(int nivel) {
+        this.nivel = nivel;
+    }
+
+
+    //para añadir los precios de compra, casa, hotel, ...
+    public void añadirValoresCompra(float compra, float, );
 
     public String getNombre() {
         return nombre;

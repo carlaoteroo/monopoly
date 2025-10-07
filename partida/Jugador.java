@@ -16,6 +16,9 @@ public class Jugador {
     private int tiradasCarcel; //Cuando está en la carcel, contará las tiradas sin éxito que ha hecho allí para intentar salir (se usa para limitar el numero de intentos).
     private int vueltas; //Cuenta las vueltas dadas al tablero.
     private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
+    private Casilla casilla;
+
+    private static final float fortunaInicial = 15000000;
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
@@ -28,15 +31,89 @@ public class Jugador {
     * que dos avatares tengan mismo ID). Desde este constructor también se crea el avatar.
      */
     public Jugador(String nombre, String tipoAvatar, Casilla inicio, ArrayList<Avatar> avCreados) {
-    this.nombre = nombre;
-    Avatar av = new Avatar();
 
+        for(Avatar av: avCreados ){
+            if(av.obtenerJugador().nombre.equalsIgnoreCase(nombre)) {
+                // nombre no valido, no continuando con el constructor
+                this.nombre = "INVALIDO";
+                return;
+            }
+        }
+
+        this.nombre = nombre;
+        this.avatar = new Avatar(tipoAvatar, this, inicio, avCreados);
+        this.fortuna = fortunaInicial;
+        this.enCarcel = false;
+        this.casilla = inicio;
     }
 
     public String getNombre(){
     return this.nombre;
     }
 
+    public  Casilla getCasilla(){
+        return this.casilla;
+    }
+
+    public float getFortuna(){
+        return this.fortuna;
+    }
+
+    public float getGastos(){
+        return this.gastos;
+    }
+
+    public Avatar getAvatar(){
+        return this.avatar;
+    }
+
+    public boolean getEnCarcel(){
+        return this.enCarcel;
+    }
+
+    public int getTiradasCarcel(){
+        return this.tiradasCarcel;
+    }
+
+    public int getVueltas(){
+        return this.vueltas;
+    }
+
+    public ArrayList<Casilla> getPropiedades(){
+        return this.propiedades;
+    }
+
+    public void setTiradasCarcel(int tiradasCarcel) {
+        this.tiradasCarcel = tiradasCarcel;
+    }
+
+    public void setEnCarcel(boolean enCarcel) {
+        this.enCarcel = enCarcel;
+    }
+
+    public void setAvatar(Avatar avatar) {
+        this.avatar = avatar;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setGastos(float gastos) {
+        this.gastos = gastos;
+    }
+
+    public void setVueltas(int vueltas) {
+        this.vueltas = vueltas;
+    }
+
+    public void setPropiedades(ArrayList<Casilla> propiedades) {
+        this.propiedades = propiedades;
+    }
+
+    public void setCasilla(Casilla casilla) {
+        this.casilla = casilla;
+    }
 
     //Otros métodos:
     //Método para añadir una propiedad al jugador. Como parámetro, la casilla a añadir.
@@ -73,7 +150,8 @@ public class Jugador {
         "\navatar: " + this.avatar.toString()+
         "\nfortuna: " + this.fortuna+
         "\npropiedades: " + this.propiedades.toString() +
-        "\nedificios: " ;
+        "\n hipotecas: " +
+        "\nedificios: ";
     }
 }
 /*    private String nombre; //Nombre del jugador
