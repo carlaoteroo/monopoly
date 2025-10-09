@@ -1,2 +1,5 @@
 # Project exclude paths
+
 /out/
+esqueleto_parte_1.iml
+/.idea/
