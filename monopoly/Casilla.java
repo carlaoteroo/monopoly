@@ -15,6 +15,9 @@ public class Casilla {
     private Grupo grupo; //Grupo al que pertenece la casilla (si es solar).
     private float impuesto; //Cantidad a pagar por caer en la casilla: el alquiler en solares/servicios/transportes o impuestos.
     private float hipoteca; //Valor otorgado por hipotecar una casilla
+
+
+
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
 
     public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
@@ -34,7 +37,7 @@ public class Casilla {
             System.out.println("❗❗Tipo incorrecto introducido en la casilla " + nombre);
             return;
         }
-
+        this.avatares = new  ArrayList<>();
         this.nombre = nombre;
         this.tipo = tipo;
         this.posicion = posicion;
@@ -75,10 +78,26 @@ public class Casilla {
         return valor;
     }
 
+    public String getTipo() {
+        return tipo;
+    }
+
+    public Grupo getGrupo() {
+        return grupo;
+    }
+
+    public void setGrupo(Grupo grupo) {
+        this.grupo = grupo;
+    }
+
+
     public void setHipoteca(float hipoteca) {
         this.hipoteca = hipoteca;
     }
 
+    public ArrayList<Avatar> getAvatares() {
+        return avatares;
+    }
 
     public void anhadirPreciosAlquiler(float alquiler, float casa, float hotel, float piscina, float pista){
         if(!this.tipo.equals("solar")) {

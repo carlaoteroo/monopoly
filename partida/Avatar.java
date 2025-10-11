@@ -53,6 +53,11 @@ public class Avatar {
 
     }
 
+    public String getId() {
+        return id;
+    }
+
+
     public Jugador obtenerJugador(){
         return this.jugador;
     }

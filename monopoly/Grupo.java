@@ -21,12 +21,32 @@ class Grupo {
     * Requiere como parámetros las dos casillas miembro y el color del grupo.
      */
     public Grupo(Casilla cas1, Casilla cas2, String colorGrupo) {
+        this.miembros = new ArrayList<>();
+        this.colorGrupo = colorGrupo;
+        this.miembros.add(cas1);
+        this.miembros.add(cas2);
+        cas1.setGrupo(this);
+        cas2.setGrupo(this);
+        this.numCasillas = 2;
     }
 
     /*Constructor para cuando el grupo está formado por TRES CASILLAS:
     * Requiere como parámetros las tres casillas miembro y el color del grupo.
      */
     public Grupo(Casilla cas1, Casilla cas2, Casilla cas3, String colorGrupo) {
+        this.miembros = new ArrayList<>();
+        this.colorGrupo = colorGrupo;
+        this.miembros.add(cas1);
+        this.miembros.add(cas2);
+        this.miembros.add(cas3);
+        cas1.setGrupo(this);
+        cas2.setGrupo(this);
+        cas3.setGrupo(this);
+        this.numCasillas = 3;
+    }
+
+    public String getColorGrupo() {
+        return colorGrupo;
     }
 
     /* Método que añade una casilla al array de casillas miembro de un grupo.

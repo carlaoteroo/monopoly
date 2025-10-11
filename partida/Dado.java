@@ -15,8 +15,9 @@ public class Dado {
 
     //Tirada aleatoria
     public int hacerTirada() {
-        valor = rand.nextInt(6)+1; //entero entre 1 y 6
-        return valor;
+        this.valor = rand.nextInt(6)+1; //entero entre 1 y 6
+
+        return this.valor;
 
         /*// pilar dos numeros aleatorios entre 1 y 6, permitir meter los números directamente
         Random rand = new Random();

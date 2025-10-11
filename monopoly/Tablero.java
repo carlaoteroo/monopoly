@@ -11,6 +11,7 @@ public class Tablero {
     private ArrayList<ArrayList<Casilla>> posiciones; //Posiciones del tablero: se define como un arraylist de arraylists de casillas (uno por cada lado del tablero).
     private HashMap<String, Grupo> grupos; //Grupos del tablero, almacenados como un HashMap con clave String (será el color del grupo).
     private Jugador banca; //Un jugador que será la banca.
+    static final private int longitudCasillaImprimida = 10;
 
     //Constructor: únicamente le pasamos el jugador banca (que se creará desde el menú).
     public Tablero(Jugador banca) {
@@ -87,7 +88,7 @@ public class Tablero {
         grupos.put("violeta", g3);
         grupos.put("beis", g4);
 
-        ArrayList<Casilla> lado_oeste =  new ArrayList<>(Arrays.asList(carcel, solar6, serv1, solar7, solar8, trans2, solar9, solar10, caja, solar11));
+        ArrayList<Casilla> lado_oeste =  new ArrayList<>(Arrays.asList(carcel, solar6, serv1, solar7, solar8, trans2, solar9, caja, solar10, solar11));
         posiciones.add(lado_oeste);
     }
 
@@ -149,10 +150,95 @@ public class Tablero {
     }
 
 
+    // funcion para obtener el color de una casilla solar
+    private String obtenerColorCasilla(Casilla c) {
+        if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.RESET;
+        String color = c.getGrupo().getColorGrupo();
+        return switch (color) {
+            case "marron" -> Valor.YELLOW;
+            case "azul" -> Valor.CYAN;
+            case "violeta" -> Valor.PURPLE;
+            case "beis" -> Valor.YELLOW;
+            case "rojo" -> Valor.RED;
+            case "amarillo" -> Valor.YELLOW;
+            case "verde" -> Valor.GREEN;
+            case "morado" -> Valor.BLUE;
+            default -> Valor.RESET;
+        };
+
+    };
+
+    // funcion para obtener los avatares en una casilla
+    private String obtenerAvataresEnCasilla(Casilla c){
+        if (c.getAvatares() == null || c.getAvatares().isEmpty()) return "";
+        StringBuilder a = new StringBuilder(" ");
+        for (Avatar av : c.getAvatares()) a.append("&").append(av.getId()); // Asumiendo getId()
+        return a.toString();
+    };
+
+    private String obtenerStringCasilla(Casilla c) {
+        String casilla =
+                c.getNombre() +
+                obtenerAvataresEnCasilla(c);
+        int longitud = casilla.length();
+
+
+        return "|" + obtenerColorCasilla(c) + casilla + " ".repeat(longitudCasillaImprimida - longitud) + Valor.RESET;
+    }
+
     //Para imprimir el tablero, modificamos el método toString().
     @Override
     public String toString() {
-        return ""; //CAMBIAR !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+        {
+            StringBuilder sb = new StringBuilder();
+            int longitud_linea = 11 * longitudCasillaImprimida;
+
+            ArrayList<Casilla> sur = posiciones.get(0);
+            ArrayList<Casilla> oeste = posiciones.get(1);
+            ArrayList<Casilla> norte = posiciones.get(2);
+            ArrayList<Casilla> este = posiciones.get(3);
+
+            // primera linea (norte + irCarcel)
+            sb.append("\n");
+            for (Casilla c: norte) {
+                String s = obtenerStringCasilla(c);
+                sb.append(obtenerStringCasilla(c));
+                longitud_linea += s.length();
+            }
+            Casilla irCarcel = este.getFirst();
+            sb.append(obtenerStringCasilla(irCarcel));
+            sb.append("|");
+
+
+            String linea__ = "_".repeat(longitud_linea);
+
+            sb.append(linea__).append("\n");
+            // este y oeste
+            for (int i = 1; i <= 9; i++) {
+                Casilla izquierda = oeste.get(oeste.size() - i);
+                Casilla derecha = este.get(i);
+                sb.append(obtenerStringCasilla(izquierda))
+                        .append("\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t")
+                        .append(obtenerStringCasilla(derecha))
+                        .append("|\n");
+            }
+
+            // ultima linea (sur + Carcel)
+            Casilla carcel = oeste.getFirst();
+            sb.append(obtenerStringCasilla(carcel));
+            for (Casilla c : sur.reversed()) {
+                sb.append("|")
+                        .append(obtenerColorCasilla(c))
+                        .append(c.getNombre())
+                        .append(obtenerAvataresEnCasilla(c))
+                        .append(Valor.RESET)
+                        .append("\t");
+            }
+            sb.append("|\n");
+
+            return linea__ + sb.toString();
+        }
     }
     
     //Método usado para buscar la casilla con el nombre pasado como argumento:
