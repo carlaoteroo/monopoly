@@ -2,6 +2,7 @@ package monopoly;
 
 import partida.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 
@@ -14,6 +15,8 @@ public class Tablero {
     //Constructor: únicamente le pasamos el jugador banca (que se creará desde el menú).
     public Tablero(Jugador banca) {
         this.banca = banca;
+        this.grupos = new HashMap<>();
+        this.posiciones = new ArrayList<>();
         generarCasillas();
     }
 
@@ -42,18 +45,18 @@ public class Tablero {
         Casilla solar4 = new Casilla("Solar4", "solar", 9, 1000000, null);
         Casilla solar5 = new Casilla("Solar5", "solar", 10, 1200000, null);
 
-        ArrayList<Casilla> lado_sur =  new ArrayList<>();
-        lado_sur.add(salida);
-        lado_sur.add(solar1);
-        lado_sur.add(caja);
-        lado_sur.add(solar2);
-        lado_sur.add(imp1);
-        lado_sur.add(trans1);
-        lado_sur.add(solar3);
-        lado_sur.add(suerte);
-        lado_sur.add(solar4);
-        lado_sur.add(solar5);
+        solar1.anhadirPreciosAlquiler(20000f, 400000f, 2500000f, 500000f, 500000f);
+        solar2.anhadirPreciosAlquiler(40000f, 800000f, 4500000f, 900000f, 900000f);
+        solar3.anhadirPreciosAlquiler(60000f, 1000000f, 5500000f, 1100000f, 1100000f);
+        solar4.anhadirPreciosAlquiler(60000f, 1000000f, 5500000f, 1100000f, 1100000f);
+        solar5.anhadirPreciosAlquiler(80000f, 1250000f, 6000000f, 1200000f, 1200000f);
 
+        Grupo g1 = new Grupo(solar1, solar2, "marron");
+        Grupo g2 = new Grupo(solar3, solar4, solar5, "azul");
+        grupos.put("marron", g1);
+        grupos.put("azul", g2);
+
+        ArrayList<Casilla> lado_sur =  new ArrayList<>(Arrays.asList(salida, solar1, caja, solar2, imp1, trans1, solar3, suerte, solar4, solar5));
         posiciones.add(lado_sur);
     }
 
@@ -70,19 +73,21 @@ public class Tablero {
         Casilla caja = new Casilla("Caja", "caja", 19, null);
         Casilla solar11 = new Casilla("Solar11", "solar", 20, 2200000, null);
 
-        ArrayList<Casilla> lado_oeste =  new ArrayList<>();
-        lado_oeste.add(carcel);
-        lado_oeste.add(solar6);
-        lado_oeste.add(serv1);
-        lado_oeste.add(solar7);
-        lado_oeste.add(solar8);
-        lado_oeste.add(trans2);
-        lado_oeste.add(solar9);
-        lado_oeste.add(solar10);
-        lado_oeste.add(caja);
-        lado_oeste.add(solar11);
+        solar6.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);
+        solar7.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);
+        solar8.anhadirPreciosAlquiler(120000f, 1750000f, 9000000f, 1800000f, 1800000f);
+        solar9.anhadirPreciosAlquiler(140000f, 1850000f, 9500000f, 1900000f, 1900000f);
+        solar10.anhadirPreciosAlquiler(140000f, 1850000f, 9500000f, 1900000f, 1900000f);
+        solar11.anhadirPreciosAlquiler(160000f, 2000000f, 10000000f, 2000000f, 2000000f);
 
+        solar11.setHipoteca(1000000f); // este es el UNICO solar cuya hipoteca no es la mitad de su precio.
 
+        Grupo g3 = new Grupo(solar6, solar7, solar8, "violeta");
+        Grupo g4 = new Grupo(solar9, solar10, solar11,   "beis");
+        grupos.put("violeta", g3);
+        grupos.put("beis", g4);
+
+        ArrayList<Casilla> lado_oeste =  new ArrayList<>(Arrays.asList(carcel, solar6, serv1, solar7, solar8, trans2, solar9, solar10, caja, solar11));
         posiciones.add(lado_oeste);
     }
 
@@ -99,18 +104,19 @@ public class Tablero {
         Casilla serv2 = new Casilla("Serv2", "servicio", 29, 1500000, null);
         Casilla solar17 = new Casilla("Solar17", "solar", 30, 2800000, null);
 
-        ArrayList<Casilla> lado_norte =  new ArrayList<>();
-        lado_norte.add(parking);
-        lado_norte.add(solar12);
-        lado_norte.add(suerte);
-        lado_norte.add(solar13);
-        lado_norte.add(solar14);
-        lado_norte.add(trans3);
-        lado_norte.add(solar15);
-        lado_norte.add(solar16);
-        lado_norte.add(serv2);
-        lado_norte.add(solar17);
+        solar12.anhadirPreciosAlquiler(180000f, 2200000f, 10500000f, 2100000f, 2100000f);
+        solar13.anhadirPreciosAlquiler(180000f, 2200000f, 10500000f, 2100000f, 2100000f);
+        solar14.anhadirPreciosAlquiler(200000f, 2325000f, 11000000f, 2200000f, 2200000f);
+        solar15.anhadirPreciosAlquiler(220000f, 2450000f, 11500000f, 2300000f, 2300000f);
+        solar16.anhadirPreciosAlquiler(220000f, 2450000f, 11500000f, 2300000f, 2300000f);
+        solar17.anhadirPreciosAlquiler(240000f, 2600000f, 12000000f, 2400000f, 2400000f);
 
+        Grupo g6 = new Grupo(solar12, solar13, solar14,"rojo");
+        Grupo g7 = new Grupo(solar15, solar16, solar17,"amarillo");
+        grupos.put("rojo", g6);
+        grupos.put("amarillo", g7);
+
+        ArrayList<Casilla> lado_norte =  new ArrayList<>(Arrays.asList(parking, solar12, suerte, solar13, solar14, trans3, solar15, solar16, serv2, solar17));
         posiciones.add(lado_norte);
     }
 
@@ -127,18 +133,18 @@ public class Tablero {
         Casilla imp2 = new Casilla("Imp2", 39, 200000, null);
         Casilla solar22 = new Casilla("Solar22", "solar", 40, 4000000, null);
 
-        ArrayList<Casilla> lado_este =  new ArrayList<>();
-        lado_este.add(irCarcel);
-        lado_este.add(solar18);
-        lado_este.add(solar19);
-        lado_este.add(caja);
-        lado_este.add(solar20);
-        lado_este.add(trans4);
-        lado_este.add(suerte);
-        lado_este.add(solar21);
-        lado_este.add(imp2);
-        lado_este.add(solar22);
+        solar18.anhadirPreciosAlquiler(260000f, 2750000f, 12750000f, 2550000f, 2550000f);
+        solar19.anhadirPreciosAlquiler(260000f, 2750000f, 12750000f, 2550000f, 2550000f);
+        solar20.anhadirPreciosAlquiler(280000f, 3000000f, 14000000f, 2800000f, 2800000f);
+        solar21.anhadirPreciosAlquiler(350000f, 3250000f, 17000000f, 3400000f, 3400000f);
+        solar22.anhadirPreciosAlquiler(500000f, 4250000f, 20000000f, 4000000f, 4000000f);
 
+        Grupo g8 = new Grupo(solar18, solar19, solar20,"verde");
+        Grupo g9 = new Grupo(solar21, solar22,"morado");
+        grupos.put("verde", g8);
+        grupos.put("morado", g9);
+
+        ArrayList<Casilla> lado_este =  new ArrayList<>(Arrays.asList(irCarcel, solar18, solar19, caja, solar20, trans4, suerte, solar21, imp2, solar22));
         posiciones.add(lado_este);
     }
 

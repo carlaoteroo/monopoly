@@ -11,6 +11,8 @@ class Grupo {
     private String colorGrupo; //Color del grupo
     private int numCasillas; //Número de casillas del grupo.
 
+    //                                                      🛩️🛩️
+    // colores: marron(1,2), azul(3,4,5), morado(6,7,8), beis(9-11), rojo(12-14), amarillo(15-17), verde(18-20), violeta(21,22)
     //Constructor vacío.
     public Grupo() {
     }

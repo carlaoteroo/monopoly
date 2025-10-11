@@ -1,6 +1,7 @@
 package monopoly;
 
 import partida.*;
+
 import java.util.ArrayList;
 
 
@@ -29,113 +30,88 @@ public class Casilla {
     * Parámetros: nombre casilla, tipo (debe ser solar, serv. o transporte), posición en el tablero, valor y dueño.
      */
     public Casilla(String nombre, String tipo, int posicion, float valor, Jugador duenho) {
+        if(!(tipo.equals("solar") || tipo.equals("servicio") || tipo.equals("transporte"))) {
+            System.out.println("❗❗Tipo incorrecto introducido en la casilla " + nombre);
+            return;
+        }
+
+        this.nombre = nombre;
+        this.tipo = tipo;
+        this.posicion = posicion;
+        this.valor = valor;
+        this.duenho = duenho;
+        this.hipoteca = valor / 2;  // esto es cierto para TODOS menos solar11 (por algun motivo)
+        this.precios_compra = Valor.PRECIOS_COMPRA[(posicion - 1) / 10]; // el -1 es para que la casilla 40 no acceda a una posicion que no existe, en vez de esto se podria hacer que la posicion de las casillas empezase en 0 en vez de 1
+        //this.grupo = posicion / 4;
+
     }
+
 
 
     /*Constructor utilizado para inicializar las casillas de tipo IMPUESTOS.
     * Parámetros: nombre, posición en el tablero, impuesto establecido y dueño.
      */
     public Casilla(String nombre, int posicion, float impuesto, Jugador duenho) {
+        this.tipo = "impuesto";
+        this.nombre = nombre;
+        this.posicion = posicion;
+        this.impuesto = impuesto;
+        this.duenho = duenho;
     }
 
     /*Constructor utilizado para crear las otras casillas (Suerte, Caja de comunidad y Especiales):
     * Parámetros: nombre, tipo de la casilla (será uno de los que queda), posición en el tablero y dueño.
      */
     public Casilla(String nombre, String tipo, int posicion, Jugador duenho) {
-    }
-
-
-    public void setNombre(String nombre) {
         this.nombre = nombre;
-    }
-
-    public String getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(String tipo) {
         this.tipo = tipo;
-    }
-
-    public int getPosicion() {
-        return posicion;
-    }
-
-    public void setPosicion(int posicion) {
         this.posicion = posicion;
-    }
-
-    public void setValor(float valor) {
-        this.valor = valor;
-    }
-
-    public Jugador getDuenho() {
-        return duenho;
-    }
-
-    public void setDuenho(Jugador duenho) {
         this.duenho = duenho;
     }
 
-    public Grupo getGrupo() {
-        return grupo;
-    }
+    // borrei todos os setters e getters que non se usan para que non ocupen. cando se necesiten fagoos
 
-    public void setGrupo(Grupo grupo) {
-        this.grupo = grupo;
-    }
-
-    public float getHipoteca() {
-        return hipoteca;
+    public float getValor() {
+        return valor;
     }
 
     public void setHipoteca(float hipoteca) {
         this.hipoteca = hipoteca;
     }
 
-    public float getImpuesto() {
-        return impuesto;
+
+    public void anhadirPreciosAlquiler(float alquiler, float casa, float hotel, float piscina, float pista){
+        if(!this.tipo.equals("solar")) {
+            System.out.println("❗❗Funcion anhadirPreciosAlquiler usada en una casilla que no es un solar, " + this.nombre);
+            return;
+        }
+        this.precios_alquiler = new float[]{alquiler, casa, hotel, piscina, pista};
     }
 
-    public void setImpuesto(float impuesto) {
-        this.impuesto = impuesto;
-    }
 
-    public ArrayList<Avatar> getAvatares() {
-        return avatares;
+    // para imprimir los precios de alquiler y compra
+    public String obtenerPreciosComoString(){
+        return "Valor: " + this.valor + ",\n Alquiler: " + this.precios_alquiler[0] + ",\n" +
+        "Precio casa: " +  this.precios_compra[0] + ",\nPrecio hotel" +  this.precios_alquiler[1] + ",\nPrecio piscina: " + this.precios_compra[2] + ",\nPrecio pista de deportes: " + this.precios_compra[3] + ",\n" +
+        "Alquiler casa: " +  this.precios_alquiler[1] + ",\nAlquiler hotel" +  this.precios_alquiler[2] + ",\nAlquiler piscina: " + this.precios_compra[3] + ",\nAlquiler pista de deportes: " + this.precios_compra[4] + "\n";
     }
-
-    public void setAvatares(ArrayList<Avatar> avatares) {
-        this.avatares = avatares;
-    }
-
-    public float[] getPrecios_alquiler() {
-        return precios_alquiler;
-    }
-
-    public void setPrecios_alquiler(float[] precios_alquiler) {
-        this.precios_alquiler = precios_alquiler;
-    }
-
-    public float[] getPrecios_compra() {
-        return precios_compra;
-    }
-
-    public void setPrecios_compra(float[] precios_compra) {
-        this.precios_compra = precios_compra;
-    }
-
-    public int getNivel() {
-        return nivel;
-    }
-
-    public void setNivel(int nivel) {
-        this.nivel = nivel;
-    }
-
 
     //para añadir los precios de compra, casa, hotel, ...
-    public void añadirValoresCompra(float compra, float, );
+    public void anhadirValoresCompra(float compra, float casa, float hotel, float piscina, float pista_de_deporte){
+        this.precios_compra[0] = compra;
+        this.precios_compra[1] = casa;
+        this.precios_compra[2] = hotel;
+        this.precios_compra[3] = piscina;
+        this.precios_compra[4] = pista_de_deporte;
+    }
+
+    public void anhadirValoresAlquiler(float compra, float casa, float hotel, float piscina, float pista_de_deporte){
+        this.precios_alquiler[0] = compra;
+        this.precios_alquiler[1] = casa;
+        this.precios_alquiler[2] = hotel;
+        this.precios_alquiler[3] = piscina;
+        this.precios_alquiler[4] = pista_de_deporte;
+    }
 
     public String getNombre() {
         return nombre;
@@ -177,7 +153,36 @@ public class Casilla {
     /*Método para mostrar información sobre una casilla.
     * Devuelve una cadena con información específica de cada tipo de casilla.*/
     public String infoCasilla() {
-        return this.nombre + "\nTipo: " + this.tipo + "\nValor:" + this.valor + "\n Posicion: " + this.posicion + "\n Duenho: " + this.duenho;
+        // casillas suerte, irCarcel, caja comunidad no se describen
+
+        String infoCasilla = "{\nTipo: " + this.tipo + ",\n Posicion: " + this.posicion + ",\n";
+        switch (this.tipo){
+            case "solar":
+                infoCasilla += ",\n Duenho: " + this.duenho + this.obtenerPreciosComoString();
+                break;
+            case "especial":
+                break;
+            case "transporte":
+                StringBuilder jugadores = new StringBuilder();
+                for(Avatar av: this.avatares){
+                    jugadores.append(av.obtenerJugador().getNombre()).append(", ");
+                }
+                infoCasilla += ",\nbote: " + this.valor + ",\njugadores: " + jugadores + "\n";
+                break;
+            case "servicio":
+                break;
+            case "comunidad":
+                break;
+            case "suerte":
+                break;
+            case "impuesto":
+                infoCasilla += "a pagar: " + this.impuesto + "\n";
+                break;
+        }
+        infoCasilla += "}";
+        //(Solar, Especial, Transporte, Servicios, Comunidad, Suerte y Impuesto)
+        return infoCasilla;
+
     }
 
     /* Método para mostrar información de una casilla en venta.

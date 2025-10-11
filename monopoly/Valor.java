@@ -6,7 +6,17 @@ public class Valor {
     public static final float FORTUNA_BANCA = 500000; // Cantidad que tiene inicialmente la Banca
     public static final float FORTUNA_INICIAL = 9543076.28f; // Cantidad que recibe cada jugador al comenzar la partida
     public static final float SUMA_VUELTA = 1301328.584f; // Cantidad que recibe un jugador al pasar pos la Salida
-    
+
+    //                                                      CASA  HOTEL    PISCINA  PISTA DEPORTES
+    private static final float[] PRECIOS_COMPRA_GRUPO_1 = {500000, 500000, 100000, 200000};      // solar 1-5
+    private static final float[] PRECIOS_COMPRA_GRUPO_2 = {1000000, 1000000, 200000, 400000};    // solar 6-11
+    private static final float[] PRECIOS_COMPRA_GRUPO_3 = {1500000, 1500000, 300000, 600000};    // solar 12-17
+    private static final float[] PRECIOS_COMPRA_GRUPO_4 = {2000000, 2000000, 400000, 800000};    // solar 18-22
+    public static final float[][] PRECIOS_COMPRA = {PRECIOS_COMPRA_GRUPO_1, PRECIOS_COMPRA_GRUPO_2, PRECIOS_COMPRA_GRUPO_3, PRECIOS_COMPRA_GRUPO_4};
+
+    // os precios dos alquileres, POR ALGUN MOTIVO, son practicamente todos distintos entre si.
+
+
     //Colores del texto:
     public static final String RESET = "\u001B[0m";
     public static final String BLACK = "\u001B[30m";

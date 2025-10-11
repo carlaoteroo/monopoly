@@ -31,36 +31,52 @@ public class Menu {
     private static String nombre_archivo = "comandos.txt";
     private Scanner sc;
 
-    // Método para inciar una partida: crea los jugadores y avatares.
-    private void iniciarPartida() {
-        System.out.println("Iniciando partida");
+    public Menu(){
+        iniciarPartida();
+    }
 
+    // Método para inciar una partida: crea los jugadores y avatares.
+    private void iniciarPartida(){
+        System.out.println("Iniciando partida");
+        avatares = new ArrayList<>();
+        jugadores = new ArrayList<>();
         //CREAR DADO
         dado1 = new Dado();
         dado2 = new Dado();
+
         // CREAR BANCA
         banca = new Jugador();
         banca.setFortuna(Float.MAX_VALUE);      //dinero maximo para la banca
-        Tablero tablero = new Tablero(banca);   //crear banca
+        this.tablero = new Tablero(banca);   //crear banca
+
+        // crear scanner que leerá la consola
+        sc = new Scanner(System.in);
 
         // LEER COMANDOS DE ARCHIVO
-        File archivo = new File(nombre_archivo);
-        Scanner leerarchivo = new Scanner(archivo);
-        while(leerarchivo.hasNextLine()) {
-            String texto = leerarchivo.nextLine();
-            analizarComando(texto);
+        System.out.println("Indica el nombre del archivo donde leer comandos (- para no usar archivo): ");
+        nombre_archivo = sc.nextLine();
+        if(!nombre_archivo.equals("-")) {
+            File archivo = new File(nombre_archivo);
+            Scanner leerarchivo = null;
+            try {
+                leerarchivo = new Scanner(archivo);
+            } catch (FileNotFoundException e) {
+                throw new RuntimeException(e);
+            }
+            while(leerarchivo.hasNextLine()) {
+                String texto = leerarchivo.nextLine();
+                analizarComando(texto);
+            }
         }
 
 
         //LEER COMANDOS DE CONSOLA
-        sc = new Scanner(System.in);
         String comando;
         while (true) {
+            System.out.println("Introduce un comando: ");
             comando = sc.nextLine();
             analizarComando(comando);
         }
-
-
     }
 
     /*Método que interpreta el comando introducido y toma la accion correspondiente.
@@ -95,24 +111,36 @@ public class Menu {
             case "lanzar":  // Lanzar dados
                 lanzarDados(comando);
                 break;
-            case "lista":
-                if (palabras[1].equals("jugador")){ //listar jugadores
-                    listarJugadores();
-                }else{ //Listar casillas
+            case "listar":
+                switch (palabras[1]) {
+                    case "jugadores":
+                        for(Jugador jugador : jugadores){
+                            System.out.println(jugador.toString());
+                        }
+                        break;
+                    case "enventa":
+                        break;
+                    default:
+                        System.out.println("Opcion incorrecta en comando listar.");
                 }
                 break;
             case "salir":
-                if (palabras[1].equals("cárcel")) {
-
+                if (palabras[1].equals("carcel")) {
+                    salirCarcel();
                 } else{
-
+                    System.out.println("Opcion incorrecta en comando salir.");
                 }
                 break;
             case "describir":
-                if (palabras[1].equals("jugador")){ //describir jugador
+                if (palabras[1].equals("jugador")) {//describir jugador
                     descJugador(new String[]{palabras[2]});
-                } else{ //describir casilla
-                    String casilla = palabras[2];
+                } else {//describir casilla
+                    Casilla casilla = tablero.encontrar_casilla(palabras[2]);
+                    if (casilla == null) {
+                        System.out.println("No se encontro el objeto a describir");
+                        return;
+                    }
+                    System.out.println(casilla.infoCasilla());
                 }
                 break;
 
@@ -123,19 +151,13 @@ public class Menu {
                 String casilla = palabras[1];
                 break;
             case "ver": //ver tablero
+                System.out.println(tablero.toString());
                 break;
 
             default:
                 System.out.println("Comando invalido");
                 break;
         }
-
-        // crear jugador <NOMBRE> <AVATAR>
-        // jugador (muestra
-        // el que tiene turno)
-        //lanzar dados
-        // lanzar dados <N1>+<N2>
-        //hola !!!!
 
     }
 
@@ -157,7 +179,7 @@ public class Menu {
         for (Jugador j : jugadores) {
             String nombre = j.getNombre();
             if (nombre.equalsIgnoreCase(nombreBuscado)) {
-                System.out.println(jugadores.get(i).toString());
+                System.out.println(j.toString());
                 break;
             }
         }
@@ -175,6 +197,10 @@ public class Menu {
      */
     private void descCasilla(String nombre) {
         Casilla casilla = tablero.encontrar_casilla(nombre); // FALTA CHEKEAR SI LA CASILLA QUE RETORNA ES VALIDA (existe)
+        if(casilla == null){
+            System.out.println("Casilla no encontrada");
+            return;
+        }
         System.out.println(casilla.infoCasilla());
     }
 
@@ -200,7 +226,7 @@ public class Menu {
             n1 = dado1.hacerTirada();
             n2 = dado2.hacerTirada();
 
-            System.out.println("Se han lanzado los dados: dado 1 =" + n1 + ", dado 2 =" + n2);
+            System.out.println("Se han lanzado los dados: dado 1: " + n1 + ", dado 2: " + n2);
         }else{
             System.out.println("Comando inválido");
             return;
@@ -231,23 +257,23 @@ public class Menu {
         String opcion = sc.nextLine();
         switch (opcion) {
             case "1": // Pagar 500000 y salir
-                Jugador JugadorActual = new Jugador();
-                JugadorActual = jugadores.get(turno);
+                Jugador jugadorActual = new Jugador();
+                jugadorActual = jugadores.get(turno);
                 if (jugadorActual.getFortuna() >= 500000) {
                     jugadorActual.setFortuna(jugadorActual.getFortuna() - 500000);
                     jugadorActual.setEnCarcel(false);
-                    jugadorActual.setTurnosEnCarcel(0);
+                    jugadorActual.setTiradasCarcel(0);
                     System.out.println(jugadorActual.getNombre() + " paga 500000€ y sale de la cárcel. Puede lanzar los dados.");
                 } else {
                     System.out.println("No tienes suficiente dinero para pagar la fianza.");
                 }
                 break;
             case "2": // Lanzar los dados
-                lanzarDados();
+                lanzarDados("lanzar dados"); // para que lanze los dados aleatoriamente
                 break;
             case "3":
                 System.out.println("De momento no existen las cartas, se lanzan los dados por defecto");
-                lanzarDados();
+                lanzarDados("lanzar dados");
                 //CHEKEAR SI TIENE CARTA
                 //SI TIENE->QUITAR CARTA, SALIR CARCER
                 //SI NO TIENE-> VOLVER A PREGUNTAR

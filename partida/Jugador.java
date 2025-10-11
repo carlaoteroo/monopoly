@@ -18,8 +18,6 @@ public class Jugador {
     private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
     private Casilla casilla;
 
-    private static final float fortunaInicial = 15000000;
-
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
 
@@ -42,9 +40,10 @@ public class Jugador {
 
         this.nombre = nombre;
         this.avatar = new Avatar(tipoAvatar, this, inicio, avCreados);
-        this.fortuna = fortunaInicial;
+        this.fortuna = Valor.FORTUNA_INICIAL;
         this.enCarcel = false;
         this.casilla = inicio;
+        this.propiedades = new ArrayList<>();
     }
 
     public String getNombre(){
@@ -151,7 +150,7 @@ public class Jugador {
         "\nfortuna: " + this.fortuna+
         "\npropiedades: " + this.propiedades.toString() +
         "\n hipotecas: " +
-        "\nedificios: ";
+        "\nedificios: " + "\n";
     }
 }
 /*    private String nombre; //Nombre del jugador
