@@ -28,4 +28,13 @@ public class Valor {
     public static final String CYAN = "\u001B[36m";
     public static final String WHITE = "\u001B[37m";
 
+    public static final String UBLACK="\033[4;30m";
+    public static final String URED="\033[4;31m";
+    public static final String UGREEN="\033[4;32m";
+    public static final String UYELLOW = "\033[4;33m";
+    public static final String UBLUE ="\033[4;34m";
+    public static final String UPURPLE="\033[4;35m";
+    public static final String UCYAN="\033[4;36m";
+    public static final String UWHITE="\033[4;37m";
+
 }

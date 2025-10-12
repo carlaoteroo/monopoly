@@ -58,6 +58,11 @@ public class Avatar {
     }
 
 
+    @Override
+    public String toString() {
+        return "Id: " + this.id + ", Tipo: " + this.tipo;
+    }
+
     public Jugador obtenerJugador(){
         return this.jugador;
     }

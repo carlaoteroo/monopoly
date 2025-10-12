@@ -152,18 +152,18 @@ public class Tablero {
 
     // funcion para obtener el color de una casilla solar
     private String obtenerColorCasilla(Casilla c) {
-        if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.RESET;
+        if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.UWHITE;
         String color = c.getGrupo().getColorGrupo();
         return switch (color) {
-            case "marron" -> Valor.YELLOW;
-            case "azul" -> Valor.CYAN;
-            case "violeta" -> Valor.PURPLE;
-            case "beis" -> Valor.YELLOW;
-            case "rojo" -> Valor.RED;
-            case "amarillo" -> Valor.YELLOW;
-            case "verde" -> Valor.GREEN;
-            case "morado" -> Valor.BLUE;
-            default -> Valor.RESET;
+            case "marron" -> Valor.UYELLOW;
+            case "azul" -> Valor.UCYAN;
+            case "violeta" -> Valor.UPURPLE;
+            case "beis" -> Valor.UYELLOW;
+            case "rojo" -> Valor.URED;
+            case "amarillo" -> Valor.UYELLOW;
+            case "verde" -> Valor.UGREEN;
+            case "morado" -> Valor.UBLUE;
+            default -> Valor.UWHITE;
         };
 
     };
@@ -191,8 +191,14 @@ public class Tablero {
     public String toString() {
 
         {
+            String caracter_separador = String.valueOf('-');
+            String caracter_vacio = String.valueOf(' ');
+            int longitud_linea = 11 * (longitudCasillaImprimida + 1); //el +1 es por los '|'
+            String linea__ = Valor.UWHITE + caracter_vacio.repeat(longitud_linea) + "\n";
+            String linea__centro__ = caracter_vacio.repeat(((longitudCasillaImprimida + 1) * 9) - 1);
+            String linea__centro__ultima = Valor.UWHITE + caracter_vacio.repeat(((longitudCasillaImprimida + 1) * 9) - 1);  // - 1 por el '|'
+
             StringBuilder sb = new StringBuilder();
-            int longitud_linea = 11 * longitudCasillaImprimida;
 
             ArrayList<Casilla> sur = posiciones.get(0);
             ArrayList<Casilla> oeste = posiciones.get(1);
@@ -201,25 +207,24 @@ public class Tablero {
 
             // primera linea (norte + irCarcel)
             sb.append("\n");
+            sb.append(linea__);  //linea separadora horizontal
             for (Casilla c: norte) {
                 String s = obtenerStringCasilla(c);
                 sb.append(obtenerStringCasilla(c));
-                longitud_linea += s.length();
             }
             Casilla irCarcel = este.getFirst();
             sb.append(obtenerStringCasilla(irCarcel));
-            sb.append("|");
+            sb.append("|\n");
 
 
-            String linea__ = "_".repeat(longitud_linea);
 
-            sb.append(linea__).append("\n");
             // este y oeste
             for (int i = 1; i <= 9; i++) {
                 Casilla izquierda = oeste.get(oeste.size() - i);
                 Casilla derecha = este.get(i);
                 sb.append(obtenerStringCasilla(izquierda))
-                        .append("\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t")
+                        .append("|")
+                        .append(i == 9 ? linea__centro__ultima : linea__centro__)
                         .append(obtenerStringCasilla(derecha))
                         .append("|\n");
             }
@@ -228,16 +233,11 @@ public class Tablero {
             Casilla carcel = oeste.getFirst();
             sb.append(obtenerStringCasilla(carcel));
             for (Casilla c : sur.reversed()) {
-                sb.append("|")
-                        .append(obtenerColorCasilla(c))
-                        .append(c.getNombre())
-                        .append(obtenerAvataresEnCasilla(c))
-                        .append(Valor.RESET)
-                        .append("\t");
+                sb.append(obtenerStringCasilla(c));
             }
             sb.append("|\n");
 
-            return linea__ + sb.toString();
+            return sb.toString();
         }
     }
     

@@ -133,7 +133,8 @@ public class Menu {
                 break;
             case "describir":
                 if (palabras[1].equals("jugador")) {//describir jugador
-                    descJugador(new String[]{palabras[2]});
+                    if(palabras.length > 2)
+                        descJugador(new String[]{palabras[2]});
                 } else {//describir casilla
                     Casilla casilla = tablero.encontrar_casilla(palabras[2]);
                     if (casilla == null) {
