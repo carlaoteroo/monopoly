@@ -146,6 +146,7 @@ public class Menu {
                         }
                         break;
                     case "enventa":
+                        listarVenta();
                         break;
                     default:
                         System.out.println("Opcion incorrecta en comando listar.");
@@ -204,10 +205,10 @@ public class Menu {
      */
     private void descJugador(String[] partes) {
         String nombreBuscado = partes[0];
-        for (Jugador j : jugadores) {
-            String nombre = j.getNombre();
-            if (nombre.equalsIgnoreCase(nombreBuscado)) {
-                System.out.println(j.toString());
+        for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
+            String nombre = j.getNombre(); //Obtenenmos el nombre del jugador actual
+            if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayusculas o minusculas
+                System.out.println(j.toString()); //Mostramos la informacion del jugador
                 break;
             }
         }
@@ -224,12 +225,12 @@ public class Menu {
      * Parámetros: nombre de la casilla a describir.
      */
     private void descCasilla(String nombre) {
-        Casilla casilla = tablero.encontrar_casilla(nombre); // FALTA CHEKEAR SI LA CASILLA QUE RETORNA ES VALIDA (existe)
-        if(casilla == null){
+        Casilla casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
+        if(casilla == null){ //Comprobamos si existe
             System.out.println("Casilla no encontrada");
             return;
         }
-        System.out.println(casilla.infoCasilla());
+        System.out.println(casilla.infoCasilla()); //Mostramos su informacion
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'lanzar dados'.
@@ -315,6 +316,33 @@ public class Menu {
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
     private void listarVenta() {
+        System.out.println("Propiedades en venta:");
+
+        //Recorremos todos los lados del tablero
+        for (ArrayList<Casilla> lado : tablero.getPosiciones()){
+            //Recorremos las casillas de cada lado
+            for (Casilla casilla : lado){
+                String tipo = casilla.getTipo(); //Guardamos el tipo de la casilla
+
+                //Solo nos interesan solares, servicios y transportes
+                if (tipo.equalsIgnoreCase("solar") ||  tipo.equalsIgnoreCase("servicio") || tipo.equalsIgnoreCase("transporte")){
+                    //Si el dueño de la casilla es la banca, está en venta
+                    if (casilla.getDuenho() == tablero.getBanca()){
+                        System.out.println("{");
+                        System.out.println("    tipo: " + tipo + ",");
+
+                        //Si es un solar mostramos el grupo de color
+                        if (tipo.equalsIgnoreCase("solar") && casilla.getGrupo() != null){
+                            System.out.println("    grupo:" + casilla.getGrupo().getColorGrupo() + ",");
+                        }
+
+                        //Mostramos el valor de la casilla
+                        System.out.println("    valor: " + casilla.getValor());
+                        System.out.println("}");
+                    }
+                }
+            }
+        }
     }
 
     // Método que realiza las acciones asociadas al comando 'listar jugadores'.
