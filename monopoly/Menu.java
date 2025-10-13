@@ -91,18 +91,45 @@ public class Menu {
 
         switch (palabras[0]) {
             case "crear": //crear jugador
+                if (palabras.length < 4){
+                    System.out.println("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
+                    break;
+                }
                 if (palabras[1].equals("jugador")) {
                     String nombre = palabras[2];
-                    String avatar = palabras[3];
-                    if(!esAvatarValido(avatar)){
+                    String avatarTipo = palabras[3];
+
+                    //Comprobamos que el avatar es válido
+                    if(!esAvatarValido(avatarTipo)){
                         System.out.println("El avatar seleccionado no existe. Elija uno entre: coche, sombrero, pelota y esfinge");
                         return; // return para no crear un personaje invalido
                     }
-                    Jugador jugador = new Jugador(nombre, avatar, tablero.obtenerCasillaSalida(), avatares);
-                    if(jugador.getNombre().equals("INVALIDO"))
-                        return;
-                    jugadores.add(jugador);
+                    //Crear jugador
+                    Jugador jugador = new Jugador(nombre, avatarTipo, tablero.obtenerCasillaSalida(), avatares);
 
+                    //Comprobamos que el jugador se creo correctamente
+                    if(jugador.getNombre().equals("INVALIDO")) {
+                        System.out.println("No se ha podido crear el jugador: nombre duplicado o inválido");
+                        return;
+                    }
+
+                    jugadores.add(jugador); //Añadir jugador a la lista de jugadores
+
+                    //Obtener el avatar del jugador y añadirlo a la lista de avatares
+                    Avatar av = jugador.getAvatar();
+                    avatares.add(av);
+
+                    //Colocamos avatar en la casilla de salida
+                    Casilla inicio = tablero.obtenerCasillaSalida();
+                    if (inicio != null){ //Comprobamos que este en la casilla de salida
+                        inicio.anhadirAvatar(av);
+                    }
+
+                    //Mostramos resultado por consola
+                    System.out.println("{");
+                    System.out.println("nombre: " + jugador.getNombre() + ",");
+                    System.out.println("avatar: " + av.getId());
+                    System.out.println("}");
                 }
                 break;
             case "jugador":  // Imprimir que jugador tiene el turno

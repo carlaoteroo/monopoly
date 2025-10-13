@@ -49,8 +49,6 @@ public class Casilla {
 
     }
 
-
-
     /*Constructor utilizado para inicializar las casillas de tipo IMPUESTOS.
     * Parámetros: nombre, posición en el tablero, impuesto establecido y dueño.
      */
@@ -137,11 +135,25 @@ public class Casilla {
     }
     //Método utilizado para añadir un avatar al array de avatares en casilla.
     public void anhadirAvatar(Avatar av) {
-
+        //Si la lista de avatares no ha sido inicializada, la creamos
+        if (this.avatares == null) {
+            this.avatares = new ArrayList<>();
+        }
+        //Añadimos el avatar a la lista si no está ya
+        if (!this.avatares.contains(av)) {
+            this.avatares.add(av);
+        }
     }
 
     //Método utilizado para eliminar un avatar del array de avatares en casilla.
     public void eliminarAvatar(Avatar av) {
+        //Si la lista no se inicializo no hacemos nada
+        if (this.avatares == null) {
+            return;
+        }else{
+            //Si la lista existe, eliminamos el avatar
+            this.avatares.remove(av);
+        }
     }
 
     /*Método para evaluar qué hacer en una casilla concreta. Parámetros:
