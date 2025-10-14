@@ -30,9 +30,9 @@ public class Dado {
 
     //Forzar valor del dado
     public void forzarValor(int i){
-        if (i<1 || i>6){
+        /*if (i<1 || i>6){
             System.out.println("Inválido");
-        }
+        }*/
         this.valor = i;
     }
 
