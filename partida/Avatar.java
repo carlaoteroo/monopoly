@@ -32,6 +32,7 @@ public class Avatar {
         this.tipo = tipo;
         this.jugador = jugador;
         this.lugar = lugar;
+
     }
 
     // se obtiene un caracter aleatorio distinto de todas las IDs de los avatares ya creados

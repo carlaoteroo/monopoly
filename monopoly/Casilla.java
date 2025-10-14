@@ -17,7 +17,6 @@ public class Casilla {
     private float hipoteca; //Valor otorgado por hipotecar una casilla
 
 
-
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
 
     public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
@@ -82,6 +81,10 @@ public class Casilla {
 
     public Grupo getGrupo() {
         return grupo;
+    }
+
+    public int getPosicion() {
+        return posicion;
     }
 
     public void setGrupo(Grupo grupo) {

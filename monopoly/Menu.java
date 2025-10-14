@@ -56,7 +56,7 @@ public class Menu {
         System.out.println("Indica el nombre del archivo donde leer comandos (- para no usar archivo): ");
         nombre_archivo = sc.nextLine();
         if(!nombre_archivo.equals("-")) {
-            File archivo = new File(nombre_archivo);
+            File archivo = new File("./" + nombre_archivo);
             Scanner leerarchivo = null;
             try {
                 leerarchivo = new Scanner(archivo);
@@ -137,6 +137,12 @@ public class Menu {
                 break;
             case "lanzar":  // Lanzar dados
                 lanzarDados(comando);
+                Jugador j = jugadores.get(turno);
+                Casilla casilla_antigua = j.getCasilla();
+                int casilla_n = (casilla_antigua.getPosicion() + dado1.getValor() + dado2.getValor()) % 41;
+                casilla_antigua.eliminarAvatar(j.getAvatar()); //eliminamos el avatar de la casilla
+                Casilla nueva_casilla;
+
                 break;
             case "listar":
                 switch (palabras[1]) {
@@ -146,6 +152,7 @@ public class Menu {
                         }
                         break;
                     case "enventa":
+                        listarVenta();
                         break;
                     default:
                         System.out.println("Opcion incorrecta en comando listar.");
@@ -249,7 +256,7 @@ public class Menu {
             dado1.forzarValor(n1);
             dado2.forzarValor(n2);
 
-            System.out.println("Se ha forzado el lanzamiento:" + n1 + "," + n2);
+            System.out.println("Se ha forzado el lanzamiento:" + dado1.getValor() + "," + dado2.getValor());
         }else if (partes.length == 2){ //Lanzar dados aleatoriamente
             n1 = dado1.hacerTirada();
             n2 = dado2.hacerTirada();
