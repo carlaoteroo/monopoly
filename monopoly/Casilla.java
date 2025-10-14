@@ -91,6 +91,9 @@ public class Casilla {
         this.grupo = grupo;
     }
 
+    public Jugador getDuenho() {
+        return duenho;
+    }
 
     public void setHipoteca(float hipoteca) {
         this.hipoteca = hipoteca;

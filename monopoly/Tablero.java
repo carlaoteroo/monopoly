@@ -24,6 +24,14 @@ public class Tablero {
     public Casilla obtenerCasillaSalida(){
         return this.posiciones.getFirst().getFirst();
     }
+
+    public ArrayList<ArrayList<Casilla>> getPosiciones(){
+        return posiciones;
+    }
+
+    public Jugador getBanca() {
+        return banca;
+    }
     
     //Método para crear todas las casillas del tablero. Formado a su vez por cuatro métodos (1/lado).
     private void generarCasillas() {
@@ -254,4 +262,6 @@ public class Tablero {
         //AUN NO HECHO !!!
         return null;
     }
+
+
 }
