@@ -30,6 +30,7 @@ public class Menu {
     private boolean solvente; //Booleano para comprobar si el jugador que tiene el turno es solvente, es decir, si ha pagado sus deudas.
     private static String nombre_archivo = "comandos.txt";
     private Scanner sc;
+    private boolean partidaEmpezada = false;
 
     public Menu(){
         iniciarPartida();
@@ -65,8 +66,8 @@ public class Menu {
                 throw new RuntimeException(e); //si no funciona da error
             } //esto habria que quitarlo porque aun no hemos dado errores ❗❗❗❗❗❗❗❗❗
             while(leerarchivo.hasNextLine()) {
-                String texto = leerarchivo.nextLine();
-                analizarComando(texto);
+                String texto = leerarchivo.nextLine(); //lee archivo
+                analizarComando(texto); //se realizan los comandos dados
             }
         }
 
@@ -92,6 +93,10 @@ public class Menu {
 
         switch (palabras[0]) {
             case "crear": //crear jugador
+                if(partidaEmpezada){
+                    System.out.println("La partida ya está empezada, no se pueden añadir nuevos jugadores.");
+                    return;
+                }
                 if (palabras.length < 4){
                     System.out.println("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
                     break;
@@ -137,13 +142,27 @@ public class Menu {
                 System.out.println("El jugador actual es: " + jugadores.get(turno).getNombre());
                 break;
             case "lanzar":  // Lanzar dados
+                if (jugadores.toArray().length < 2){
+                    System.out.println("Tienen que haber mínimo dos jugadores para empezar a jugar");
+                    return;
+                }
+                partidaEmpezada = true;
                 lanzarDados(comando);
-                Jugador j = jugadores.get(turno);
-                Casilla casilla_antigua = j.getCasilla();
-                int casilla_n = (casilla_antigua.getPosicion() + dado1.getValor() + dado2.getValor()) % 41;
-                casilla_antigua.eliminarAvatar(j.getAvatar()); //eliminamos el avatar de la casilla
-                Casilla nueva_casilla;
 
+                if (!jugadores.get(turno).getEnCarcel()){
+                    Jugador j = jugadores.get(turno);
+                    Casilla casilla_antigua = j.getCasilla();
+                    int casilla_n = (casilla_antigua.getPosicion() + dado1.getValor() + dado2.getValor() - 1) % 41;
+                    casilla_antigua.eliminarAvatar(j.getAvatar()); //eliminamos el avatar de la casilla
+
+                    Casilla nueva_casilla = tablero.obtenerCasillaPorNumero(casilla_n);
+                    j.setCasilla(nueva_casilla);
+                    nueva_casilla.anhadirAvatar(j.getAvatar());
+                    if(nueva_casilla.getNombre().equalsIgnoreCase("IrCarcel")){
+                        jugadores.get(turno).setEnCarcel(true);
+                    }
+                }
+                //POR HACER ❗❗❗❗❗❗❗❗❗🛩️🏢🏢
                 break;
             case "listar":
                 switch (palabras[1]) {
@@ -153,13 +172,13 @@ public class Menu {
                         }
                         break;
                     case "enventa":
-                        listarVenta(); //VEEEEEEEEEEEEEEEEEEERRRRRRRRRRRRR//
+                        listarVenta();
                         break;
                     default:
                         System.out.println("Opcion incorrecta en comando listar.");
                 }
                 break;
-            case "salir": ///revisaaaaaaaaaaaaaaarrrrrrrrr///////
+            case "salir":
                 if (palabras[1].equals("carcel")) {
                     salirCarcel();
                 } else{
@@ -184,19 +203,23 @@ public class Menu {
                 acabarTurno();
                 break;
             case "comprar": //comprar una propiedad
+                if(palabras.length < 2)
+                    break;
                 String casilla = palabras[1];
+                if(!casilla.equalsIgnoreCase(jugadores.get(turno).getCasilla().getNombre())){
+                    System.out.println("El jugador no está en esa casilla");
+                    break;
+            }
+                comprar(casilla);
                 break;
             case "ver": //ver tablero
                 System.out.println(tablero.toString());
                 break;
-
             default:
                 System.out.println("Comando invalido");
                 break;
         }
-
     }
-
 
     private boolean esAvatarValido(String avatar) {
         return Arrays.asList(Avatar.tipos_validos).contains(avatar);

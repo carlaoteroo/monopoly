@@ -187,6 +187,7 @@ public class Casilla {
         return; //cambiar !!!!
     }
 
+
     /*Método para mostrar información sobre una casilla.
     * Devuelve una cadena con información específica de cada tipo de casilla.*/
     public String infoCasilla() {
@@ -195,9 +196,19 @@ public class Casilla {
         String infoCasilla = "{\nTipo: " + this.tipo + ",\n Posicion: " + this.posicion + ",\n";
         switch (this.tipo){
             case "solar":
-                infoCasilla += ",\n Duenho: " + this.duenho + this.obtenerPreciosComoString();
+                infoCasilla += ",\n Duenho: " + this.duenho + "\ngrupo: " + this.getGrupo().getColorGrupo() + this.obtenerPreciosComoString() ;
                 break;
-            case "especial":
+            case "especial":                //carcel, parking, salida, irCarcel
+                switch (this.nombre){
+                case "carcel":
+                    break;
+                case "parking":
+                    break;
+                case "salida":
+                    break;
+                    default:
+                        break;
+                }
                 break;
             case "transporte":
                 StringBuilder jugadores = new StringBuilder();
@@ -207,10 +218,13 @@ public class Casilla {
                 infoCasilla += ",\nbote: " + this.valor + ",\njugadores: " + jugadores + "\n";
                 break;
             case "servicio":
+                // AUN NO ❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
                 break;
             case "comunidad":
+                // NO SE DESCRIBE NADA
                 break;
             case "suerte":
+                // NO SE DESCRIBE NADA
                 break;
             case "impuesto":
                 infoCasilla += "a pagar: " + this.impuesto + "\n";
@@ -226,7 +240,15 @@ public class Casilla {
      * Valor devuelto: texto con esa información.
      */
     public String casEnVenta() {
-        return ""; //cambiar!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+            StringBuilder sb = new StringBuilder();
+            sb.append("{\n").append("nombre: ").append(this.getNombre()).append("tipo: ").append(this.tipo).append(", ");
+            if (tipo.equalsIgnoreCase("solar") && this.getGrupo() != null) {
+                sb.append("\ngrupo: ").append(this.getGrupo().getColorGrupo()).append(",");
+            }
+            // Mostramos el valor
+            sb.append("\nvalor: ").append(this.getValor()).append("\n}");
+            return sb.toString();
     }
 
 }

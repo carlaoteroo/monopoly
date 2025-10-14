@@ -60,7 +60,11 @@ class Grupo {
     * Valor devuelto: true si es dueño de todas las casillas del grupo, false en otro caso.
      */
     public boolean esDuenhoGrupo(Jugador jugador) {
-        return false;//CAMBIAR!!!
+        boolean resultado = true;
+        for(Casilla casilla : miembros) {
+            resultado &= casilla.getDuenho() == jugador;
+        }
+        return resultado;
     }
 
 }

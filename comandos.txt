@@ -1,2 +1,4 @@
 crear jugador Pedro coche
+crear jugador natalia esfinge
+crear jugador carla sombrero
 ver

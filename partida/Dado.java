@@ -18,14 +18,6 @@ public class Dado {
         this.valor = rand.nextInt(6)+1; //entero entre 1 y 6
 
         return this.valor;
-
-        /*// pilar dos numeros aleatorios entre 1 y 6, permitir meter los números directamente
-        Random rand = new Random();
-
-        //next int da un entero entre 0 y el argumento-1. 6+1 para que llegue al 6 y 6+1+1 para que llegue al siete porque no puede sacar 0
-        int n = rand.nextInt(6+1+1) + 1;
-        return n;*/
-
     }
 
     //Forzar valor del dado
