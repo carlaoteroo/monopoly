@@ -284,10 +284,14 @@ public class Menu {
     private void salirCarcel() {
         System.out.println("Quieres pagar (1), tirar dados (2) o utilizar carta (3)?");
         String opcion = sc.nextLine();
+        Jugador jugadorActual = new Jugador();
+        jugadorActual = jugadores.get(turno);
+        if (!jugadorActual.getEnCarcel()) {
+            System.out.println("El jugador " + jugadorActual.getNombre() + " no está en la cárcel. Seleccione otra opción.");
+            return;
+        }
         switch (opcion) {
             case "1": // Pagar 500000 y salir
-                Jugador jugadorActual = new Jugador();
-                jugadorActual = jugadores.get(turno);
                 if (jugadorActual.getFortuna() >= 500000) {
                     jugadorActual.setFortuna(jugadorActual.getFortuna() - 500000);
                     jugadorActual.setEnCarcel(false);
