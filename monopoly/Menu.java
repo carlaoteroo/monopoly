@@ -152,13 +152,13 @@ public class Menu {
                         }
                         break;
                     case "enventa":
-                        listarVenta();
+                        listarVenta(); //VEEEEEEEEEEEEEEEEEEERRRRRRRRRRRRR//
                         break;
                     default:
                         System.out.println("Opcion incorrecta en comando listar.");
                 }
                 break;
-            case "salir":
+            case "salir": ///revisaaaaaaaaaaaaaaarrrrrrrrr///////
                 if (palabras[1].equals("carcel")) {
                     salirCarcel();
                 } else{
@@ -332,7 +332,9 @@ public class Menu {
         for (ArrayList<Casilla> lado : tablero.getPosiciones()){
             //Recorremos las casillas de cada lado
             for (Casilla casilla : lado){
+                if (casilla == null) continue;
                 String tipo = casilla.getTipo(); //Guardamos el tipo de la casilla
+                Jugador duenho = casilla.getDuenho();
 
                 //Solo nos interesan solares, servicios y transportes
                 if (tipo.equalsIgnoreCase("solar") ||  tipo.equalsIgnoreCase("servicio") || tipo.equalsIgnoreCase("transporte")){
