@@ -20,15 +20,22 @@ public class Dado {
         return this.valor;
     }
 
-    //Forzar valor del dado
-    public void forzarValor(int i){
-        /*if (i<1 || i>6){
-            System.out.println("Inválido");
-        }*/
-        this.valor = i;
+    private int clamp(int min, int value, int max){
+        if(value < min){
+            return min;
+        }
+        else if(value > max){
+            return max;
+        }
+        return value;
     }
 
-    public int  getValor() {
+    //Forzar valor del dado
+    public void forzarValor(int i){
+        this.valor = clamp(1, i, 6);
+    }
+
+    public int getValor() {
         return valor;
     }
 }

@@ -2,11 +2,8 @@ package monopoly;
 
 import java.lang.reflect.Array;
 import java.sql.SQLOutput;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
+import java.util.*;
 import java.io.FileReader;
-import java.util.Random;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -48,30 +45,13 @@ public class Menu {
 
         // CREAR BANCA
         banca = new Jugador(); //crear banca
-        banca.setFortuna(Float.MAX_VALUE); //dinero maximo para la banca
+        banca.setFortuna(Valor.FORTUNA_BANCA); //dinero maximo para la banca
         this.tablero = new Tablero(banca); //crear tablero y pasarle la banca
 
         // crear scanner que leerá la consola
         sc = new Scanner(System.in);
 
-        // LEER COMANDOS DE ARCHIVO
-        System.out.println("Indica el nombre del archivo donde leer comandos (-) para no usar archivo): ");
-        nombre_archivo = sc.nextLine(); //escaneamos el nombre del archivo
-        if(!nombre_archivo.equals("-")) {
-            File archivo = new File("./" + nombre_archivo); //definimos el archivo
-            Scanner leerarchivo = null;
-            try {
-                leerarchivo = new Scanner(archivo); //abre el archivo
-            } catch (FileNotFoundException e) {
-                throw new RuntimeException(e); //si no funciona da error
-            } //esto habria que quitarlo porque aun no hemos dado errores ❗❗❗❗❗❗❗❗❗
-            while(leerarchivo.hasNextLine()) {
-                String texto = leerarchivo.nextLine(); //lee archivo
-                analizarComando(texto); //se realizan los comandos dados
-            }
-        }
-
-
+        System.out.println("Partida inicia, usa el comando 'ayuda' para ver los comandos disponibles.");
         //LEER COMANDOS DE CONSOLA
         String comando;
         while (true) {
@@ -92,54 +72,17 @@ public class Menu {
         }
 
         switch (palabras[0]) {
+            case "comandos":
+                leerComandosArchivo();
+                break;
+            case "ayuda":
+                listarAcciones();
+                break;
             case "crear": //crear jugador
-                if(partidaEmpezada){
-                    System.out.println("La partida ya está empezada, no se pueden añadir nuevos jugadores.");
-                    return;
-                }
-                if (palabras.length < 4){
-                    System.out.println("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
-                    break;
-                }
-                if (palabras[1].equals("jugador")) {
-                    String nombre = palabras[2];
-                    String avatarTipo = palabras[3];
-
-                    //Comprobamos que el avatar es válido
-                    if(!esAvatarValido(avatarTipo)){
-                        System.out.println("El avatar seleccionado no existe. Elija uno entre: coche, sombrero, pelota y esfinge");
-                        return; // return para no crear un personaje invalido
-                    }
-                    //Crear jugador
-                    Jugador jugador = new Jugador(nombre, avatarTipo, tablero.obtenerCasillaSalida(), avatares);
-
-                    //Comprobamos que el jugador se creo correctamente
-                    if(jugador.getNombre().equals("INVALIDO")) {
-                        System.out.println("No se ha podido crear el jugador: nombre duplicado o inválido");
-                        return;
-                    }
-
-                    jugadores.add(jugador); //Añadir jugador a la lista de jugadores
-
-                    //Obtener el avatar del jugador y añadirlo a la lista de avatares
-                    Avatar av = jugador.getAvatar();
-                    avatares.add(av);
-
-                    //Colocamos avatar en la casilla de salida
-                    Casilla inicio = tablero.obtenerCasillaSalida();
-                    if (inicio != null){ //Comprobamos que este en la casilla de salida
-                        inicio.anhadirAvatar(av);
-                    }
-
-                    //Mostramos resultado por consola
-                    System.out.println("{");
-                    System.out.println("nombre: " + jugador.getNombre() + ",");
-                    System.out.println("avatar: " + av.getId());
-                    System.out.println("}");
-                }
+                    crearJugador(palabras);
                 break;
             case "jugador":  // Imprimir que jugador tiene el turno
-                System.out.println("El jugador actual es: " + jugadores.get(turno).getNombre());
+                System.out.println("El jugador actual es: " + JugadorActual().getNombre());
                 break;
             case "lanzar":  // Lanzar dados
                 if (jugadores.toArray().length < 2){
@@ -148,69 +91,58 @@ public class Menu {
                 }
                 partidaEmpezada = true;
                 lanzarDados(comando);
+                System.out.println(tablero.toString());
 
-                if (!jugadores.get(turno).getEnCarcel()){
-                    Jugador j = jugadores.get(turno);
-                    Casilla casilla_antigua = j.getCasilla();
-                    int casilla_n = (casilla_antigua.getPosicion() + dado1.getValor() + dado2.getValor() - 1) % 41;
-                    casilla_antigua.eliminarAvatar(j.getAvatar()); //eliminamos el avatar de la casilla
-
-                    Casilla nueva_casilla = tablero.obtenerCasillaPorNumero(casilla_n);
-                    j.setCasilla(nueva_casilla);
-                    nueva_casilla.anhadirAvatar(j.getAvatar());
-                    if(nueva_casilla.getNombre().equalsIgnoreCase("IrCarcel")){
-                        jugadores.get(turno).setEnCarcel(true);
-                    }
-                }
-                //POR HACER ❗❗❗❗❗❗❗❗❗🛩️🏢🏢
                 break;
             case "listar":
+                if(palabras.length < 2){
+                    System.out.println("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+                    break;
+                }
                 switch (palabras[1]) {
                     case "jugadores":
-                        for(Jugador jugador : jugadores){
-                            System.out.println(jugador.toString());
-                        }
+                        listarJugadores();
                         break;
                     case "enventa":
                         listarVenta();
                         break;
                     default:
-                        System.out.println("Opcion incorrecta en comando listar.");
+                        System.out.println("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+                        break;
                 }
                 break;
             case "salir":
-                if (palabras[1].equals("carcel")) {
+                if(palabras.length < 2) {
+                    System.out.println("Opcion incorrecta en comando salir, usar 'salir carcel'");
+                    break;
+                }
+                if (palabras[1].equals("carcel") || palabras[1].equals("cárcel")) {
                     salirCarcel();
                 } else{
-                    System.out.println("Opcion incorrecta en comando salir.");
+                    System.out.println("Opcion incorrecta en comando salir, usar 'salir carcel'");
                 }
                 break;
             case "describir":
-                if (palabras[1].equals("jugador")) {//describir jugador
-                    if(palabras.length > 2)
-                        descJugador(new String[]{palabras[2]});
-                } else {//describir casilla
-                    Casilla casilla = tablero.encontrar_casilla(palabras[2]);
-                    if (casilla == null) {
-                        System.out.println("No se encontro el objeto a describir");
-                        return;
-                    }
-                    System.out.println(casilla.infoCasilla());
+                if (palabras.length < 2){
+                    System.out.println("Opcion incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
+                    break;
                 }
-                break;
 
+                if (palabras[1].equals("jugador")) {    //describir jugador
+                    if(palabras.length > 2)
+                        descJugador(palabras);
+                } else                                  //describir casilla
+                    descCasilla(palabras[1]);
+                break;
             case "acabar": //acabar turno
                 acabarTurno();
                 break;
             case "comprar": //comprar una propiedad
-                if(palabras.length < 2)
+                if(palabras.length < 2) {
+                    System.out.println("Opcion incorrecta en comando comprar, usar 'comprar <casilla>'");
                     break;
-                String casilla = palabras[1];
-                if(!casilla.equalsIgnoreCase(jugadores.get(turno).getCasilla().getNombre())){
-                    System.out.println("El jugador no está en esa casilla");
-                    break;
-            }
-                comprar(casilla);
+                }
+                comprar(palabras[1]);
                 break;
             case "ver": //ver tablero
                 System.out.println(tablero.toString());
@@ -221,12 +153,85 @@ public class Menu {
         }
     }
 
+    private void leerComandosArchivo(){
+        File archivo = new File("./" + nombre_archivo); //definimos el archivo
+        Scanner leerarchivo = null;
+        try {
+            leerarchivo = new Scanner(archivo); //abre el archivo
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e); //si no funciona da error
+        }
+        while(leerarchivo.hasNextLine()) {
+            String texto = leerarchivo.nextLine(); //lee archivo
+            analizarComando(texto); //se realizan los comandos dados
+        }
+    }
+
     private boolean esAvatarValido(String avatar) {
         return Arrays.asList(Avatar.tipos_validos).contains(avatar);
     }
 
     private void listarAcciones(){
+        String sb = "Comandos posibles: \n" +
+                "comandos: lee comandos del archivo: " + nombre_archivo + "\n" +
+                "crear jugador <nombre> <avatar>\n" +
+                "lanzar dados: lanza dos dados aleatoriamente \n" +
+                "lanzar dados X+Y: fuerza el valor de los dados a X e Y \n" +
+                "jugador: imprime el jugador que tiene el turno \n" +
+                "listar jugadores: lista los jugadores \n" +
+                "listar enventa: lista las propiedades en venta\n" +
+                "salir carcel: paga la fianza para salir de la carcel \n" +
+                "describir jugador <nombre_jugador>: describe al jugador \n" +
+                "describir <casilla>: describe la casilla" +
+                "acabar turno: el jugador acaba su turno \n" +
+                "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
+                "ver: imprime el tablero \n";
+        System.out.println(sb);
+    }
 
+    // crea un jugador con el formato: crear jugador <nombre> <avatar>
+    private void crearJugador(String[] palabras){
+        if(partidaEmpezada){
+            System.out.println("La partida ya está empezada, no se pueden añadir nuevos jugadores.");
+            return;
+        }
+        if (palabras.length < 4){
+            System.out.println("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
+            return;
+        }
+        if (palabras[1].equals("jugador")) {
+            String nombre = palabras[2];
+            String avatarTipo = palabras[3];
+
+            //Comprobamos que el avatar es válido
+            if(!esAvatarValido(avatarTipo)){
+                System.out.println("El avatar seleccionado no existe. Elija uno entre: coche, sombrero, pelota y esfinge");
+                return; // return para no crear un personaje invalido
+            }
+            //Crear jugador
+            Jugador jugador = new Jugador(nombre, avatarTipo, tablero.obtenerCasillaSalida(), avatares);
+
+            //Comprobamos que el jugador se creo correctamente
+            if(jugador.getNombre().equals("INVALIDO")) {
+                System.out.println("No se ha podido crear el jugador: nombre duplicado o inválido");
+                return;
+            }
+
+            jugadores.add(jugador); //Añadir jugador a la lista de jugadores
+
+            //Obtener el avatar del jugador y añadirlo a la lista de avatares
+            Avatar av = jugador.getAvatar();
+            avatares.add(av);
+
+            //Colocamos avatar en la casilla de salida
+            Casilla inicio = tablero.obtenerCasillaSalida();
+            if (inicio != null){ //Comprobamos que este en la casilla de salida
+                inicio.anhadirAvatar(av);
+            }
+
+            //Mostramos resultado por consola
+            System.out.println(jugador.informacionBasica());
+        }
     }
 
 
@@ -234,7 +239,7 @@ public class Menu {
      * Parámetro: comando introducido
      */
     private void descJugador(String[] partes) {
-        String nombreBuscado = partes[0];
+        String nombreBuscado = partes[2];
         for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
             String nombre = j.getNombre(); //Obtenenmos el nombre del jugador actual
             if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayusculas o minusculas
@@ -248,7 +253,13 @@ public class Menu {
      * Parámetro: id del avatar a describir.
      */
     private void descAvatar(String ID) {
-
+        for(Avatar av: avatares){
+            if(av.getId().equals(ID)){
+                System.out.println(av.toString());
+                return;
+            }
+        }
+        System.out.println("No existe el avatar con el id: " + ID);
     }
 
     /* Método que realiza las acciones asociadas al comando 'describir nombre_casilla'.
@@ -265,123 +276,137 @@ public class Menu {
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'lanzar dados'.
     private void lanzarDados(String comando) {
-        Jugador jugadorActual = jugadores.get(turno);
+        Jugador jugadorActual = JugadorActual();
+        if(tirado){
+            System.out.println("El jugador actual ya ha consumido sus tiradas este turno.");
+            return;
+        }
         int n1, n2;
-
         //Separa el comando en palabras
         String[] partes = comando.split(" ");
 
-        if (jugadorActual.getEnCarcel()) {
-            if(jugadorActual.getTiradasCarcel() >= 3){
-                System.out.println("El jugador sale de la carcel por llevar 3 turnos en ella.");
-                jugadorActual.setTiradasCarcel(0);
-                jugadorActual.setEnCarcel(false);
-            }
+        if (partes.length == 3){ //Lanzar dados forzado
+            String[] valores = partes[2].split("\\+"); //separa la cadena por el signo + y devuelve un array con ambos números
+            n1 = Integer.parseInt(valores[0]); //convierte el texto en un número entero
+            n2 = Integer.parseInt(valores[1]);
+
+            //Forzar los valores de los dados
+            dado1.forzarValor(n1);
+            dado2.forzarValor(n2);
+
+            System.out.println("Se ha forzado el lanzamiento:" + dado1.getValor() + "," + dado2.getValor());
+        }else if (partes.length == 2){ //Lanzar dados aleatoriamente
             n1 = dado1.hacerTirada();
             n2 = dado2.hacerTirada();
+
             System.out.println("Se han lanzado los dados: dado 1: " + n1 + ", dado 2: " + n2);
-            if (n1 == n2) {
-                jugadorActual.setEnCarcel(false);
-                System.out.println("Dobles, el jugador sale de la cárcel.");
-            } else{
-                //
-                System.out.println("No son dobles, el jugador espera para salir");
-            }
-        } else {
-
-            if (partes.length == 3){ //Lanzar dados forzado
-                String[] valores = partes[2].split("\\+"); //separa la cadena por el signo + y devuelve un array con ambos números
-                n1 = Integer.parseInt(valores[0]); //convierte el texto en un número entero
-                n2 = Integer.parseInt(valores[1]);
-
-                //Forzar los valores de los dados
-                dado1.forzarValor(n1);
-                dado2.forzarValor(n2);
-
-                System.out.println("Se ha forzado el lanzamiento:" + dado1.getValor() + "," + dado2.getValor());
-            }else if (partes.length == 2){ //Lanzar dados aleatoriamente
-                n1 = dado1.hacerTirada();
-                n2 = dado2.hacerTirada();
-
-                System.out.println("Se han lanzado los dados: dado 1: " + n1 + ", dado 2: " + n2);
-            }else{
-                System.out.println("Comando inválido");
-                return;
-            }
+        }else{
+            System.out.println("Comando inválido");
+            return;
         }
 
-        //acabarTurno();
+        tirado = true;
+        boolean doubles = dado1.getValor() == dado2.getValor();
+        lanzamientos++;
+        if(doubles){
+            tirado = false; // marcamos false para que pueda tirar otra vez por haber sacado dobles
+            if(jugadorActual.getEnCarcel()){
+                {
+                        System.out.println("Se han sacado dobles, el jugador actual sale de la carcel.");
+                        avanzarCasillas();
+                        jugadorActual.setEnCarcel(false);
+                        jugadorActual.setTiradasCarcel(0);
+                }
+            }
+            if(lanzamientos >= 3){
+                System.out.println("Se han lanzado dobles 3 veces seguidas, el jugador entra en la carcel.");
+                jugadorActual.encarcelar(tablero.getPosiciones());
+                tirado = true;
+            }
+        }
+        else{ // si no se han sacado dobles.
+            tirado = true; // marcamos que el jugador actual ya ha tirado para que no tire mas veces de las que deberia
+            jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
+            if(jugadorActual.getTiradasCarcel() >= 3){  // cuando es la tercera vez que tira los dados y no son dobles
+                System.out.println("Es la tercera vez que se lanzan los dados en la carcel. El jugador " + jugadorActual.getNombre() + " paga 500");
+                salirCarcel();
+            }
+
+        }
+
+        avanzarCasillas();
+    }
+
+    private Jugador JugadorActual(){
+        return jugadores.get(turno % jugadores.toArray().length);
+    }
+
+    public void irACasilla(Casilla nueva_casilla){
+        Jugador j = JugadorActual();
+
+        Casilla casilla_antigua = j.getCasilla();
+        casilla_antigua.eliminarAvatar(j.getAvatar()); //eliminamos el avatar de la casilla
+
+        if(nueva_casilla.getNombre().equalsIgnoreCase("IrCarcel") || nueva_casilla.getNombre().equalsIgnoreCase("cárcel")){
+            j.encarcelar(tablero.getPosiciones());
+        }
+
+        j.setCasilla(nueva_casilla);
+        nueva_casilla.anhadirAvatar(j.getAvatar());
+    }
+
+    private void avanzarCasillas(){
+        Jugador j = JugadorActual();
+        if(j.getEnCarcel()) //si está en la carcel no puede avanzar
+            return;
+
+        int avance = dado1.getValor() + dado2.getValor();
+        Casilla casilla_antigua = j.getCasilla();
+        int casilla_n = (casilla_antigua.getPosicion() + avance) % 41;
+        Casilla nueva_casilla = tablero.obtenerCasillaPorNumero(casilla_n);
+
+        System.out.println(j.getNombre() + " avanza " + avance + " casillas desde " + casilla_antigua.getNombre() + " hasta " + nueva_casilla.getNombre());
+
+        irACasilla(nueva_casilla);
+
     }
 
     /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
      * Parámetro: cadena de caracteres con el nombre de la casilla.
      */
     private void comprar(String nombre) {
-        Jugador jugadorActual = new Jugador();
-        jugadorActual = jugadores.get(turno);
-        Casilla casillaActual = new Casilla();
-        casillaActual = jugadorActual.getCasilla();
-
-        //Comprobamos que tenga dinero suficiente para comprarlo
-        if  (jugadorActual.getFortuna()<casillaActual.getValor()){
-            System.out.println("El jugador " + jugadorActual.getNombre() + "no tiene dinero suficiente para comprar la casilla.");
-            System.out.println("Se pasa el turno al siguiente jugador");
-            acabarTurno();
+        Jugador jugadorActual = JugadorActual();
+        Casilla casillaActual = jugadorActual.getCasilla();
+        if(!casillaActual.equals(tablero.encontrar_casilla(nombre))){
+            System.out.println("El jugador actual no puede comprar esa casilla pues no está en esa.");
             return;
         }
-
-        float nuevaFortuna = jugadorActual.getFortuna() - casillaActual.getValor();
-        jugadorActual.setFortuna(nuevaFortuna);
-
-        jugadorActual.anhadirPropiedad(casillaActual);
-
-        System.out.printf("El jugador " + jugadorActual.getNombre() + " compra la casilla " + casillaActual.getNombre() + " por " + String.format("%.12f", casillaActual.getValor()));
-        System.out.println("Su fortuna actual es: " + jugadorActual.getFortuna());
+        casillaActual.comprarCasilla(jugadorActual, banca);
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'. 
     private void salirCarcel() {
-        Jugador jugadorActual = jugadores.get(turno);
+        Jugador jugadorActual = JugadorActual();
 
         if (!jugadorActual.getEnCarcel()) {
             System.out.println("El jugador " + jugadorActual.getNombre() + " no está en la cárcel. Seleccione otra opción.");
             return;
         }
 
-        System.out.println("Quieres pagar (1), tirar dados (2) o utilizar carta (3)?");
-        String opcion = sc.nextLine();
-        switch (opcion) {
-            case "1": // Pagar 500000 y salir
-                if (jugadorActual.getFortuna() >= 500000) {
-                    jugadorActual.setFortuna(jugadorActual.getFortuna() - 500000);
-                    jugadorActual.setEnCarcel(false);
-                    jugadorActual.setTiradasCarcel(0);
-                    System.out.println(jugadorActual.getNombre() + " paga 500000€ y sale de la cárcel. Puede lanzar los dados.");
-                } else {
-                    System.out.println("No tienes suficiente dinero para pagar la fianza.");
-                }
-                break;
-            case "2": // Lanzar los dados
-                lanzarDados("lanzar dados"); // para que lanze los dados aleatoriamente
-                if (jugadorActual.getEnCarcel()){
-                    jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel()+1);
-                }
-                break;
-            case "3":
-                System.out.println("De momento no existen las cartas, se lanzan los dados por defecto");
-                lanzarDados("lanzar dados");
-                //CHEKEAR SI TIENE CARTA
-                //SI TIENE->QUITAR CARTA, SALIR CARCER
-                //SI NO TIENE-> VOLVER A PREGUNTAR
-                //no hay cartas ¿?
-                break;
-            default:
-                System.out.println("Opcion incorrecta");
-                break;
-        }
-        if (jugadorActual.getTiradasCarcel() == (3)) {
+        if (jugadorActual.getFortuna() >= Valor.FIANZA_CARCEL) {
+            jugadorActual.setFortuna(jugadorActual.getFortuna() - Valor.FIANZA_CARCEL);
             jugadorActual.setEnCarcel(false);
+            jugadorActual.setTiradasCarcel(0);
+            System.out.println(jugadorActual.getNombre() + " paga " + Valor.FIANZA_CARCEL + "€ y sale de la cárcel. Puede lanzar los dados.");
+        } else {
+            System.out.println("No tienes suficiente dinero para pagar la fianza.");
+            if(jugadorActual.getTiradasCarcel() >= 3){            // BANCARROTA
+                System.out.println("El jugador " + jugadorActual.getNombre() + " no tiene dinero suficiente, ha caido en bancarrota.");
+                // IMPLEMENTAR BANCARROTA ❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
+            }
+
         }
+
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
@@ -413,23 +438,32 @@ public class Menu {
         }
     }
 
-
     // Método que realiza las acciones asociadas al comando 'listar jugadores'.
-//    private void listarJugadores() {
-//        System.out.println("Jugadores: \n");
-//        for (int i = 0; i < jugadores.size(); i++) {
-//            System.out.println("Jugador " + i + ": " + jugadores.get(i).toString());
-//        }
-//    }
+    private void listarJugadores() {
+        System.out.println("Jugadores: \n");
+        for (int i = 0; i < jugadores.size(); i++) {
+            System.out.println("Jugador " + i + ": " + jugadores.get(i).toString());
+        }
+    }
 
     // Método que realiza las acciones asociadas al comando 'listar avatares'.
     private void listarAvatares() {
+        System.out.println("Avatares: ");
+        for(Avatar av : this.avatares){
+            System.out.println(av.toString());
+        }
     }
 
     // Método que realiza las acciones asociadas al comando 'acabar turno'.
     private void acabarTurno() {
-        turno = (1 + turno) % jugadores.toArray().length;  // asi turno está entre 0 e NºJUGADORES
-        System.out.println("El jugador actual es " + jugadores.get(turno).getNombre());
+        if(!this.tirado){
+            System.out.println("No se puede acabar el turno sin tirar");
+            return;
+        }
+        this.turno++;
+        this.tirado = false;
+        this.lanzamientos = 0;
+        System.out.println("El jugador actual es " + JugadorActual().getNombre());
     }
 
 }

@@ -69,8 +69,6 @@ public class Casilla {
         this.duenho = duenho;
     }
 
-    // borrei todos os setters e getters que non se usan para que non ocupen. cando se necesiten fagoos
-
     public float getValor() {
         return valor;
     }
@@ -111,29 +109,11 @@ public class Casilla {
         this.precios_alquiler = new float[]{alquiler, casa, hotel, piscina, pista};
     }
 
-
     // para imprimir los precios de alquiler y compra
     public String obtenerPreciosComoString(){
         return "Valor: " + this.valor + ",\n Alquiler: " + this.precios_alquiler[0] + ",\n" +
         "Precio casa: " +  this.precios_compra[0] + ",\nPrecio hotel" +  this.precios_alquiler[1] + ",\nPrecio piscina: " + this.precios_compra[2] + ",\nPrecio pista de deportes: " + this.precios_compra[3] + ",\n" +
         "Alquiler casa: " +  this.precios_alquiler[1] + ",\nAlquiler hotel" +  this.precios_alquiler[2] + ",\nAlquiler piscina: " + this.precios_compra[3] + ",\nAlquiler pista de deportes: " + this.precios_compra[4] + "\n";
-    }
-
-    //para añadir los precios de compra, casa, hotel, ...
-    public void anhadirValoresCompra(float compra, float casa, float hotel, float piscina, float pista_de_deporte){
-        this.precios_compra[0] = compra;
-        this.precios_compra[1] = casa;
-        this.precios_compra[2] = hotel;
-        this.precios_compra[3] = piscina;
-        this.precios_compra[4] = pista_de_deporte;
-    }
-
-    public void anhadirValoresAlquiler(float compra, float casa, float hotel, float piscina, float pista_de_deporte){
-        this.precios_alquiler[0] = compra;
-        this.precios_alquiler[1] = casa;
-        this.precios_alquiler[2] = hotel;
-        this.precios_alquiler[3] = piscina;
-        this.precios_alquiler[4] = pista_de_deporte;
     }
 
     public String getNombre() {
@@ -176,7 +156,19 @@ public class Casilla {
     * - Jugador que solicita la compra de la casilla.
     * - Banca del monopoly (es el dueño de las casillas no compradas aún).*/
     public void comprarCasilla(Jugador solicitante, Jugador banca) {
-        return; //cambiar!!!!
+
+        if(solicitante.getFortuna() >= this.valor){
+            banca.eliminarPropiedad(this);
+            solicitante.anhadirPropiedad(this);
+
+            solicitante.sumarFortuna(-this.valor);
+            solicitante.sumarGastos(this.valor);
+
+            System.out.println(solicitante.getNombre() + " ha comprado " + this.nombre + ". Fortuna actualizada: " + solicitante.getFortuna());
+        }
+        else{
+            System.out.println(solicitante.getNombre() + " no tiene suficiente dinero para comprar " + this.nombre);
+        }
     }
 
     /*Método para añadir valor a una casilla. Utilidad:
@@ -184,7 +176,7 @@ public class Casilla {
     * - Sumar valor a las casillas de solar al no comprarlas tras cuatro vueltas de todos los jugadores.
     * Este método toma como argumento la cantidad a añadir del valor de la casilla.*/
     public void sumarValor(float suma) {
-        return; //cambiar !!!!
+        return; //no es para esta entrega, creo
     }
 
 
@@ -240,7 +232,6 @@ public class Casilla {
      * Valor devuelto: texto con esa información.
      */
     public String casEnVenta() {
-
             StringBuilder sb = new StringBuilder();
             sb.append("{\n").append("nombre: ").append(this.getNombre()).append("tipo: ").append(this.tipo).append(", ");
             if (tipo.equalsIgnoreCase("solar") && this.getGrupo() != null) {

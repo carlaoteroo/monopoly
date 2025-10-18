@@ -90,24 +90,8 @@ public class Jugador {
         this.enCarcel = enCarcel;
     }
 
-    public void setAvatar(Avatar avatar) {
-        this.avatar = avatar;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public void setGastos(float gastos) {
-        this.gastos = gastos;
-    }
-
     public void setVueltas(int vueltas) {
         this.vueltas = vueltas;
-    }
-
-    public void setPropiedades(ArrayList<Casilla> propiedades) {
-        this.propiedades = propiedades;
     }
 
     public void setCasilla(Casilla casilla) {
@@ -117,38 +101,64 @@ public class Jugador {
     //Otros métodos:
     //Método para añadir una propiedad al jugador. Como parámetro, la casilla a añadir.
     public void anhadirPropiedad(Casilla casilla) {
+        if(propiedades == null) {
+            return;
+        }
+        if(!propiedades.contains(casilla))
+            this.propiedades.add(casilla);
     }
 
     //Método para eliminar una propiedad del arraylist de propiedades de jugador.
     public void eliminarPropiedad(Casilla casilla) {
+        if(propiedades == null) {
+            return;
+        }
+        if(propiedades.contains(casilla))
+            this.propiedades.remove(casilla);
     }
 
     //Método para añadir fortuna a un jugador
     //Como parámetro se pide el valor a añadir. Si hay que restar fortuna, se pasaría un valor negativo.
     public void sumarFortuna(float valor) {
+        this.fortuna += valor;
     }
 
     //Método para sumar gastos a un jugador.
     //Parámetro: valor a añadir a los gastos del jugador (será el precio de un solar, impuestos pagados...).
     public void sumarGastos(float valor) {
+        this.gastos += valor;
     }
 
     /*Método para establecer al jugador en la cárcel. 
     * Se requiere disponer de las casillas del tablero para ello (por eso se pasan como parámetro).*/
     public void encarcelar(ArrayList<ArrayList<Casilla>> pos) {
-        //⁉️⁉️❓❓⁉️⁉️
+        this.casilla.eliminarAvatar(this.avatar);
+        Casilla carcel = pos.get(1).get(0); // la carcel es el primer elemento del oeste
+        carcel.anhadirAvatar(this.avatar);
+        this.casilla = carcel;
+        this.enCarcel = true;
+        this.tiradasCarcel = 0;
+        System.out.println(this.nombre + "ha entrado en la carcel.");
+
     }
 
     public void setFortuna(float f){
         this.fortuna = f;
     }
 
+    public String informacionBasica(){
+        return "{\n" +
+                "nombre: " + this.nombre + "\n" +
+                "avatar: " + this.avatar.getId() +
+                "\n}";
+    }
+
     @Override
     public String toString() {
 
         return "nombre: " + this.nombre +
-        "\navatar: " + this.avatar.toString()+
-        "\nfortuna: " + this.fortuna+
+        "\navatar: " + this.avatar.toString() +
+        "\nfortuna: " + this.fortuna +
         "\npropiedades: " + this.propiedades.toString() +
         "\n hipotecas: " +
         "\nedificios: " + "\n";

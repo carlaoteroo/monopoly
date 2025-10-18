@@ -3,9 +3,10 @@ package monopoly;
 
 public class Valor {
     //Se incluyen una serie de constantes útiles para no repetir valores.
-    public static final float FORTUNA_BANCA = 500000; // Cantidad que tiene inicialmente la Banca
+    public static final float FORTUNA_BANCA = Float.MAX_VALUE; // Cantidad que tiene inicialmente la Banca
     public static final float FORTUNA_INICIAL = 15000000; // Cantidad que recibe cada jugador al comenzar la partida
     public static final float SUMA_VUELTA = 2000000; // Cantidad que recibe un jugador al pasar pos la Salida
+    public static final float FIANZA_CARCEL = 500000;
 
     //                                                      CASA  HOTEL    PISCINA  PISTA DEPORTES
     private static final float[] PRECIOS_COMPRA_GRUPO_1 = {500000, 500000, 100000, 200000};      // solar 1-5

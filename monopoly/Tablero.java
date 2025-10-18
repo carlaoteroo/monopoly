@@ -25,6 +25,8 @@ public class Tablero {
         return this.posiciones.getFirst().getFirst();
     }
 
+    public Casilla obtenerCasillaCarcel(){ return this.posiciones.get(1).getFirst(); } // carel es la primera casilla del lado oeste
+
     public ArrayList<ArrayList<Casilla>> getPosiciones(){
         return posiciones;
     }
@@ -34,7 +36,7 @@ public class Tablero {
     }
 
     public Casilla obtenerCasillaPorNumero(int numero){
-        return  posiciones.get(numero / 10).get(numero % 10);
+        return  posiciones.get((numero - 1) / 10).get((numero - 1) % 10); // los -1 son porque las casillas empiezan en 1 y las listas en 0
     }
 
     //Método para crear todas las casillas del tablero. Formado a su vez por cuatro métodos (1/lado).

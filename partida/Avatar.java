@@ -17,10 +17,7 @@ public class Avatar {
 
     //Constructor vacío
     public Avatar() {
-
-
     }
-
 
     /*Constructor principal. Requiere éstos parámetros:
     * Tipo del avatar, jugador al que pertenece, lugar en el que estará ubicado, y un arraylist con los
@@ -28,30 +25,10 @@ public class Avatar {
      */
     public Avatar(String tipo, Jugador jugador, Casilla lugar, ArrayList<Avatar> avCreados) {
 
-        this.id = obtenerCaracterAleatorio(avCreados);
+        generarId(avCreados);
         this.tipo = tipo;
         this.jugador = jugador;
         this.lugar = lugar;
-
-    }
-
-    // se obtiene un caracter aleatorio distinto de todas las IDs de los avatares ya creados
-    private String obtenerCaracterAleatorio(ArrayList<Avatar> avatares_creados){
-        String letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        Random r = new Random();
-        String valor = "a";
-        boolean valido = false;
-        while (!valido){
-            valor = String.valueOf(letras.charAt(r.nextInt(letras.length())));
-            valido = true;
-            for(Avatar av: avatares_creados){
-                if (av.id.equals(valor)){
-                    valido = false;
-                }
-            }
-        }
-        return valor;
-
     }
 
     public String getId() {
@@ -61,7 +38,7 @@ public class Avatar {
 
     @Override
     public String toString() {
-        return "Id: " + this.id + ", Tipo: " + this.tipo;
+        return "Id: " + this.id + ", Tipo: " + this.tipo + ", Jugador: " + this.jugador.getNombre();
     }
 
     public Jugador obtenerJugador(){
@@ -75,6 +52,13 @@ public class Avatar {
     * EN ESTA VERSIÓN SUPONEMOS QUE valorTirada siemrpe es positivo.
      */
     public void moverAvatar(ArrayList<ArrayList<Casilla>> casillas, int valorTirada) {
+        int nueva_casilla = this.lugar.getPosicion() + valorTirada - 1; // -1 porque las casillas empienzan en 1
+        nueva_casilla %= 40;  // para no salirse de las listas
+        this.lugar.eliminarAvatar(this);
+        this.lugar = casillas.get(nueva_casilla / 10).get(nueva_casilla % 10);
+        this.lugar.anhadirAvatar(this);
+
+        System.out.println("Se ha movido al avatar " + this.id + " del jugador " + this.jugador.getNombre() + " a " + this.lugar.getNombre());
     }
 
     /*Método que permite generar un ID para un avatar. Sólo lo usamos en esta clase (por ello es privado).
@@ -82,5 +66,20 @@ public class Avatar {
     * - Un arraylist de los avatares ya creados, con el objetivo de evitar que se generen dos ID iguales.
      */
     private void generarId(ArrayList<Avatar> avCreados) {
+        String letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        Random r = new Random();
+        String valor = "a";
+        boolean valido = false;
+        while (!valido){
+            valor = String.valueOf(letras.charAt(r.nextInt(letras.length())));
+            valido = true;
+            for(Avatar av: avCreados){
+                if (av.id.equals(valor)) {
+                    valido = false;
+                    break;
+                }
+            }
+        }
+        this.id = valor;
     }
 }
