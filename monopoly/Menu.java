@@ -43,12 +43,12 @@ public class Menu {
         dado1 = new Dado();
         dado2 = new Dado();
 
-        // CREAR BANCA
-        banca = new Jugador(); //crear banca
-        banca.setFortuna(Valor.FORTUNA_BANCA); //dinero maximo para la banca
-        this.tablero = new Tablero(banca); //crear tablero y pasarle la banca
+        //CREAR BANCA
+        banca = new Jugador();
+        banca.setFortuna(Valor.FORTUNA_BANCA); //Dinero maximo para la banca
+        this.tablero = new Tablero(banca); //Crear tablero y pasarle la banca
 
-        // crear scanner que leerá la consola
+        //Crear scanner que leerá la consola
         sc = new Scanner(System.in);
 
         System.out.println("Partida inicia, usa el comando 'ayuda' para ver los comandos disponibles.");
@@ -65,10 +65,10 @@ public class Menu {
      * Parámetro: cadena de caracteres (el comando).
      */
     private void analizarComando(String comando) {
-        String[] palabras = comando.split(" "); //dividir por palabras
+        String[] palabras = comando.split(" "); //Dividir por palabras
 
         for(String pab : palabras){
-            pab = pab.toLowerCase();  // convertir todo a MINUSCULA
+            pab = pab.toLowerCase();  //Convertir todo a MINUSCULA
         }
 
         switch (palabras[0]) {
@@ -78,13 +78,13 @@ public class Menu {
             case "ayuda":
                 listarAcciones();
                 break;
-            case "crear": //crear jugador
+            case "crear": //Crear jugador
                     crearJugador(palabras);
                 break;
-            case "jugador":  // Imprimir que jugador tiene el turno
+            case "jugador":  //Imprimir que jugador tiene el turno
                 System.out.println("El jugador actual es: " + JugadorActual().getNombre());
                 break;
-            case "lanzar":  // Lanzar dados
+            case "lanzar":  //Lanzar dados
                 if (jugadores.toArray().length < 2){
                     System.out.println("Tienen que haber mínimo dos jugadores para empezar a jugar");
                     return;
@@ -128,23 +128,23 @@ public class Menu {
                     break;
                 }
 
-                if (palabras[1].equals("jugador")) {    //describir jugador
+                if (palabras[1].equals("jugador")) {    //Describir jugador
                     if(palabras.length > 2)
                         descJugador(palabras);
-                } else                                  //describir casilla
+                } else                                  //Describir casilla
                     descCasilla(palabras[1]);
                 break;
-            case "acabar": //acabar turno
+            case "acabar": //Acabar turno
                 acabarTurno();
                 break;
-            case "comprar": //comprar una propiedad
+            case "comprar": //Comprar una propiedad
                 if(palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando comprar, usar 'comprar <casilla>'");
                     break;
                 }
                 comprar(palabras[1]);
                 break;
-            case "ver": //ver tablero
+            case "ver": //Ver tablero
                 System.out.println(tablero.toString());
                 break;
             default:
@@ -154,16 +154,16 @@ public class Menu {
     }
 
     private void leerComandosArchivo(){
-        File archivo = new File("./" + nombre_archivo); //definimos el archivo
+        File archivo = new File("./" + nombre_archivo); //Definimos el archivo
         Scanner leerarchivo = null;
         try {
-            leerarchivo = new Scanner(archivo); //abre el archivo
+            leerarchivo = new Scanner(archivo); //Abre el archivo
         } catch (FileNotFoundException e) {
-            throw new RuntimeException(e); //si no funciona da error
+            throw new RuntimeException(e); //Si no funciona da error
         }
         while(leerarchivo.hasNextLine()) {
             String texto = leerarchivo.nextLine(); //lee archivo
-            analizarComando(texto); //se realizan los comandos dados
+            analizarComando(texto); //Se realizan los comandos dados
         }
     }
 
@@ -182,7 +182,7 @@ public class Menu {
                 "listar enventa: lista las propiedades en venta\n" +
                 "salir carcel: paga la fianza para salir de la carcel \n" +
                 "describir jugador <nombre_jugador>: describe al jugador \n" +
-                "describir <casilla>: describe la casilla" +
+                "describir <casilla>: describe la casilla\n" +
                 "acabar turno: el jugador acaba su turno \n" +
                 "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
                 "ver: imprime el tablero \n";

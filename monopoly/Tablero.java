@@ -256,15 +256,14 @@ public class Tablero {
     
     //Método usado para buscar la casilla con el nombre pasado como argumento:
     public Casilla encontrar_casilla(String nombre){
-        for(int i = 0; i < posiciones.toArray().length; i++){
-            for(int j = 0; j < posiciones.get(i).toArray().length; j++){
-                if(posiciones.get(i).get(i).getNombre().compareToIgnoreCase(nombre) == 0){
-                    return  posiciones.get(i).get(j);
+        for(ArrayList<Casilla> lado : posiciones){
+            for(Casilla casilla : lado){
+                if(casilla.getNombre().equalsIgnoreCase(nombre)){
+                    return casilla;
                 }
             }
         }
         return null;
     }
-
 
 }

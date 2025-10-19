@@ -184,48 +184,98 @@ public class Casilla {
     * Devuelve una cadena con información específica de cada tipo de casilla.*/
     public String infoCasilla() {
         // casillas suerte, irCarcel, caja comunidad no se describen
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n");
 
-        String infoCasilla = "{\nTipo: " + this.tipo + ",\n Posicion: " + this.posicion + ",\n";
         switch (this.tipo){
             case "solar":
-                infoCasilla += ",\n Duenho: " + this.duenho + "\ngrupo: " + this.getGrupo().getColorGrupo() + this.obtenerPreciosComoString() ;
+                sb.append("tipo: solar,\n");
+                sb.append("grupo: ").append(this.grupo.getColorGrupo()).append(",\n");
+                sb.append("propietario: ").append(this.duenho.getNombre()).append(",\n");
+                sb.append("valor: ").append(this.valor).append(",\n");
+                sb.append("alquiler: ").append(this.precios_alquiler[0]).append(",\n");
+                sb.append("valor casa: ").append(this.precios_compra[1]).append(",\n");
+                sb.append("valor hotel: ").append(this.precios_compra[2]).append(",\n");
+                sb.append("valor piscina: ").append(this.precios_compra[3]).append(",\n");
+                sb.append("valor pista de deporte: ").append(this.precios_compra[4]).append(",\n");
+                sb.append("alquiler casa: ").append(this.precios_alquiler[1]).append(",\n");
+                sb.append("alquiler hotel: ").append(this.precios_alquiler[2]).append(",\n");
+                sb.append("alquiler piscina: ").append(this.precios_alquiler[3]).append(",\n");
+                sb.append("alquiler pista de deporte: ").append(this.precios_alquiler[4]).append("\n");
+                break;
+            case "impuesto":
+                sb.append("tipo: impuesto,\n");
+                sb.append("a pagar: ").append(this.impuesto).append("\n");
                 break;
             case "especial":                //carcel, parking, salida, irCarcel
-                switch (this.nombre){
-                case "carcel":
-                    break;
-                case "parking":
-                    break;
-                case "salida":
-                    break;
+                switch (this.nombre) {
+                    case "parking":
+                        sb.append("bote: ").append(this.valor).append(",\n");
+                        sb.append("jugadores: ").append(imprimirJugadoresEnCasilla()).append("\n");
+                        break;
+                    case "carcel":
+                        sb.append("salir: 500000,\n");
+                        sb.append("jugadores: ").append(imprimirJugadoresEnCarcel()).append("\n");
+                        break;
+                    case "salida": //NO SE DESCRIBEN
+                    case "ircarcel":
+                        break;
                     default:
                         break;
                 }
-                break;
             case "transporte":
-                StringBuilder jugadores = new StringBuilder();
-                for(Avatar av: this.avatares){
-                    jugadores.append(av.obtenerJugador().getNombre()).append(", ");
-                }
-                infoCasilla += ",\nbote: " + this.valor + ",\njugadores: " + jugadores + "\n";
-                break;
             case "servicio":
-                // AUN NO ❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
+                sb.append("tipo: ").append(this.tipo).append(",\n");
+                sb.append("valor: ").append(this.valor).append(",\n");
+                sb.append("propietario: ").append(this.duenho.getNombre()).append("\n");
                 break;
-            case "comunidad":
-                // NO SE DESCRIBE NADA
-                break;
+
+            case "comunidad": //NO SE DESCRIBEN
             case "suerte":
-                // NO SE DESCRIBE NADA
-                break;
-            case "impuesto":
-                infoCasilla += "a pagar: " + this.impuesto + "\n";
                 break;
         }
-        infoCasilla += "}";
-        //(Solar, Especial, Transporte, Servicios, Comunidad, Suerte y Impuesto)
-        return infoCasilla;
+        sb.append("}");
+        return sb.toString();
+    }
 
+    private String imprimirJugadoresEnCasilla() {
+        if (this.avatares == null || this.avatares.isEmpty()) {
+            return "[]";
+        }
+
+        StringBuilder sb = new StringBuilder("[");
+        String separador = "";  //Se inicializa vacío
+
+        for (Avatar avatar : this.avatares) {
+            sb.append(separador).append(avatar.obtenerJugador().getNombre());
+            separador = ", ";  //Después del primer nombre se pone coma
+        }
+
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String imprimirJugadoresEnCarcel() {
+        if (this.avatares == null || this.avatares.isEmpty()) {
+            return "[]";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        String separador = "";
+
+        for (Avatar avatar : this.avatares) {
+            Jugador jugador = avatar.obtenerJugador();
+            if (jugador.getEnCarcel()) {
+                sb.append(separador)
+                        .append("[")
+                        .append(jugador.getNombre())
+                        .append(",")
+                        .append(jugador.getTiradasCarcel())
+                        .append("]");
+                separador = " ";
+            }
+        }
+        return sb.toString();
     }
 
     /* Método para mostrar información de una casilla en venta.

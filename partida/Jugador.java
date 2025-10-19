@@ -155,13 +155,43 @@ public class Jugador {
 
     @Override
     public String toString() {
-
-        return "nombre: " + this.nombre +
-        "\navatar: " + this.avatar.toString() +
-        "\nfortuna: " + this.fortuna +
-        "\npropiedades: " + this.propiedades.toString() +
-        "\n hipotecas: " +
-        "\nedificios: " + "\n";
+        return "{\n" +
+                "nombre: " + this.nombre + ",\n" +
+                "avatar: " + this.avatar.getId() + ",\n" +
+                "fortuna: " + this.fortuna + ",\n" +
+                "propiedades: " + imprimirPropiedades() + ",\n" +
+                "hipotecas: " + imprimirHipotecas() + ",\n" +
+                "edificios: " + imprimirEdificios() + "\n" +
+                "}";
     }
+
+    private String imprimirPropiedades() {
+        if (this.propiedades == null || this.propiedades.isEmpty()) {
+            return "[]"; //Si no tiene propiedades devuelve el array vacío
+        }
+
+        StringBuilder sb = new StringBuilder("[");
+        boolean primero = true;
+
+        for (Casilla casilla : this.propiedades) {
+            if (!primero) {
+                sb.append(", ");  //Añade coma antes de cada elemento excepto del primero
+            }
+            sb.append(casilla.getNombre());
+            primero = false;  //Después del primer elemento, ya no es el primero
+        }
+
+        sb.append("]");
+        return sb.toString(); //Se convierte el StringBuilder a String
+    }
+
+    private String imprimirHipotecas() {
+        return "[]"; //Aún no hay hipotecas
+    }
+
+    private String imprimirEdificios() {
+        return "[]"; //Aún no hay edificios
+    }
+
 }
 
