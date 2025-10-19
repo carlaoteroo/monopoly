@@ -111,9 +111,9 @@ public class Casilla {
 
     // para imprimir los precios de alquiler y compra
     public String obtenerPreciosComoString(){
-        return "Valor: " + this.valor + ",\n Alquiler: " + this.precios_alquiler[0] + ",\n" +
-        "Precio casa: " +  this.precios_compra[0] + ",\nPrecio hotel" +  this.precios_alquiler[1] + ",\nPrecio piscina: " + this.precios_compra[2] + ",\nPrecio pista de deportes: " + this.precios_compra[3] + ",\n" +
-        "Alquiler casa: " +  this.precios_alquiler[1] + ",\nAlquiler hotel" +  this.precios_alquiler[2] + ",\nAlquiler piscina: " + this.precios_compra[3] + ",\nAlquiler pista de deportes: " + this.precios_compra[4] + "\n";
+        return "Valor: " + this.valor + ",\nAlquiler: " + this.precios_alquiler[0] + ",\n" +
+        "Precio casa: " +  this.precios_compra[0] + ",\nPrecio hotel: " +  this.precios_alquiler[1] + ",\nPrecio piscina: " + this.precios_compra[2] + ",\nPrecio pista de deportes: " + this.precios_compra[3] + ",\n" +
+        "Alquiler casa: " +  this.precios_alquiler[1] + ",\nAlquiler hotel: " +  this.precios_alquiler[2] + ",\nAlquiler piscina: " + this.precios_alquiler[3] + ",\nAlquiler pista de deportes: " + this.precios_alquiler[4] + "\n";
     }
 
     public String getNombre() {
@@ -192,16 +192,7 @@ public class Casilla {
                 sb.append("tipo: solar,\n");
                 sb.append("grupo: ").append(this.grupo.getColorGrupo()).append(",\n");
                 sb.append("propietario: ").append(this.duenho.getNombre()).append(",\n");
-                sb.append("valor: ").append(this.valor).append(",\n");
-                sb.append("alquiler: ").append(this.precios_alquiler[0]).append(",\n");
-                sb.append("valor casa: ").append(this.precios_compra[1]).append(",\n");
-                sb.append("valor hotel: ").append(this.precios_compra[2]).append(",\n");
-                sb.append("valor piscina: ").append(this.precios_compra[3]).append(",\n");
-                sb.append("valor pista de deporte: ").append(this.precios_compra[4]).append(",\n");
-                sb.append("alquiler casa: ").append(this.precios_alquiler[1]).append(",\n");
-                sb.append("alquiler hotel: ").append(this.precios_alquiler[2]).append(",\n");
-                sb.append("alquiler piscina: ").append(this.precios_alquiler[3]).append(",\n");
-                sb.append("alquiler pista de deporte: ").append(this.precios_alquiler[4]).append("\n");
+                sb.append(this.obtenerPreciosComoString());
                 break;
             case "impuesto":
                 sb.append("tipo: impuesto,\n");

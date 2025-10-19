@@ -90,6 +90,10 @@ public class Jugador {
         this.enCarcel = enCarcel;
     }
 
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
     public void setVueltas(int vueltas) {
         this.vueltas = vueltas;
     }

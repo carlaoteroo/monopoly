@@ -46,6 +46,7 @@ public class Menu {
         //CREAR BANCA
         banca = new Jugador();
         banca.setFortuna(Valor.FORTUNA_BANCA); //Dinero maximo para la banca
+        banca.setNombre("Banca");
         this.tablero = new Tablero(banca); //Crear tablero y pasarle la banca
 
         //Crear scanner que leerá la consola
