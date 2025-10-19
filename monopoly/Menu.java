@@ -317,6 +317,14 @@ public class Menu {
             avatarActual.moverAvatar(tablero.getPosiciones(), totalTirada);
         }
 
+        //Evaluamos la casilla donde cae el jugador
+        Casilla casillaActual = jugadorActual.getCasilla();
+        boolean continuar = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
+
+        if(!continuar){
+            return; //El jugador no puede pagar
+        }
+
         if(doubles){
             tirado = false; //Marcamos false para que pueda tirar otra vez por haber sacado dobles
             if(jugadorActual.getEnCarcel()){

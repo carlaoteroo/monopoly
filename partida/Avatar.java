@@ -76,6 +76,8 @@ public class Avatar {
         this.jugador.setCasilla(this.lugar);
 
         System.out.println("Se ha movido al avatar " + this.id + " del jugador " + this.jugador.getNombre() + " a " + this.lugar.getNombre());
+
+
     }
 
     /*Método que permite generar un ID para un avatar. Sólo lo usamos en esta clase (por ello es privado).

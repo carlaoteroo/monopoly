@@ -155,8 +155,6 @@ public class Casilla {
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
         switch(this.tipo.toLowerCase()){
             case "solar":
-            case "transporte":
-            case "servicio":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler;
                     if (this.precios_alquiler != null){
@@ -178,8 +176,38 @@ public class Casilla {
                         if (opcion.equals("bancarrota")){
                             actual.bancarrota(this.duenho);
                         }else{
-                            //hipotecar aun no
+                            //hipotecar aun no implementado
                         }
+                        return false;
+                    }
+                }
+                break;
+            case "transporte":
+                if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
+                    float alquiler = this.getValor();
+
+                    if (actual.getFortuna() >= alquiler){
+                        actual.sumarFortuna(-alquiler);
+                        this.duenho.sumarFortuna(alquiler);
+                        System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
+                    }else{
+                        System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
+                        actual.bancarrota(this.duenho);
+                        return false;
+                    }
+                }
+            case "servicio":
+                if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
+                    float valor = this.getValor();
+                    float alquiler = 4 * tirada * valor;
+
+                    if (actual.getFortuna() >= alquiler){
+                        actual.sumarFortuna(-alquiler);
+                        this.duenho.sumarFortuna(alquiler);
+                        System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
+                    }else{
+                        System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
+                        actual.bancarrota(this.duenho);
                         return false;
                     }
                 }
@@ -195,12 +223,20 @@ public class Casilla {
                 }
                 break;
             case "especial":
-                switch (this.nombre) {
+                switch (this.nombre.toLowerCase()) {
                     case "ircarcel":
                         System.out.println(actual.getNombre() + " será enviado a la cárcel.");
-                        //enviar a la carcel
+                        actual.encarcelar();
+                        break;
+                    case "parking":
+                        int bote;
+                        break;
+                    case "suerte":
+                    case "cajadcomunidad":
+                        //no se hace para esta entrega
                         break;
                 }
+                break;
         }
         return true;
     }
