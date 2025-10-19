@@ -149,7 +149,39 @@ public class Casilla {
     * Valor devuelto: true en caso de ser solvente (es decir, de cumplir las deudas), y false
     * en caso de no cumplirlas.*/
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
-        return false;//CAMBIAR !!!!!!!
+        switch(this.tipo.toLowerCase()){
+            case "solar":
+            case "transporte":
+            case "servicio":
+                if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) {
+                    //La casilla pertenece a otro jugador: pagar alquiler
+                    float alquiler;
+                    if (this.precios_alquiler != null){
+                        alquiler = this.precios_alquiler[0];
+                    }else{
+                        alquiler = 0;
+                    }
+                    if (actual.getFortuna() >= alquiler){
+                        actual.sumarFortuna(-alquiler); //restamos el alquiler a la fortuna del jugador
+                        this.duenho.sumarFortuna(alquiler); //sumamos el alquiler al dueño
+                        System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
+                    }else{
+                        System.out.println(actual.getNombre() + "no puede pagar el alquiler de " + this.nombre);
+                        return false;
+                    }
+                }
+                break;
+            case "impuesto":
+                if (actual.getFortuna() >= impuesto){
+                    actual.sumarFortuna(-this.impuesto);;
+                    System.out.println(actual.getNombre() + " paga impuesto de " + this.impuesto);
+                }else{
+                    System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
+                    return false;
+                }
+                break;
+        }
+        return true;
     }
 
     /*Método usado para comprar una casilla determinada. Parámetros:
