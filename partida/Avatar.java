@@ -3,7 +3,6 @@ package partida;
 import monopoly.*;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Random;
 
 
@@ -52,11 +51,29 @@ public class Avatar {
     * EN ESTA VERSIÓN SUPONEMOS QUE valorTirada siemrpe es positivo.
      */
     public void moverAvatar(ArrayList<ArrayList<Casilla>> casillas, int valorTirada) {
-        int nueva_casilla = this.lugar.getPosicion() + valorTirada - 1; // -1 porque las casillas empienzan en 1
-        nueva_casilla %= 40;  // para no salirse de las listas
+        if (this.jugador.getEnCarcel()) {
+            System.out.println(this.jugador.getNombre() + " está en la cárcel y no se mueve.");
+            return;
+        }
+
+        int posicion_actual = this.lugar.getPosicion();
+        int nueva_posicion = this.lugar.getPosicion() + valorTirada;
+
+        if (nueva_posicion > 40) {
+            this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
+            System.out.println(this.jugador.getNombre() + " ha pasado por la salida. Cobra " + Valor.SUMA_VUELTA + "€");
+        }
+
+        nueva_posicion = ((nueva_posicion - 1) % 40) + 1;
+
+        int indice_array = nueva_posicion - 1; //-1 porque las casillas empienzan en 1
+        int lado = indice_array / 10;
+        int posicion_en_lado = indice_array % 10;
+
         this.lugar.eliminarAvatar(this);
-        this.lugar = casillas.get(nueva_casilla / 10).get(nueva_casilla % 10);
+        this.lugar = casillas.get(lado).get(posicion_en_lado);
         this.lugar.anhadirAvatar(this);
+        this.jugador.setCasilla(this.lugar);
 
         System.out.println("Se ha movido al avatar " + this.id + " del jugador " + this.jugador.getNombre() + " a " + this.lugar.getNombre());
     }

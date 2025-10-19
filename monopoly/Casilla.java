@@ -151,13 +151,13 @@ public class Casilla {
     * - El valor de la tirada: para determinar impuesto a pagar en casillas de servicios.
     * Valor devuelto: true en caso de ser solvente (es decir, de cumplir las deudas), y false
     * en caso de no cumplirlas.*/
+
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
         switch(this.tipo.toLowerCase()){
             case "solar":
             case "transporte":
             case "servicio":
-                if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) {
-                    //La casilla pertenece a otro jugador: pagar alquiler
+                if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler;
                     if (this.precios_alquiler != null){
                         alquiler = this.precios_alquiler[0];

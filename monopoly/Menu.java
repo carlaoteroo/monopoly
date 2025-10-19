@@ -309,14 +309,23 @@ public class Menu {
         tirado = true;
         boolean doubles = dado1.getValor() == dado2.getValor();
         lanzamientos++;
+
+        Avatar avatarActual = jugadorActual.getAvatar();
+        int totalTirada = n1 + n2;
+
+        if (!jugadorActual.getEnCarcel()) {
+            avatarActual.moverAvatar(tablero.getPosiciones(), totalTirada);
+        }
+
         if(doubles){
-            tirado = false; // marcamos false para que pueda tirar otra vez por haber sacado dobles
+            tirado = false; //Marcamos false para que pueda tirar otra vez por haber sacado dobles
             if(jugadorActual.getEnCarcel()){
                 {
-                        System.out.println("Se han sacado dobles, el jugador actual sale de la carcel.");
-                        avanzarCasillas();
-                        jugadorActual.setEnCarcel(false);
-                        jugadorActual.setTiradasCarcel(0);
+                    System.out.println("Se han sacado dobles, el jugador actual sale de la carcel.");
+                    System.out.println("En la siguiente ronda podrá tirar con normalidad");
+                    jugadorActual.setEnCarcel(false);
+                    jugadorActual.setTiradasCarcel(0);
+                    tirado = true;
                 }
             }
             if(lanzamientos >= 3){
@@ -324,53 +333,21 @@ public class Menu {
                 jugadorActual.encarcelar(tablero.getPosiciones());
                 tirado = true;
             }
-        }
-        else{ // si no se han sacado dobles.
+        } else if (jugadorActual.getEnCarcel()) { // si no se han sacado dobles.
             tirado = true; // marcamos que el jugador actual ya ha tirado para que no tire mas veces de las que deberia
             jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
-            if(jugadorActual.getTiradasCarcel() >= 3){  // cuando es la tercera vez que tira los dados y no son dobles
-                System.out.println("Es la tercera vez que se lanzan los dados en la carcel. El jugador " + jugadorActual.getNombre() + " paga 500");
-                salirCarcel();
+            if (jugadorActual.getTiradasCarcel() >= 3) {
+                System.out.println("Tercer turno en cárcel sin dobles. Debe pagar fianza.");
+            } else {
+                jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
             }
-
         }
-
-        avanzarCasillas();
     }
 
     private Jugador JugadorActual(){
         return jugadores.get(turno % jugadores.toArray().length);
     }
 
-    public void irACasilla(Casilla nueva_casilla){
-        Jugador j = JugadorActual();
-
-        Casilla casilla_antigua = j.getCasilla();
-        casilla_antigua.eliminarAvatar(j.getAvatar()); //eliminamos el avatar de la casilla
-
-        if(nueva_casilla.getNombre().equalsIgnoreCase("IrCarcel") || nueva_casilla.getNombre().equalsIgnoreCase("cárcel")){
-            j.encarcelar(tablero.getPosiciones());
-        }
-
-        j.setCasilla(nueva_casilla);
-        nueva_casilla.anhadirAvatar(j.getAvatar());
-    }
-
-    private void avanzarCasillas(){
-        Jugador j = JugadorActual();
-        if(j.getEnCarcel()) //si está en la carcel no puede avanzar
-            return;
-
-        int avance = dado1.getValor() + dado2.getValor();
-        Casilla casilla_antigua = j.getCasilla();
-        int casilla_n = (casilla_antigua.getPosicion() + avance) % 41;
-        Casilla nueva_casilla = tablero.obtenerCasillaPorNumero(casilla_n);
-
-        System.out.println(j.getNombre() + " avanza " + avance + " casillas desde " + casilla_antigua.getNombre() + " hasta " + nueva_casilla.getNombre());
-
-        irACasilla(nueva_casilla);
-
-    }
 
     /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
      * Parámetro: cadena de caracteres con el nombre de la casilla.
