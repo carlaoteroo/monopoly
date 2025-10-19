@@ -197,5 +197,23 @@ public class Jugador {
         return "[]"; //Aún no hay edificios
     }
 
+    public void bancarrota(Jugador duenho){
+        System.out.println(this.nombre + " se ha declarado en bancarota.");
+
+        //Le damos las propiedades al duenho
+        for (Casilla propiedad : this.propiedades) {
+            propiedad.setDuenho(duenho);
+            duenho.anhadirPropiedad(propiedad);
+        }
+        this.propiedades.clear();
+
+        //Le damos el dinero que le quedaba
+        duenho.sumarFortuna(this.fortuna);
+        this.fortuna = 0;
+
+        //hay que eliminar al jugador
+    }
+
+
 }
 

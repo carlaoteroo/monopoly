@@ -3,6 +3,7 @@ package monopoly;
 import partida.*;
 
 import java.util.ArrayList;
+import java.util.Scanner;
 
 
 public class Casilla {
@@ -97,6 +98,8 @@ public class Casilla {
         this.hipoteca = hipoteca;
     }
 
+    public void setDuenho(Jugador duenho) { this.duenho = duenho; }
+
     public ArrayList<Avatar> getAvatares() {
         return avatares;
     }
@@ -166,7 +169,17 @@ public class Casilla {
                         this.duenho.sumarFortuna(alquiler); //sumamos el alquiler al dueño
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
                     }else{
-                        System.out.println(actual.getNombre() + "no puede pagar el alquiler de " + this.nombre);
+                        System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
+                        System.out.println("¿Quieres 'hipotecar' o 'bancarrota'? ");
+
+                        Scanner sc = new Scanner(System.in);
+                        String opcion = sc.nextLine().toLowerCase();
+
+                        if (opcion.equals("bancarrota")){
+                            actual.bancarrota(this.duenho);
+                        }else{
+                            //hipotecar aun no
+                        }
                         return false;
                     }
                 }
@@ -177,9 +190,17 @@ public class Casilla {
                     System.out.println(actual.getNombre() + " paga impuesto de " + this.impuesto);
                 }else{
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
+                    actual.bancarrota(banca);
                     return false;
                 }
                 break;
+            case "especial":
+                switch (this.nombre) {
+                    case "ircarcel":
+                        System.out.println(actual.getNombre() + " será enviado a la cárcel.");
+                        //enviar a la carcel
+                        break;
+                }
         }
         return true;
     }
