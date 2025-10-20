@@ -139,11 +139,13 @@ public class Jugador {
         this.casilla.eliminarAvatar(this.avatar);
         Casilla carcel = pos.get(1).get(0); // la carcel es el primer elemento del oeste
         carcel.anhadirAvatar(this.avatar);
+        //this.avatar.setLugar() = carcel;
         this.casilla = carcel;
+        this.casilla.anhadirAvatar(this.avatar);
+        this.avatar.setLugar(carcel);
         this.enCarcel = true;
         this.tiradasCarcel = 0;
-        System.out.println(this.nombre + "ha entrado en la carcel.");
-
+        System.out.println(this.nombre + " ha entrado en la carcel.");
     }
 
     public void setFortuna(float f){

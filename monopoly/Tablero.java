@@ -39,6 +39,20 @@ public class Tablero {
         return  posiciones.get((numero - 1) / 10).get((numero - 1) % 10); // los -1 son porque las casillas empiezan en 1 y las listas en 0
     }
 
+    private int bote;  // Dinero acumulado en el Parking
+
+    public void sumarBote(int cantidad) {
+        bote += cantidad;
+    }
+
+    public int getBote() {
+        return bote;
+    }
+
+    public void vaciarBote() {
+        bote = 0;
+    }
+
     //Método para crear todas las casillas del tablero. Formado a su vez por cuatro métodos (1/lado).
     private void generarCasillas() {
         this.insertarLadoSur();

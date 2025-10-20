@@ -1,0 +1,79 @@
+ayuda
+crear jugador Pedro coche
+crear jugador Maria pelota
+crear jugador Luis esfinge
+crear jugador Ana sombrero
+listar jugadores
+ver tablero
+jugador
+lanzar dados 1+2
+describir jugador Pedro
+describir Solar1
+comprar Solar1
+listar enventa
+lanzar dados 3+3
+lanzar dados 2+2
+lanzar dados 1+1
+ver tablero
+acabar turno
+jugador
+lanzar dados 4+3
+describir Trans1
+comprar Trans1
+lanzar dados 1+1
+acabar turno
+jugador
+lanzar dados 6+6
+describir Serv1
+comprar Serv1
+acabar turno
+jugador
+lanzar dados 5+4
+describir Imp1
+acabar turno
+jugador
+lanzar dados 3+4
+describir Carcel
+lanzar dados 2+3
+acabar turno
+jugador
+lanzar dados 6+5
+describir Parking
+acabar turno
+jugador
+lanzar dados 1+2
+describir IrCarcel
+acabar turno
+jugador
+lanzar dados 6+6
+lanzar dados 6+6
+lanzar dados 6+6
+ver tablero
+acabar turno
+jugador
+lanzar dados 1+2
+salir carcel
+acabar turno
+jugador
+lanzar dados 3+3
+lanzar dados 2+2
+acabar turno
+listar jugadores
+ver tablero
+describir jugador Maria
+describir jugador Pedro
+describir Solar3
+comprar Solar3
+lanzar dados 1+1
+acabar turno
+jugador
+lanzar dados 5+5
+lanzar dados 4+4
+acabar turno
+jugador
+lanzar dados 6+5
+describir Solar5
+comprar Solar5
+acabar turno
+listar enventa
+ver tablero

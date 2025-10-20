@@ -86,12 +86,18 @@ public class Casilla {
         return posicion;
     }
 
+    public float getImpuesto(){return this.impuesto;}
+
     public void setGrupo(Grupo grupo) {
         this.grupo = grupo;
     }
 
     public Jugador getDuenho() {
         return duenho;
+    }
+
+    public void anhadirValor(float val){
+        this.valor += val;
     }
 
     public void setHipoteca(float hipoteca) {
@@ -176,6 +182,7 @@ public class Casilla {
                         if (opcion.equals("bancarrota")){
                             actual.bancarrota(this.duenho);
                         }else{
+                            System.out.println("Hipotecar aun no implementado");
                             //hipotecar aun no implementado
                         }
                         return false;
@@ -185,7 +192,6 @@ public class Casilla {
             case "transporte":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = this.getValor();
-
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler);
                         this.duenho.sumarFortuna(alquiler);
@@ -198,8 +204,7 @@ public class Casilla {
                 }
             case "servicio":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
-                    float valor = this.getValor();
-                    float alquiler = 4 * tirada * valor;
+                    float alquiler = 4 * tirada * Valor.FACTOR_SERVICIO;
 
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler);
@@ -214,27 +219,12 @@ public class Casilla {
                 break;
             case "impuesto":
                 if (actual.getFortuna() >= impuesto){
-                    actual.sumarFortuna(-this.impuesto);;
+                    actual.sumarFortuna(-this.impuesto);
                     System.out.println(actual.getNombre() + " paga impuesto de " + this.impuesto);
                 }else{
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
                     actual.bancarrota(banca);
                     return false;
-                }
-                break;
-            case "especial":
-                switch (this.nombre.toLowerCase()) {
-                    case "ircarcel":
-                        System.out.println(actual.getNombre() + " será enviado a la cárcel.");
-                        actual.encarcelar();
-                        break;
-                    case "parking":
-                        int bote;
-                        break;
-                    case "suerte":
-                    case "cajadcomunidad":
-                        //no se hace para esta entrega
-                        break;
                 }
                 break;
         }
@@ -253,7 +243,7 @@ public class Casilla {
         if(solicitante.getFortuna() >= this.valor){
             banca.eliminarPropiedad(this);
             solicitante.anhadirPropiedad(this);
-
+            this.duenho = solicitante;
             solicitante.sumarFortuna(-this.valor);
             solicitante.sumarGastos(this.valor);
 
@@ -375,5 +365,4 @@ public class Casilla {
             sb.append("\nvalor: ").append(this.getValor()).append("\n}");
             return sb.toString();
     }
-
 }

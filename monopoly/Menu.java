@@ -1,14 +1,9 @@
 package monopoly;
 
-import java.lang.reflect.Array;
-import java.sql.SQLOutput;
 import java.util.*;
-import java.io.FileReader;
-
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
-
 
 import partida.*;
 
@@ -288,6 +283,10 @@ public class Menu {
 
         if (partes.length == 3){ //Lanzar dados forzado
             String[] valores = partes[2].split("\\+"); //separa la cadena por el signo + y devuelve un array con ambos números
+            if(valores.length!=2){
+                System.out.println("Error analizando el comando lanzar dados forzado");
+                return;
+            }
             n1 = Integer.parseInt(valores[0]); //convierte el texto en un número entero
             n2 = Integer.parseInt(valores[1]);
 
@@ -306,8 +305,11 @@ public class Menu {
             return;
         }
 
-        tirado = true;
+
         boolean doubles = dado1.getValor() == dado2.getValor();
+        if(doubles)
+            System.out.println("Se han sacado dobles !!");
+        tirado = !doubles;
         lanzamientos++;
 
         Avatar avatarActual = jugadorActual.getAvatar();
@@ -321,18 +323,23 @@ public class Menu {
         Casilla casillaActual = jugadorActual.getCasilla();
         boolean continuar = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
 
+
         if(!continuar){
-            return; //El jugador no puede pagar
+            System.out.println("Has caido en bancarrota, se te va a eliminar de la partida.");
+            jugadorActual.bancarrota(jugadorActual.getCasilla().getDuenho());
+            jugadores.remove(jugadorActual);
         }
 
+        analizarCasilla();
+
         if(doubles){
-            tirado = false; //Marcamos false para que pueda tirar otra vez por haber sacado dobles
             if(jugadorActual.getEnCarcel()){
                 {
                     System.out.println("Se han sacado dobles, el jugador actual sale de la carcel.");
                     System.out.println("En la siguiente ronda podrá tirar con normalidad");
                     jugadorActual.setEnCarcel(false);
                     jugadorActual.setTiradasCarcel(0);
+                    jugadorActual.getCasilla().eliminarAvatar(jugadorActual.getAvatar());
                     tirado = true;
                 }
             }
@@ -352,10 +359,46 @@ public class Menu {
         }
     }
 
+    private void analizarCasilla(){
+        Jugador j = JugadorActual();
+        Casilla c = j.getCasilla();
+
+        switch(c.getTipo().toLowerCase()) {
+            case "especial":
+                switch(c.getNombre().toLowerCase())
+                {
+                    case "ircarcel":
+                        j.encarcelar(tablero.getPosiciones());
+                        break;
+                    case "parking":
+                        j.sumarFortuna(c.getValor());
+                        System.out.println(j.getNombre() + " cobra " + c.getValor() + "$ del bote del parking.");
+                        c.anhadirValor(-c.getValor());
+                        break;
+                    case "carcel":
+                        System.out.println(j.getNombre() + "está de visita en la carcel");
+                        break;
+                    case "suerte":
+                    case "comunidad":
+                        //no para esta entrega
+                        break;
+                }
+                break;
+            case "impuesto":
+                Casilla parking = tablero.encontrar_casilla("Parking");
+                if (parking != null) {
+                    float impuestoActual = c.getImpuesto();
+                    parking.anhadirValor(impuestoActual);
+                    float boteActual = parking.getValor();
+                    System.out.println("Se añaden " + impuestoActual + "€ al bote del Parking. Bote actual: " + boteActual + "€");
+                }
+                break;
+        }
+    }
+
     private Jugador JugadorActual(){
         return jugadores.get(turno % jugadores.toArray().length);
     }
-
 
     /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
      * Parámetro: cadena de caracteres con el nombre de la casilla.
@@ -373,6 +416,10 @@ public class Menu {
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'. 
     private void salirCarcel() {
         Jugador jugadorActual = JugadorActual();
+        if(tirado){
+            System.out.println("Ya has tirado, no puedes pagar la fianza de la carcel hasta tu proximo turno");
+            return;
+            }
 
         if (!jugadorActual.getEnCarcel()) {
             System.out.println("El jugador " + jugadorActual.getNombre() + " no está en la cárcel. Seleccione otra opción.");
@@ -383,16 +430,16 @@ public class Menu {
             jugadorActual.setFortuna(jugadorActual.getFortuna() - Valor.FIANZA_CARCEL);
             jugadorActual.setEnCarcel(false);
             jugadorActual.setTiradasCarcel(0);
-            System.out.println(jugadorActual.getNombre() + " paga " + Valor.FIANZA_CARCEL + "€ y sale de la cárcel. Puede lanzar los dados.");
+            System.out.println(jugadorActual.getNombre() + " paga " + Valor.FIANZA_CARCEL + "€ y sale de la cárcel. Puede lanzar los dados en el siguiente turno.");
+            this.tirado = true;
+
         } else {
             System.out.println("No tienes suficiente dinero para pagar la fianza.");
             if(jugadorActual.getTiradasCarcel() >= 3){            // BANCARROTA
                 System.out.println("El jugador " + jugadorActual.getNombre() + " no tiene dinero suficiente, ha caido en bancarrota.");
                 // IMPLEMENTAR BANCARROTA ❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
             }
-
         }
-
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.

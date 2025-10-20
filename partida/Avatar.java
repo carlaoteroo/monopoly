@@ -34,6 +34,9 @@ public class Avatar {
         return id;
     }
 
+    public void setLugar(Casilla l){
+        this.lugar = l;
+    }
 
     @Override
     public String toString() {
@@ -57,16 +60,14 @@ public class Avatar {
         }
 
         int posicion_actual = this.lugar.getPosicion();
-        int nueva_posicion = this.lugar.getPosicion() + valorTirada;
+        int nueva_posicion = (this.lugar.getPosicion() + valorTirada) % 41;
 
-        if (nueva_posicion > 40) {
+        if (nueva_posicion < posicion_actual) {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
             System.out.println(this.jugador.getNombre() + " ha pasado por la salida. Cobra " + Valor.SUMA_VUELTA + "€");
         }
 
-        nueva_posicion = ((nueva_posicion - 1) % 40) + 1;
-
-        int indice_array = nueva_posicion - 1; //-1 porque las casillas empienzan en 1
+        int indice_array = nueva_posicion -1; //-1 porque las casillas empienzan en 1
         int lado = indice_array / 10;
         int posicion_en_lado = indice_array % 10;
 
