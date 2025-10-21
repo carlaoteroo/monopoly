@@ -202,6 +202,7 @@ public class Casilla {
                         return false;
                     }
                 }
+                break;
             case "servicio":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = 4 * tirada * Valor.FACTOR_SERVICIO;
@@ -361,7 +362,7 @@ public class Casilla {
             if (tipo.equalsIgnoreCase("solar") && this.getGrupo() != null) {
                 sb.append("\ngrupo: ").append(this.getGrupo().getColorGrupo()).append(",");
             }
-            // Mostramos el valor
+            //Mostramos el valor
             sb.append("\nvalor: ").append(this.getValor()).append("\n}");
             return sb.toString();
     }
