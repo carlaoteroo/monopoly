@@ -180,7 +180,7 @@ public class Casilla {
                         String opcion = sc.nextLine().toLowerCase();
 
                         if (opcion.equals("bancarrota")){
-                            actual.bancarrota(this.duenho);
+                            return false;
                         }else{
                             System.out.println("Hipotecar aun no implementado");
                             //hipotecar aun no implementado
@@ -198,7 +198,6 @@ public class Casilla {
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
-                        actual.bancarrota(this.duenho);
                         return false;
                     }
                 }
@@ -213,7 +212,6 @@ public class Casilla {
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
-                        actual.bancarrota(this.duenho);
                         return false;
                     }
                 }
@@ -224,7 +222,6 @@ public class Casilla {
                     System.out.println(actual.getNombre() + " paga impuesto de " + this.impuesto);
                 }else{
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
-                    actual.bancarrota(banca);
                     return false;
                 }
                 break;

@@ -327,6 +327,7 @@ public class Menu {
         if(!continuar){
             System.out.println("Has caido en bancarrota, se te va a eliminar de la partida.");
             jugadorActual.bancarrota(jugadorActual.getCasilla().getDuenho());
+            avatares.remove(jugadorActual.getAvatar());
             jugadores.remove(jugadorActual);
         }
 
@@ -435,9 +436,11 @@ public class Menu {
 
         } else {
             System.out.println("No tienes suficiente dinero para pagar la fianza.");
-            if(jugadorActual.getTiradasCarcel() >= 3){            // BANCARROTA
+            if(jugadorActual.getTiradasCarcel() >= 3){
                 System.out.println("El jugador " + jugadorActual.getNombre() + " no tiene dinero suficiente, ha caido en bancarrota.");
-                // IMPLEMENTAR BANCARROTA ❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
+                jugadorActual.bancarrota(banca);
+                avatares.remove(jugadorActual.getAvatar());
+                jugadores.remove(jugadorActual);
             }
         }
     }
