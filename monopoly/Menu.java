@@ -327,6 +327,7 @@ public class Menu {
         if(!continuar){
             System.out.println("Has caido en bancarrota, se te va a eliminar de la partida.");
             jugadorActual.bancarrota(jugadorActual.getCasilla().getDuenho());
+            avatares.remove(jugadorActual.getAvatar());
             jugadores.remove(jugadorActual);
         }
 
@@ -439,7 +440,7 @@ public class Menu {
                 System.out.println("El jugador " + jugadorActual.getNombre() + " no tiene dinero suficiente, ha caido en bancarrota.");
                 // IMPLEMENTAR BANCARROTA ❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
             }
-        }
+        }   
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
