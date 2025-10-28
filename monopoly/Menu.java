@@ -1,5 +1,6 @@
 package monopoly;
 
+import java.sql.SQLOutput;
 import java.util.*;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -102,6 +103,15 @@ public class Menu {
                     case "enventa":
                         listarVenta();
                         break;
+                    case "edificios":
+                            if(palabras.length == 3){
+                                String color = palabras[2];
+                                // listar edificios por color
+                            }
+                            else{
+                                //listar edificios
+                            }
+                        break;
                     default:
                         System.out.println("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
                         break;
@@ -139,6 +149,25 @@ public class Menu {
                     break;
                 }
                 comprar(palabras[1]);
+                break;
+            case "edificar": //Construir un edificio
+                if (palabras.length < 2) {
+                    System.out.println("Opcion incorrecta en comando edificar, usar 'edificar <edificio>'");
+                    break;
+                }
+                String edificio = palabras[1].toLowerCase();
+                if(!(edificio.equals("casa") || edificio.equals("hotel") || edificio.equals("pisicina") || edificio.equals("pista_deporte"))){
+                    System.out.println("Edificio introducido incorrecto, opciones: casa, hotel, piscina o pista_deporte");
+                    break;
+                }
+                edificar(edificio);
+                break;
+            case "hipotecar":
+                if(palabras.length < 2) {
+                    System.out.println("Opcion incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
+                    break;
+                }
+                hipotecar(palabras[1]);
                 break;
             case "ver": //Ver tablero
                 System.out.println(tablero.toString());
@@ -229,7 +258,6 @@ public class Menu {
             System.out.println(jugador.informacionBasica());
         }
     }
-
 
     /*Método que realiza las acciones asociadas al comando 'describir jugador'.
      * Parámetro: comando introducido
@@ -407,6 +435,10 @@ public class Menu {
     private void comprar(String nombre) {
         Jugador jugadorActual = JugadorActual();
         Casilla casillaActual = jugadorActual.getCasilla();
+        if(casillaActual.getDuenho() != banca){
+            System.out.println("No puedes compra esta propiedad pues ya tiene dueño.");
+            return;
+        }
         if(!casillaActual.equals(tablero.encontrar_casilla(nombre))){
             System.out.println("El jugador actual no puede comprar esa casilla pues no está en esa.");
             return;
@@ -500,6 +532,114 @@ public class Menu {
         this.tirado = false;
         this.lanzamientos = 0;
         System.out.println("El jugador actual es " + JugadorActual().getNombre());
+    }
+
+    private void hipotecar(String nombre){
+            Jugador jugadorActual = JugadorActual();
+            Casilla casillaActual = tablero.encontrar_casilla(nombre);
+
+            if (!jugadorActual.equals(casillaActual.getDuenho())){
+                System.out.println(jugadorActual.getNombre() + "no puede hipotecar" + nombre + "porque no es su propiedad"));
+            }
+            jugadorActual.getCasilla().hipotecarCasilla();
+    }
+
+    private void edificar (String nombre){
+        Jugador j = JugadorActual();
+        Casilla casillaActual = j.getCasilla();
+
+        if(casillaActual.getDuenho() != j){
+            System.out.println("El jugador actual no es dueño de la casilla.");
+            return;
+        }
+
+        Grupo grupoActual = casillaActual.getGrupo();
+        if(!grupoActual.esDuenhoGrupo(j)){
+            System.out.println("Tienes que tener todo el grupo de color para edificar.");
+            return;
+        }
+
+        switch (nombre){
+            case "casa":
+                if(casillaActual.getNumCasas()>=4){
+                    System.out.println("No puedes construir más casas que 4, el siguiente nivel es construir hotel.");
+                    return;
+                }
+
+                casillaActual.anhadirCasa();
+                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(0)){
+                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar una casa en la casilla " + casillaActual.getNombre());
+                    return;
+                }
+
+                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(0));
+
+                System.out.println("Se ha edificado un casa en: " + casillaActual.getNombre() + ".");
+                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(0));
+                casillaActual.setNivel(0);
+                break;
+            case "hotel":
+                if(!(casillaActual.getNumCasas()>=4)){
+                    System.out.println("No puedes construir un hotel sin haber construido primero 4 casas.");
+                    return;
+                }
+
+                if(casillaActual.getNivel()==1){
+                    System.out.println("No puedes construir más hoteles que 1, el siguiente nivel es construir piscina.");
+                }
+
+                casillaActual.setNumCasas(0);
+                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(1)){
+                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar un hotel en la casilla " + casillaActual.getNombre());
+                    return;
+                }
+
+                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(1));
+                System.out.println("Se ha edificado un hotel en: " + casillaActual.getNombre() + ".");
+                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(1));
+                casillaActual.setNivel(1);
+                break;
+            case "piscina":
+                if(casillaActual.getNivel()==2){
+                    System.out.println("No puedes construir más piscinas que 1, el siguiente nivel es construir pista_deporte.");
+                    return;
+                }
+
+                if(casillaActual.getNivel()<1){
+                    System.out.println("Tienes que construir cuatro casas y un hotel antes de construir la piscina");
+                }
+
+                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(2)){
+                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar una piscina en la casilla " + casillaActual.getNombre());
+                    return;
+                }
+
+                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(2));
+                System.out.println("Se ha edificado una piscina en: " + casillaActual.getNombre() + ".");
+                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(2));
+                casillaActual.setNivel(2);
+                break;
+            case "pista_deporte":
+                if(casillaActual.getNivel() == 3){
+                    System.out.println("No puedes construir más pistas de deporte que 1.");
+                    return;
+                }
+
+                if(casillaActual.getNivel()<2){
+                    System.out.println("Tienes que construir cuatro casas, un hotel y una piscina antes de construir la piscina");
+                }
+
+                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(3)){
+                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar una pista de deporte en la casilla " + casillaActual.getNombre());
+                    return;
+                }
+
+                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(3));
+                System.out.println("Se ha edificado una pista de deporte en: " + casillaActual.getNombre() + ".");
+                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(3));
+                casillaActual.setNivel(3);
+                break;
+        }
     }
 
 }

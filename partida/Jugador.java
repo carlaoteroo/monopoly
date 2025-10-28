@@ -196,7 +196,29 @@ public class Jugador {
     }
 
     private String imprimirEdificios() {
-        return "[]"; //Aún no hay edificios
+        if (this == null || this.propiedades.isEmpty()) { //AÑADIR COSAS
+            return "[]"; //Si no tiene propiedades devuelve el array vacío
+        }
+
+        StringBuilder sb = new StringBuilder("[");
+        boolean primero = true;
+
+        for (Casilla casilla : this.propiedades) {
+            if (!primero) {
+                sb.append(", ");  //Añade coma antes de cada elemento excepto del primero
+            }
+            if(casilla.getNivel()==0 && (casilla.getNumCasas())>0){
+                int numero = casilla.getNumCasas();
+                sb.append(numero + "casas");
+            } else if(casilla.getNivel()==1){
+                sb.append("1 hotel");
+            } else if(casilla.getNivel()==2){
+                sb.append("1 piscina");
+            } else if(casilla.getNivel()==3){
+                sb.append("1 pista de deportes");
+            }
+            primero = false;  //Después del primer elemento, ya no es el primero
+        }
     }
 
     public void bancarrota(Jugador duenho){
