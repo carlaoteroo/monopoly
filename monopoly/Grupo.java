@@ -64,7 +64,7 @@ class Grupo {
     public boolean esDuenhoGrupo(Jugador jugador) {
         boolean resultado = true;
         for(Casilla casilla : miembros) {
-            resultado &= casilla.getDuenho() == jugador;
+            resultado &= (casilla.getDuenho() == jugador) && !casilla.getHipotecada(); // si la casilla esta hipotecada no cuenta y no se puede edificar en ese grupo
         }
         return resultado;
     }

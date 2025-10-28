@@ -16,14 +16,15 @@ public class Casilla {
     private Grupo grupo; //Grupo al que pertenece la casilla (si es solar).
     private float impuesto; //Cantidad a pagar por caer en la casilla: el alquiler en solares/servicios/transportes o impuestos.
     private float hipoteca; //Valor otorgado por hipotecar una casilla
-
+    private boolean hipotecada;  // para saber si la casilla ha sido hipotecada
 
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
 
     public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
-    private float[] precios_compra;         //longitud 5 para los precios de compra, casa, hotel, piscina, pista de deporte
+    private float[] precios_compra;         //longitud 4 para los precios de casa, hotel, piscina, pista de deporte
     private float[] precios_alquiler;       //longitud 5 para los precios de compra, casa, hotel, piscina, pista de deporte
     private int nivel;                      // para saber si es casa, hotel....
+    private int numCasas;
 
     //Constructores:
     public Casilla() {
@@ -70,6 +71,14 @@ public class Casilla {
         this.duenho = duenho;
     }
 
+    public void setNivel(int valor){
+        this.nivel = valor;
+    }
+
+    public int getNivel(){
+        return this.nivel;
+    }
+
     public float getValor() {
         return valor;
     }
@@ -82,11 +91,39 @@ public class Casilla {
         return grupo;
     }
 
+    // nivel: 0-Casa, 1-Hotel, 2-Piscina, 3-Deporte
+    public float obtenerPrecioCompra(int nivel){
+
+        return this.precios_compra[nivel];
+    }
+
+    // nivel: 0-Normal, 1-Casa, 2-Hotel, 3-Piscina, 4-Deporte
+    public float obtenerPrecioAlquiler(int nivel){
+
+        return this.precios_alquiler[nivel];
+    }
+
+    public int getNumCasas(){
+        return this.numCasas;
+    }
+
+    public void setNumCasas(int valor) {
+        this.numCasas = valor;
+    }
+
+    public void anhadirCasa(){
+        this.numCasas++;
+    }
+
     public int getPosicion() {
         return posicion;
     }
 
     public float getImpuesto(){return this.impuesto;}
+
+    public boolean getHipotecada(){
+        return this.hipotecada;
+    }
 
     public void setGrupo(Grupo grupo) {
         this.grupo = grupo;
@@ -151,6 +188,7 @@ public class Casilla {
         }
     }
 
+
     /*Método para evaluar qué hacer en una casilla concreta. Parámetros:
     * - Jugador cuyo avatar está en esa casilla.
     * - La banca (para ciertas comprobaciones).
@@ -167,6 +205,10 @@ public class Casilla {
                     }else{
                         alquiler = 0;
                     }
+                    if(hipotecada){ // LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                        return true;
+                    }
+
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler); //restamos el alquiler a la fortuna del jugador
                         this.duenho.sumarFortuna(alquiler); //sumamos el alquiler al dueño
@@ -179,10 +221,10 @@ public class Casilla {
                         String opcion = sc.nextLine().toLowerCase();
 
                         if (opcion.equals("bancarrota")){
-                            actual.bancarrota(this.duenho);
+                            return false;
                         }else{
-                            System.out.println("Hipotecar aun no implementado");
-                            //hipotecar aun no implementado
+
+                            hipotecarCasilla();
                         }
                         return false;
                     }
@@ -191,13 +233,17 @@ public class Casilla {
             case "transporte":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = this.getValor();
+
+                    if(hipotecada){ // LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                        return true;
+                    }
+
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler);
                         this.duenho.sumarFortuna(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
-                        actual.bancarrota(this.duenho);
                         return false;
                     }
                 }
@@ -206,13 +252,16 @@ public class Casilla {
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = 4 * tirada * Valor.FACTOR_SERVICIO;
 
+                    if(hipotecada){ // LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                        return true;
+                    }
+
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler);
                         this.duenho.sumarFortuna(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
-                        actual.bancarrota(this.duenho);
                         return false;
                     }
                 }
@@ -223,7 +272,6 @@ public class Casilla {
                     System.out.println(actual.getNombre() + " paga impuesto de " + this.impuesto);
                 }else{
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
-                    actual.bancarrota(banca);
                     return false;
                 }
                 break;
@@ -364,5 +412,37 @@ public class Casilla {
             //Mostramos el valor
             sb.append("\nvalor: ").append(this.getValor()).append("\n}");
             return sb.toString();
+    }
+
+    //Funcion para hipotecar una casilla determinada
+    public void hipotecarCasilla(){
+        if(!(this.tipo.equals("solar") || this.tipo.equals("transporte") || this.tipo.equals("servicio"))) {
+            System.out.println("Solo se pueden hipotecar solares, servicio o transporte");
+            return;
+        }
+
+
+        if(hipotecada){
+            System.out.println("Esta casilla ya está hipotecada.");
+            return;
+        }
+
+        // nivel marca si tiene casa,hotel,piscina,deporte
+        //si nivel es > 0, entonces tiene minimo casa
+        //por otro lado, si numCasas es > 0, hay casas
+        if (this.nivel > 0 || this.numCasas > 0){
+            switch(this.nivel){
+                case 0:
+
+            }
+        }
+            if(this.nivel > 0);{
+                duenho.sumarFortuna(this.precio);
+            numCasas = 0;
+        }
+
+        Casilla propiedad;
+        duenho.sumarFortuna(this.hipoteca);
+        this.hipotecada = true;
     }
 }
