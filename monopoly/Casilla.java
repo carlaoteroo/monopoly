@@ -18,6 +18,15 @@ public class Casilla {
     private float hipoteca; //Valor otorgado por hipotecar una casilla
     private boolean hipotecada;  // para saber si la casilla ha sido hipotecada
 
+    private static int contadorCasasGlobal = 0;
+    private static int contadorHotelesGlobal = 0;
+    private static int contadorPiscinasGlobal = 0;
+    private static int contadorPistasGlobal = 0;
+
+    // Lista para almacenar los edificios de esta casilla
+    private ArrayList<Integer> idsEdificios = new ArrayList<>();
+    private ArrayList<String> tiposEdificios = new ArrayList<>();
+
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
 
     public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
@@ -46,6 +55,7 @@ public class Casilla {
         this.duenho = duenho;
         this.hipoteca = valor / 2;  // esto es cierto para TODOS menos solar11 (por algun motivo)
         this.precios_compra = Valor.PRECIOS_COMPRA[(posicion - 1) / 10]; // el -1 es para que la casilla 40 no acceda a una posicion que no existe, en vez de esto se podria hacer que la posicion de las casillas empezase en 0 en vez de 1
+
         //this.grupo = posicion / 4;
 
     }
@@ -145,6 +155,44 @@ public class Casilla {
 
     public ArrayList<Avatar> getAvatares() {
         return avatares;
+    }
+
+    // Métodos para generar IDs únicos por tipo
+    private int generarIdCasa() {
+        return ++contadorCasasGlobal;
+    }
+
+    private int generarIdHotel() {
+        return ++contadorHotelesGlobal;
+    }
+
+    private int generarIdPiscina() {
+        return ++contadorPiscinasGlobal;
+    }
+
+    private int generarIdPistaDeporte() {
+        return ++contadorPistasGlobal;
+    }
+
+    // Añadir edificio con ID específico por tipo
+    public void anhadirEdificio(String tipo) {
+        int id = 0;
+        switch (tipo) {
+            case "casa": id = generarIdCasa(); break;
+            case "hotel": id = generarIdHotel(); break;
+            case "piscina": id = generarIdPiscina(); break;
+            case "pista_deporte": id = generarIdPistaDeporte(); break;
+        }
+        idsEdificios.add(id);
+        tiposEdificios.add(tipo);
+    }
+
+    public ArrayList<Integer> getIdsEdificios() {
+        return new ArrayList<>(idsEdificios);
+    }
+
+    public ArrayList<String> getTiposEdificios() {
+        return new ArrayList<>(tiposEdificios);
     }
 
     public void anhadirPreciosAlquiler(float alquiler, float casa, float hotel, float piscina, float pista){
@@ -274,6 +322,9 @@ public class Casilla {
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
                     return false;
                 }
+                break;
+            case "caja":
+
                 break;
         }
         return true;
@@ -421,28 +472,24 @@ public class Casilla {
             return;
         }
 
-
         if(hipotecada){
             System.out.println("Esta casilla ya está hipotecada.");
             return;
         }
 
-        // nivel marca si tiene casa,hotel,piscina,deporte
-        //si nivel es > 0, entonces tiene minimo casa
-        //por otro lado, si numCasas es > 0, hay casas
-        if (this.nivel > 0 || this.numCasas > 0){
-            switch(this.nivel){
-                case 0:
-
+        if(this.tipo.equals("solar")){
+            if (this.nivel > 0 || this.numCasas > 0) {
+                // SI HAY CASAS -> EL VALOR ES NºCASAS*VALOR CASA ; SI NO, EL VALOR ES EL PRECIO DEL EDIFICIO (SOLO 1) SEA HOTEL, PISCI......
+                float precioEdificio = this.numCasas != 0 ? this.precios_compra[0] * numCasas:  this.precios_compra[this.nivel];
+                duenho.sumarFortuna(precioEdificio); // se suman las casas, si no hay casas numcasas es 0 entonces nada
+                numCasas = 0;
+                nivel = 0;
+                System.out.println(duenho.getNombre() + " recibe " + precioEdificio + "€ por vender en los edificios de " + this.nombre);
             }
         }
-            if(this.nivel > 0);{
-                duenho.sumarFortuna(this.precio);
-            numCasas = 0;
-        }
 
-        Casilla propiedad;
         duenho.sumarFortuna(this.hipoteca);
         this.hipotecada = true;
+        System.out.println(duenho.getNombre() + " recibe " + this.hipoteca + "€ por la hipoteca de " + this.nombre + ". No puede recibir alquileres ni edificar en el grupo" + this.grupo.getColorGrupo() + ".");
     }
 }

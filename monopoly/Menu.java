@@ -169,6 +169,11 @@ public class Menu {
                 }
                 hipotecar(palabras[1]);
                 break;
+            case "vender":
+                if(palabras.length < 3) {
+                    System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio><propiedad>'");
+                    break;
+                }
             case "ver": //Ver tablero
                 System.out.println(tablero.toString());
                 break;
@@ -538,8 +543,18 @@ public class Menu {
             Jugador jugadorActual = JugadorActual();
             Casilla casillaActual = tablero.encontrar_casilla(nombre);
 
+            if (casillaActual == null) {
+                System.out.println("La casilla " + nombre + " no existe.");
+                return;
+            }
+
             if (!jugadorActual.equals(casillaActual.getDuenho())){
-                System.out.println(jugadorActual.getNombre() + "no puede hipotecar" + nombre + "porque no es su propiedad"));
+                System.out.println(jugadorActual.getNombre() + "no puede hipotecar" + nombre + ". No es una propiedad que le pertenece"));
+            }
+
+            if (casillaActual.getHipotecada()) {
+                System.out.println(jugadorActual.getNombre() + " no puede hipotecar " + nombre + ". Ya está hipotecada.");
+                return;
             }
             jugadorActual.getCasilla().hipotecarCasilla();
     }
@@ -588,7 +603,6 @@ public class Menu {
                     System.out.println("No puedes construir más hoteles que 1, el siguiente nivel es construir piscina.");
                 }
 
-                casillaActual.setNumCasas(0);
                 if(j.getFortuna()<casillaActual.obtenerPrecioCompra(1)){
                     System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar un hotel en la casilla " + casillaActual.getNombre());
                     return;
@@ -597,6 +611,7 @@ public class Menu {
                 j.sumarFortuna(-casillaActual.obtenerPrecioCompra(1));
                 System.out.println("Se ha edificado un hotel en: " + casillaActual.getNombre() + ".");
                 System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(1));
+                casillaActual.setNumCasas(0);
                 casillaActual.setNivel(1);
                 break;
             case "piscina":

@@ -1,6 +1,7 @@
 package partida;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import monopoly.*;
 
@@ -196,7 +197,7 @@ public class Jugador {
     }
 
     private String imprimirEdificios() {
-        if (this == null || this.propiedades.isEmpty()) { //AÑADIR COSAS
+        if (this == null || this.propiedades.isEmpty()) {
             return "[]"; //Si no tiene propiedades devuelve el array vacío
         }
 
@@ -204,21 +205,33 @@ public class Jugador {
         boolean primero = true;
 
         for (Casilla casilla : this.propiedades) {
-            if (!primero) {
-                sb.append(", ");  //Añade coma antes de cada elemento excepto del primero
-            }
+            boolean tieneEdificios = false;
+            StringBuilder edificiosCasilla = new StringBuilder();
+
             if(casilla.getNivel()==0 && (casilla.getNumCasas())>0){
-                int numero = casilla.getNumCasas();
-                sb.append(numero + "casas");
+                edificiosCasilla.append(casilla.getNumCasas()).append(" casas");
+                tieneEdificios = true;
             } else if(casilla.getNivel()==1){
-                sb.append("1 hotel");
+                edificiosCasilla.append("1 hotel");
+                tieneEdificios = true;
             } else if(casilla.getNivel()==2){
-                sb.append("1 piscina");
+                edificiosCasilla.append("1 piscina");
+                tieneEdificios = true;
             } else if(casilla.getNivel()==3){
-                sb.append("1 pista de deportes");
+                edificiosCasilla.append("1 pista de deportes");
+                tieneEdificios = true;
             }
-            primero = false;  //Después del primer elemento, ya no es el primero
+
+            if (tieneEdificios){
+                if (!primero){
+                    sb.append(", ");
+                    sb.append(casilla.getNombre()).append(": ").append(edificiosCasilla);
+                }
+                primero = false;
+            }
         }
+        sb.append("]");
+        return sb.toString();
     }
 
     public void bancarrota(Jugador duenho){
@@ -238,6 +251,12 @@ public class Jugador {
         //hay que eliminar al jugador
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Jugador jugador = (Jugador) o;
+        return Objects.equals(nombre, jugador.nombre);
+    }
 
 }
 
