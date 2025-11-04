@@ -49,6 +49,11 @@ class Grupo {
         return colorGrupo;
     }
 
+    public ArrayList<Casilla> getMiembros() {
+        return miembros;
+    }
+
+
     /* Método que añade una casilla al array de casillas miembro de un grupo.
     * Parámetro: casilla que se quiere añadir.
      */

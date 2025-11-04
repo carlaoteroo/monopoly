@@ -63,6 +63,7 @@ public class Menu {
      */
     private void analizarComando(String comando) {
         String[] palabras = comando.split(" "); //Dividir por palabras
+        Casilla propiedad;
 
         for(String pab : palabras){
             pab = pab.toLowerCase();  //Convertir todo a MINUSCULA
@@ -107,6 +108,7 @@ public class Menu {
                             if(palabras.length == 3){
                                 String color = palabras[2];
                                 // listar edificios por color
+
                             }
                             else{
                                 //listar edificios
@@ -155,25 +157,56 @@ public class Menu {
                     System.out.println("Opcion incorrecta en comando edificar, usar 'edificar <edificio>'");
                     break;
                 }
-                String edificio = palabras[1].toLowerCase();
-                if(!(edificio.equals("casa") || edificio.equals("hotel") || edificio.equals("pisicina") || edificio.equals("pista_deporte"))){
-                    System.out.println("Edificio introducido incorrecto, opciones: casa, hotel, piscina o pista_deporte");
-                    break;
-                }
-                edificar(edificio);
+                JugadorActual().getCasilla().edificarEdificios(palabras[1], JugadorActual());
                 break;
             case "hipotecar":
                 if(palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
                     break;
                 }
-                hipotecar(palabras[1]);
+
+                propiedad = tablero.encontrar_casilla(palabras[1]);
+                if(propiedad == null){
+                    System.out.println("La propiedad no existe");
+                    return;
+                }
+
+                if(propiedad.getDuenho() != JugadorActual()){
+                    System.out.println("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
+                }
+
+                propiedad.hipotecarCasilla();
                 break;
-            case "vender":
-                if(palabras.length < 3) {
-                    System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio><propiedad>'");
+            case "deshipotecar":
+                if(palabras.length < 2) {
+                    System.out.println("Opcion incorrecta en comando deshipotecar, usar 'deshipotecar <propiedad>'");
                     break;
                 }
+
+                propiedad = tablero.encontrar_casilla(palabras[1]);
+                if(propiedad == null){
+                    System.out.println("La propiedad no existe");
+                    return;
+                }
+
+                if(propiedad.getDuenho() != JugadorActual()){
+                    System.out.println("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
+                }
+
+                propiedad.hipotecarCasilla();
+
+            case "vender":
+                if(palabras.length < 3) {
+                    System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio> <propiedad>'");
+                    break;
+                }
+                propiedad = tablero.encontrar_casilla(palabras[2]);
+                if(propiedad == null){
+                    System.out.println("La propiedad no existe");
+                    return;
+                }
+                propiedad.venderEdificios(palabras[1], JugadorActual());
+                break;
             case "ver": //Ver tablero
                 System.out.println(tablero.toString());
                 break;
@@ -215,8 +248,30 @@ public class Menu {
                 "describir <casilla>: describe la casilla\n" +
                 "acabar turno: el jugador acaba su turno \n" +
                 "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
+                "vender <edificio> <propiedad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
                 "ver: imprime el tablero \n";
         System.out.println(sb);
+    }
+
+    private void listarEdificiosGrupo(String colorGrupo){
+        Grupo g = tablero.obtenerGrupoPorColor(colorGrupo);
+        if(g == null){
+            System.out.println("Grupo " + colorGrupo+ " no encontrado");
+            return;
+        }
+
+        int maxcasas, maxhoteles, maxpiscinas, maxpistas;
+        int numcasas, numhoteles, numpiscinas, numpistas;
+
+        StringBuilder sb = new StringBuilder();
+        StringBuilder sbCasas = new StringBuilder();
+        StringBuilder sbHoteles = new StringBuilder();
+        StringBuilder sbPiscinas = new StringBuilder();
+        StringBuilder sbPistas = new StringBuilder();
+
+        for(Casilla c : g.getMiembros()){
+
+        }
     }
 
     // crea un jugador con el formato: crear jugador <nombre> <avatar>
@@ -354,10 +409,10 @@ public class Menu {
 
         //Evaluamos la casilla donde cae el jugador
         Casilla casillaActual = jugadorActual.getCasilla();
-        boolean continuar = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
+        solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
 
 
-        if(!continuar){
+        if(!solvente){
             System.out.println("Has caido en bancarrota, se te va a eliminar de la partida.");
             jugadorActual.bancarrota(jugadorActual.getCasilla().getDuenho());
             avatares.remove(jugadorActual.getAvatar());
@@ -529,132 +584,16 @@ public class Menu {
 
     // Método que realiza las acciones asociadas al comando 'acabar turno'.
     private void acabarTurno() {
-        if(!this.tirado){
-            System.out.println("No se puede acabar el turno sin tirar");
+        if(!this.tirado ||!this.solvente){
+            System.out.println("No se puede acabar el turno sin tirar o sin ser solvente");
             return;
         }
+
         this.turno++;
         this.tirado = false;
         this.lanzamientos = 0;
         System.out.println("El jugador actual es " + JugadorActual().getNombre());
     }
 
-    private void hipotecar(String nombre){
-            Jugador jugadorActual = JugadorActual();
-            Casilla casillaActual = tablero.encontrar_casilla(nombre);
-
-            if (casillaActual == null) {
-                System.out.println("La casilla " + nombre + " no existe.");
-                return;
-            }
-
-            if (!jugadorActual.equals(casillaActual.getDuenho())){
-                System.out.println(jugadorActual.getNombre() + "no puede hipotecar" + nombre + ". No es una propiedad que le pertenece"));
-            }
-
-            if (casillaActual.getHipotecada()) {
-                System.out.println(jugadorActual.getNombre() + " no puede hipotecar " + nombre + ". Ya está hipotecada.");
-                return;
-            }
-            jugadorActual.getCasilla().hipotecarCasilla();
-    }
-
-    private void edificar (String nombre){
-        Jugador j = JugadorActual();
-        Casilla casillaActual = j.getCasilla();
-
-        if(casillaActual.getDuenho() != j){
-            System.out.println("El jugador actual no es dueño de la casilla.");
-            return;
-        }
-
-        Grupo grupoActual = casillaActual.getGrupo();
-        if(!grupoActual.esDuenhoGrupo(j)){
-            System.out.println("Tienes que tener todo el grupo de color para edificar.");
-            return;
-        }
-
-        switch (nombre){
-            case "casa":
-                if(casillaActual.getNumCasas()>=4){
-                    System.out.println("No puedes construir más casas que 4, el siguiente nivel es construir hotel.");
-                    return;
-                }
-
-                casillaActual.anhadirCasa();
-                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(0)){
-                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar una casa en la casilla " + casillaActual.getNombre());
-                    return;
-                }
-
-                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(0));
-
-                System.out.println("Se ha edificado un casa en: " + casillaActual.getNombre() + ".");
-                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(0));
-                casillaActual.setNivel(0);
-                break;
-            case "hotel":
-                if(!(casillaActual.getNumCasas()>=4)){
-                    System.out.println("No puedes construir un hotel sin haber construido primero 4 casas.");
-                    return;
-                }
-
-                if(casillaActual.getNivel()==1){
-                    System.out.println("No puedes construir más hoteles que 1, el siguiente nivel es construir piscina.");
-                }
-
-                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(1)){
-                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar un hotel en la casilla " + casillaActual.getNombre());
-                    return;
-                }
-
-                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(1));
-                System.out.println("Se ha edificado un hotel en: " + casillaActual.getNombre() + ".");
-                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(1));
-                casillaActual.setNumCasas(0);
-                casillaActual.setNivel(1);
-                break;
-            case "piscina":
-                if(casillaActual.getNivel()==2){
-                    System.out.println("No puedes construir más piscinas que 1, el siguiente nivel es construir pista_deporte.");
-                    return;
-                }
-
-                if(casillaActual.getNivel()<1){
-                    System.out.println("Tienes que construir cuatro casas y un hotel antes de construir la piscina");
-                }
-
-                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(2)){
-                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar una piscina en la casilla " + casillaActual.getNombre());
-                    return;
-                }
-
-                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(2));
-                System.out.println("Se ha edificado una piscina en: " + casillaActual.getNombre() + ".");
-                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(2));
-                casillaActual.setNivel(2);
-                break;
-            case "pista_deporte":
-                if(casillaActual.getNivel() == 3){
-                    System.out.println("No puedes construir más pistas de deporte que 1.");
-                    return;
-                }
-
-                if(casillaActual.getNivel()<2){
-                    System.out.println("Tienes que construir cuatro casas, un hotel y una piscina antes de construir la piscina");
-                }
-
-                if(j.getFortuna()<casillaActual.obtenerPrecioCompra(3)){
-                    System.out.println("La fortuna de " + j.getNombre() + "no es suficiente para edificar una pista de deporte en la casilla " + casillaActual.getNombre());
-                    return;
-                }
-
-                j.sumarFortuna(-casillaActual.obtenerPrecioCompra(3));
-                System.out.println("Se ha edificado una pista de deporte en: " + casillaActual.getNombre() + ".");
-                System.out.println("La fortuna de " + j.getNombre() + " se reduce en " + casillaActual.obtenerPrecioCompra(3));
-                casillaActual.setNivel(3);
-                break;
-        }
-    }
 
 }

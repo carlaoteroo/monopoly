@@ -14,7 +14,7 @@ public class Jugador {
     private float fortuna; //Dinero que posee.
     private float gastos; //Gastos realizados a lo largo del juego.
     private boolean enCarcel; //Será true si el jugador está en la carcel
-    private int tiradasCarcel; //Cuando está en la carcel, contará las tiradas sin éxito que ha hecho allí para intentar salir (se usa para limitar el numero de intentos).
+    private int tiradasCarcel; //Cuando está en la carcel, contará las tiradas sin éxito que ha hecho allí para intentar salir (se usa para limitar el número de intentos).
     private int vueltas; //Cuenta las vueltas dadas al tablero.
     private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
     private Casilla casilla;
@@ -197,7 +197,7 @@ public class Jugador {
     }
 
     private String imprimirEdificios() {
-        if (this == null || this.propiedades.isEmpty()) {
+        if (this.propiedades.isEmpty()) {
             return "[]"; //Si no tiene propiedades devuelve el array vacío
         }
 
@@ -235,7 +235,7 @@ public class Jugador {
     }
 
     public void bancarrota(Jugador duenho){
-        System.out.println(this.nombre + " se ha declarado en bancarota.");
+        System.out.println(this.nombre + " se ha declarado en bancarrota.");
 
         //Le damos las propiedades al duenho
         for (Casilla propiedad : this.propiedades) {

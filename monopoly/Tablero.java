@@ -53,6 +53,15 @@ public class Tablero {
         bote = 0;
     }
 
+    public Grupo obtenerGrupoPorColor(String color){
+        for(String c: grupos.keySet()){
+            if(c.equals(color)){
+                return grupos.get(c);
+            }
+        }
+        return null;
+    }
+
     //Método para crear todas las casillas del tablero. Formado a su vez por cuatro métodos (1/lado).
     private void generarCasillas() {
         this.insertarLadoSur();
