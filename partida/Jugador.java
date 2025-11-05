@@ -196,7 +196,7 @@ public class Jugador {
         return "[]"; //Aún no hay hipotecas
     }
 
-    private String imprimirEdificios() {
+    private String imprimirEdificios() { //REVISARRRRRRRRRRRR
         if (this.propiedades.isEmpty()) {
             return "[]"; //Si no tiene propiedades devuelve el array vacío
         }
@@ -205,27 +205,35 @@ public class Jugador {
         boolean primero = true;
 
         for (Casilla casilla : this.propiedades) {
-            boolean tieneEdificios = false;
-            StringBuilder edificiosCasilla = new StringBuilder();
-
-            if(casilla.getNivel()==0 && (casilla.getNumCasas())>0){
-                edificiosCasilla.append(casilla.getNumCasas()).append(" casas");
-                tieneEdificios = true;
-            } else if(casilla.getNivel()==1){
-                edificiosCasilla.append("1 hotel");
-                tieneEdificios = true;
-            } else if(casilla.getNivel()==2){
-                edificiosCasilla.append("1 piscina");
-                tieneEdificios = true;
-            } else if(casilla.getNivel()==3){
-                edificiosCasilla.append("1 pista de deportes");
-                tieneEdificios = true;
-            }
-
-            if (tieneEdificios){
-                if (!primero){
+            if (casilla.getEdificios() != null && !casilla.getEdificios().isEmpty()) {
+                if (!primero) {
                     sb.append(", ");
-                    sb.append(casilla.getNombre()).append(": ").append(edificiosCasilla);
+                }
+
+                if (casilla.getNivel() == 0 && casilla.getNumCasas() > 0) { //Para nivel 0 (casas), mostrar todas las casas con sus IDs
+                    sb.append(casilla.getNombre()).append(": ");
+                    StringBuilder casasBuilder = new StringBuilder("[");
+                    String separador = "";
+                    for (Edificio e : casilla.getEdificios()) {
+                        if (e.getTipo().equals("casa")) {
+                            casasBuilder.append(separador).append(e.toString());
+                            separador = ", ";
+                        }
+                    }
+                    casasBuilder.append("]");
+                    sb.append(casasBuilder.toString());
+                }
+
+                else if (casilla.getNivel() >= 1) { //Para el resto de niveles se muestra el edificio que sea
+                    sb.append(casilla.getNombre()).append(": ");
+                    for (Edificio e : casilla.getEdificios()) {
+                        if ((casilla.getNivel() == 1 && e.getTipo().equals("hotel")) ||
+                                (casilla.getNivel() == 2 && e.getTipo().equals("piscina")) ||
+                                (casilla.getNivel() == 3 && e.getTipo().equals("pista_deporte"))) {
+                            sb.append("[").append(e.toString()).append("]");
+                            break;
+                        }
+                    }
                 }
                 primero = false;
             }

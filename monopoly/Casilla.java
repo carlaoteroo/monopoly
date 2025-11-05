@@ -571,8 +571,15 @@ public class Casilla {
                 case "pista_deporte":
                     sbPistas.append(e.toString());
             }
-
         }
+        sbCasas.append("]");
+        sbHoteles.append("]");
+        sbPiscinas.append("]");
+        sbPistas.append("]");
+
+        //RELLENAR
+
+        return sb.toString();
     }
 
     /* Método para mostrar información de una casilla en venta.

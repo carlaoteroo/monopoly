@@ -25,12 +25,12 @@ public class Menu {
     private Scanner sc;
     private boolean partidaEmpezada = false;
 
-    public Menu(){
+    public Menu() {
         iniciarPartida();
     }
 
     // Método para inciar una partida: crea los jugadores y avatares.
-    private void iniciarPartida(){
+    private void iniciarPartida() {
         System.out.println("Iniciando partida");
         avatares = new ArrayList<>();
         jugadores = new ArrayList<>();
@@ -65,7 +65,7 @@ public class Menu {
         String[] palabras = comando.split(" "); //Dividir por palabras
         Casilla propiedad;
 
-        for(String pab : palabras){
+        for (String pab : palabras) {
             pab = pab.toLowerCase();  //Convertir todo a MINUSCULA
         }
 
@@ -77,13 +77,13 @@ public class Menu {
                 listarAcciones();
                 break;
             case "crear": //Crear jugador
-                    crearJugador(palabras);
+                crearJugador(palabras);
                 break;
             case "jugador":  //Imprimir que jugador tiene el turno
                 System.out.println("El jugador actual es: " + JugadorActual().getNombre());
                 break;
             case "lanzar":  //Lanzar dados
-                if (jugadores.toArray().length < 2){
+                if (jugadores.toArray().length < 2) {
                     System.out.println("Tienen que haber mínimo dos jugadores para empezar a jugar");
                     return;
                 }
@@ -93,8 +93,8 @@ public class Menu {
 
                 break;
             case "listar":
-                if(palabras.length < 2){
-                    System.out.println("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+                if (palabras.length < 2) {
+                    System.out.println("Opcion incorrecta en comando listar, usar 'jugadores', 'enventa' o 'edificios'");
                     break;
                 }
                 switch (palabras[1]) {
@@ -105,39 +105,39 @@ public class Menu {
                         listarVenta();
                         break;
                     case "edificios":
-                            if(palabras.length == 3){
-                                String color = palabras[2];
-                                // listar edificios por color
-
-                            }
-                            else{
-                                //listar edificios
-                            }
+                        if (palabras.length == 2) {
+                            listarTodosEdificios();
+                        } else if (palabras.length == 3) {
+                            String color = palabras[2];
+                            listarEdificiosGrupo(color);
+                        } else {
+                            System.out.println("Uso: listar edificios 'color/grupo'");
+                        }
                         break;
                     default:
-                        System.out.println("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+                        System.out.println("Opcion incorrecta en comando listar, usar 'jugadores', 'enventa' o 'edificios'");
                         break;
                 }
                 break;
             case "salir":
-                if(palabras.length < 2) {
+                if (palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando salir, usar 'salir carcel'");
                     break;
                 }
                 if (palabras[1].equals("carcel") || palabras[1].equals("cárcel")) {
                     salirCarcel();
-                } else{
+                } else {
                     System.out.println("Opcion incorrecta en comando salir, usar 'salir carcel'");
                 }
                 break;
             case "describir":
-                if (palabras.length < 2){
+                if (palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
                     break;
                 }
 
                 if (palabras[1].equals("jugador")) {    //Describir jugador
-                    if(palabras.length > 2)
+                    if (palabras.length > 2)
                         descJugador(palabras);
                 } else                                  //Describir casilla
                     descCasilla(palabras[1]);
@@ -146,7 +146,7 @@ public class Menu {
                 acabarTurno();
                 break;
             case "comprar": //Comprar una propiedad
-                if(palabras.length < 2) {
+                if (palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando comprar, usar 'comprar <casilla>'");
                     break;
                 }
@@ -160,48 +160,48 @@ public class Menu {
                 JugadorActual().getCasilla().edificarEdificios(palabras[1], JugadorActual());
                 break;
             case "hipotecar":
-                if(palabras.length < 2) {
+                if (palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
                     break;
                 }
 
                 propiedad = tablero.encontrar_casilla(palabras[1]);
-                if(propiedad == null){
+                if (propiedad == null) {
                     System.out.println("La propiedad no existe");
                     return;
                 }
 
-                if(propiedad.getDuenho() != JugadorActual()){
+                if (propiedad.getDuenho() != JugadorActual()) {
                     System.out.println("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
                 }
 
                 propiedad.hipotecarCasilla();
                 break;
             case "deshipotecar":
-                if(palabras.length < 2) {
+                if (palabras.length < 2) {
                     System.out.println("Opcion incorrecta en comando deshipotecar, usar 'deshipotecar <propiedad>'");
                     break;
                 }
 
                 propiedad = tablero.encontrar_casilla(palabras[1]);
-                if(propiedad == null){
+                if (propiedad == null) {
                     System.out.println("La propiedad no existe");
                     return;
                 }
 
-                if(propiedad.getDuenho() != JugadorActual()){
+                if (propiedad.getDuenho() != JugadorActual()) {
                     System.out.println("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
                 }
 
                 propiedad.hipotecarCasilla();
 
             case "vender":
-                if(palabras.length < 3) {
+                if (palabras.length < 3) {
                     System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio> <propiedad>'");
                     break;
                 }
                 propiedad = tablero.encontrar_casilla(palabras[2]);
-                if(propiedad == null){
+                if (propiedad == null) {
                     System.out.println("La propiedad no existe");
                     return;
                 }
@@ -216,7 +216,7 @@ public class Menu {
         }
     }
 
-    private void leerComandosArchivo(){
+    private void leerComandosArchivo() {
         File archivo = new File("./" + nombre_archivo); //Definimos el archivo
         Scanner leerarchivo = null;
         try {
@@ -224,7 +224,7 @@ public class Menu {
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e); //Si no funciona da error
         }
-        while(leerarchivo.hasNextLine()) {
+        while (leerarchivo.hasNextLine()) {
             String texto = leerarchivo.nextLine(); //lee archivo
             analizarComando(texto); //Se realizan los comandos dados
         }
@@ -234,7 +234,7 @@ public class Menu {
         return Arrays.asList(Avatar.tipos_validos).contains(avatar);
     }
 
-    private void listarAcciones(){
+    private void listarAcciones() {
         String sb = "Comandos posibles: \n" +
                 "comandos: lee comandos del archivo: " + nombre_archivo + "\n" +
                 "crear jugador <nombre> <avatar>\n" +
@@ -243,6 +243,7 @@ public class Menu {
                 "jugador: imprime el jugador que tiene el turno \n" +
                 "listar jugadores: lista los jugadores \n" +
                 "listar enventa: lista las propiedades en venta\n" +
+                "listar edificios: lista los edificios construidos\n" +
                 "salir carcel: paga la fianza para salir de la carcel \n" +
                 "describir jugador <nombre_jugador>: describe al jugador \n" +
                 "describir <casilla>: describe la casilla\n" +
@@ -253,10 +254,38 @@ public class Menu {
         System.out.println(sb);
     }
 
-    private void listarEdificiosGrupo(String colorGrupo){
+    private void listarTodosEdificios() { //REVISARRRRRRRRR
+        StringBuilder sb = new StringBuilder();
+        boolean hayEdificios = false;
+
+        for (ArrayList<Casilla> lado : tablero.getPosiciones()) { //Recorre cada lado del tablero
+            for (Casilla casilla : lado) { //Recorre cada casilla dentro del lado
+                if (casilla != null && casilla.getEdificios() != null && !casilla.getEdificios().isEmpty()) { //Verifica si la casilla existe, tiene lista de edificios y que no esté vacía
+                    for (Edificio edificio : casilla.getEdificios()) { //Recorre los edificios en cada casilla
+                        hayEdificios = true;
+                        sb.append("{\n");
+                        sb.append("id: ").append(edificio.toString()).append(",\n");
+                        sb.append("propietario: ").append(casilla.getDuenho().getNombre()).append(",\n");
+                        sb.append("casilla: ").append(casilla.getNombre()).append(",\n");
+                        sb.append("grupo: ").append(casilla.getGrupo() != null ? casilla.getGrupo().getColorGrupo() : "ninguno").append(",\n");
+                        sb.append("coste: ").append(edificio.getPrecio_compra()).append("\n");
+                        sb.append("}\n");
+                    }
+                }
+            }
+        }
+
+        if (!hayEdificios) {
+            sb.append("Aún no se construyeron edificios.");
+        }
+
+        System.out.println(sb.toString());
+    }
+
+    private void listarEdificiosGrupo(String colorGrupo) {
         Grupo g = tablero.obtenerGrupoPorColor(colorGrupo);
-        if(g == null){
-            System.out.println("Grupo " + colorGrupo+ " no encontrado");
+        if (g == null) {
+            System.out.println("Grupo " + colorGrupo + " no encontrado");
             return;
         }
 
@@ -269,10 +298,14 @@ public class Menu {
         StringBuilder sbPiscinas = new StringBuilder();
         StringBuilder sbPistas = new StringBuilder();
 
-        for(Casilla c : g.getMiembros()){
+        for (Casilla c : g.getMiembros()) {
+            sb.append("{\n");
+            sb.append("Propiedad: ").append(c.getNombre()).append(",\n");
+
 
         }
     }
+
 
     // crea un jugador con el formato: crear jugador <nombre> <avatar>
     private void crearJugador(String[] palabras){
