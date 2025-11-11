@@ -60,7 +60,7 @@ public class Avatar {
         }
 
         int posicion_actual = this.lugar.getPosicion();
-        int nueva_posicion = (this.lugar.getPosicion() + valorTirada) % 41;
+        int nueva_posicion = ((this.lugar.getPosicion() + valorTirada) % 41) + 1;
 
         if (nueva_posicion < posicion_actual) {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);

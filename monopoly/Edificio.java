@@ -1,5 +1,7 @@
 package monopoly;
 
+import java.lang.classfile.instruction.ReturnInstruction;
+
 public class Edificio {
     private static int contadorCasasGlobal = 0;
     private static int contadorHotelesGlobal = 0;
@@ -47,6 +49,10 @@ public class Edificio {
 
     public float getPrecio_compra() {
         return precio_compra;
+    }
+
+    public int getID(){
+        return ID;
     }
 
     public Casilla getLugar(){

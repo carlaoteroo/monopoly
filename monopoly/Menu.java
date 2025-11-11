@@ -24,6 +24,8 @@ public class Menu {
     private static String nombre_archivo = "comandos.txt";
     private Scanner sc;
     private boolean partidaEmpezada = false;
+    private HashMap<String, Float> estadisticas;
+
 
     public Menu(){
         iniciarPartida();
@@ -112,6 +114,7 @@ public class Menu {
                             }
                             else{
                                 //listar edificios
+
                             }
                         break;
                     default:
@@ -207,6 +210,14 @@ public class Menu {
                 }
                 propiedad.venderEdificios(palabras[1], JugadorActual());
                 break;
+
+            case "estadisticas":
+            case "estadísticas":
+                if(palabras.length==1){
+                    estadJuego(); //Mostrar las estadísticas del juego
+                } else{
+                    estadJugador(palabras); //Mostrar las estadísticas del jugador
+                }
             case "ver": //Ver tablero
                 System.out.println(tablero.toString());
                 break;
@@ -243,14 +254,40 @@ public class Menu {
                 "jugador: imprime el jugador que tiene el turno \n" +
                 "listar jugadores: lista los jugadores \n" +
                 "listar enventa: lista las propiedades en venta\n" +
+                "listar edificios: lista los edificios construidos\n" +
                 "salir carcel: paga la fianza para salir de la carcel \n" +
                 "describir jugador <nombre_jugador>: describe al jugador \n" +
                 "describir <casilla>: describe la casilla\n" +
                 "acabar turno: el jugador acaba su turno \n" +
                 "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
                 "vender <edificio> <propiedad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
+                "estadísticas: muestra las estadísticas del juego \n" +
+                "estadísticas <nombre_jugador> \n" +
                 "ver: imprime el tablero \n";
         System.out.println(sb);
+    }
+
+    private String listarEdificios() {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+
+        for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
+            for (Casilla casilla : lado) {
+                if(casilla.getTipo().equalsIgnoreCase("Solar") || casilla.getTipo().equalsIgnoreCase("Transporte") || casilla.getTipo().equalsIgnoreCase("Servicio")){
+                    for(Edificio e: casilla.getEdificios()) {
+                        sb.append("id: ").append(e.getID());
+                        sb.append("propietario: ").append(casilla.getDuenho());
+                        sb.append("casilla: ").append(casilla.getNombre());
+                        sb.append("grupo: ").append(casilla.getGrupo());
+                        sb.append("coste: ").append(casilla.getValor());
+                    }
+                }
+            }
+        }
+
+        sb.append("}");
+        return sb.toString();
     }
 
     private void listarEdificiosGrupo(String colorGrupo){
@@ -260,17 +297,8 @@ public class Menu {
             return;
         }
 
-        int maxcasas, maxhoteles, maxpiscinas, maxpistas;
-        int numcasas, numhoteles, numpiscinas, numpistas;
-
-        StringBuilder sb = new StringBuilder();
-        StringBuilder sbCasas = new StringBuilder();
-        StringBuilder sbHoteles = new StringBuilder();
-        StringBuilder sbPiscinas = new StringBuilder();
-        StringBuilder sbPistas = new StringBuilder();
-
         for(Casilla c : g.getMiembros()){
-
+            System.out.println(c.listarEdificios());;
         }
     }
 
@@ -596,4 +624,41 @@ public class Menu {
     }
 
 
+    private void estadJuego(){
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("{");
+        sb.append("casillaMasRentable: ");
+        sb.append("grupoMasRentable: ");
+        sb.append("casillaMasFrecuentada: ");
+        sb.append("jugadorMasVueltas: ");
+        sb.append("jugadorEnCabeza: ");
+        sb.append("}");
+
+        System.out.println(sb);
+    }
+
+    private void estadJugador(String[] partes){
+        String nombreBuscado = partes[2];
+
+        for (Jugador j : jugadores) {
+            String nombre = j.getNombre();
+            if (nombre.equalsIgnoreCase(nombreBuscado)) {
+                StringBuilder sb = new StringBuilder();
+
+                sb.append("{");
+                sb.append("dineroInvertido: ");
+                sb.append("pagoTasasEImpuestos: ");
+                sb.append("pagoDeAlquileres: ");
+                sb.append("cobroDeAlquileres: ");
+                sb.append("pasarPorCasillaDeSalida: ").append(Valor.pasarPorCasillaDeSalida);
+                sb.append("premiosInversionesOBote: "); //Llevar la cuenta del dinero que se recibe por cartas y parking
+                sb.append("vecesEnLaCarcel: ");
+                sb.append("}");
+
+                System.out.println(sb);
+                break;
+            }
+        }
+    }
 }

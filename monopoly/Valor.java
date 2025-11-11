@@ -40,4 +40,21 @@ public class Valor {
     public static final String UCYAN="\033[4;36m";
     public static final String UWHITE="\033[4;37m";
 
+    //VARIABLES ESTADÍSTICAS JUGADOR
+    public static final String dineroInvertido = "DI";
+    public static final String pagoTasasEImpuestos = "PTI";
+    public static final String pagoDeAlquileres = "PA";
+    public static final String cobroDeAlquileres = "CA";
+    public static final String pasarPorCasillaDeSalida = "PCS";
+    public static final String premiosInversionesOBote = "PIB";
+    public static final String vecesEnLaCarcel = "VC";
+
+    //VARIABLES ESTADÍSTICAS JUEGO
+    public static final String casillaMasRentable = "CMR";
+    public static final String grupoMasRentable = "GMR";
+    public static final String casillaMasFrecuentada = "CMF";
+    public static final String jugadorMasVueltas = "JMV";
+    public static final String jugadorEnCabeza = "JC";
 }
+
+

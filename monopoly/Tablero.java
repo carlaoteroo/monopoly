@@ -12,12 +12,16 @@ public class Tablero {
     private HashMap<String, Grupo> grupos; //Grupos del tablero, almacenados como un HashMap con clave String (será el color del grupo).
     private Jugador banca; //Un jugador que será la banca.
     static final private int longitudCasillaImprimida = 15;
+    private ArrayList<Carta> cartasCaja;
+    private ArrayList<Carta> cartasSuerte;
 
     //Constructor: únicamente le pasamos el jugador banca (que se creará desde el menú).
     public Tablero(Jugador banca) {
         this.banca = banca;
         this.grupos = new HashMap<>();
         this.posiciones = new ArrayList<>();
+        this.cartasCaja = new ArrayList<>();
+        this.cartasSuerte = new ArrayList<>();
         generarCasillas();
     }
 
@@ -186,6 +190,14 @@ public class Tablero {
         posiciones.add(lado_este);
     }
 
+    private void insertarCartas(){
+        //Cartas suerte
+        cartasSuerte.add(new CartaMover(1 , "Suerte 1", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", "suerte", 0 ,"Solar19", true))
+        cartasSuerte.add(new CartaCarcel("Suerte 2", "Los acreedores te persiguen por impago"))
+
+        //Cartas caja+
+    }
+
 
     // funcion para obtener el color de una casilla solar
     private String obtenerColorCasilla(Casilla c) {
@@ -288,5 +300,4 @@ public class Tablero {
         }
         return null;
     }
-
 }

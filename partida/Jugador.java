@@ -1,6 +1,7 @@
 package partida;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Objects;
 
 import monopoly.*;
@@ -18,6 +19,8 @@ public class Jugador {
     private int vueltas; //Cuenta las vueltas dadas al tablero.
     private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
     private Casilla casilla;
+    private HashMap<String, Float> estadisticas;
+
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
@@ -45,6 +48,16 @@ public class Jugador {
         this.enCarcel = false;
         this.casilla = inicio;
         this.propiedades = new ArrayList<>();
+        this.estadisticas = new HashMap<>();
+
+        //Iniciamos estadisticas a 0
+        estadisticas.put(Valor.dineroInvertido, 0f);
+        estadisticas.put(Valor.pagoTasasEImpuestos, 0f);
+        estadisticas.put(Valor.pagoDeAlquileres, 0f);
+        estadisticas.put(Valor.cobroDeAlquileres, 0f);
+        estadisticas.put(Valor.pasarPorCasillaDeSalida, 0f);
+        estadisticas.put(Valor.premiosInversionesOBote, 0f);
+        estadisticas.put(Valor.vecesEnLaCarcel, 0f);
     }
 
     public String getNombre(){
@@ -124,8 +137,9 @@ public class Jugador {
 
     //Método para añadir fortuna a un jugador
     //Como parámetro se pide el valor a añadir. Si hay que restar fortuna, se pasaría un valor negativo.
-    public void sumarFortuna(float valor) {
+    public void sumarFortuna(float valor, String source) {
         this.fortuna += valor;
+        estadisticas.put(source, estadisticas.get(source) + valor);
     }
 
     //Método para sumar gastos a un jugador.
@@ -147,6 +161,7 @@ public class Jugador {
         this.enCarcel = true;
         this.tiradasCarcel = 0;
         System.out.println(this.nombre + " ha entrado en la carcel.");
+        estadisticas.put(Valor.vecesEnLaCarcel, estadisticas.get(Valor.vecesEnLaCarcel) + 1);
     }
 
     public void setFortuna(float f){
@@ -200,34 +215,13 @@ public class Jugador {
         if (this.propiedades.isEmpty()) {
             return "[]"; //Si no tiene propiedades devuelve el array vacío
         }
-
         StringBuilder sb = new StringBuilder("[");
-        boolean primero = true;
+        String separador = "";
 
         for (Casilla casilla : this.propiedades) {
-            boolean tieneEdificios = false;
-            StringBuilder edificiosCasilla = new StringBuilder();
-
-            if(casilla.getNivel()==0 && (casilla.getNumCasas())>0){
-                edificiosCasilla.append(casilla.getNumCasas()).append(" casas");
-                tieneEdificios = true;
-            } else if(casilla.getNivel()==1){
-                edificiosCasilla.append("1 hotel");
-                tieneEdificios = true;
-            } else if(casilla.getNivel()==2){
-                edificiosCasilla.append("1 piscina");
-                tieneEdificios = true;
-            } else if(casilla.getNivel()==3){
-                edificiosCasilla.append("1 pista de deportes");
-                tieneEdificios = true;
-            }
-
-            if (tieneEdificios){
-                if (!primero){
-                    sb.append(", ");
-                    sb.append(casilla.getNombre()).append(": ").append(edificiosCasilla);
-                }
-                primero = false;
+            for(Edificio e: casilla.getEdificios()){
+            sb.append(separador).append(e.toString());
+            separador = ", ";
             }
         }
         sb.append("]");
