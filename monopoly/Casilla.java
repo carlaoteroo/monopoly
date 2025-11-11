@@ -298,7 +298,6 @@ public class Casilla {
                     return;
                 }
                 System.out.println("No se pueden construir un hotel en " + this.nombre + " porque no hay 4 casas.");
-                break;
             case "piscina":
                 if(this.nivel == 1){
                     if(j.getFortuna() < precios_compra[2]){
@@ -549,7 +548,7 @@ public class Casilla {
     }
 
     // AUN NO ACABADO LOOLOLOLOLOLOLOLOLOLOLOOLLOLOLOOLLOLO
-    public String listarEdificios(){
+    public String obtenerEdificiosString(){
         StringBuilder sb = new StringBuilder();
         StringBuilder sbCasas = new StringBuilder();
         StringBuilder sbHoteles = new StringBuilder();
@@ -560,38 +559,20 @@ public class Casilla {
         sbHoteles.append("[");
         sbPiscinas.append("[");
         sbPistas.append("[");
-        
-        String separadorC = "";
+
         for(Edificio e : edificios){
             switch (e.getTipo()){
                 case "casa":
-                    sbCasas.append(separadorC).append(e.toString());
-                    separadorC = ", ";
-                    break;
+                    sbCasas.append(e.toString());
                 case "hotel":
                     sbHoteles.append(e.toString());
-                    break;
                 case "piscina":
                     sbPiscinas.append(e.toString());
-                    break;
                 case "pista_deporte":
                     sbPistas.append(e.toString());
-                    break;
             }
 
         }
-        sbCasas.append("]");
-        sbHoteles.append("]");
-        sbPiscinas.append("]");
-        sbPistas.append("]");
-
-        sb.append("{\n").append("Propiedad: ").append(this.nombre).append(",\n")
-                .append("Casas: ").append(sbCasas.toString())
-                .append("Hoteles: ").append(sbHoteles.toString())
-                .append("Piscinas: ").append(sbPiscinas.toString())
-                .append("Pistas: ").append(sbPistas.toString());
-
-        return sb.toString();
     }
 
     /* Método para mostrar información de una casilla en venta.
