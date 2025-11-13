@@ -8,3 +8,4 @@
 * [x] Listar edificios construidos en un grupo ///YA ESTAAAAAAA
 * [ ] Elegir carta
 * [ ] Estadísticas jugador y juego
+* [x] Arreglar vender edificios

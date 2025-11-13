@@ -12,15 +12,17 @@ public class Tablero {
     private HashMap<String, Grupo> grupos; //Grupos del tablero, almacenados como un HashMap con clave String (será el color del grupo).
     private Jugador banca; //Un jugador que será la banca.
     static final private int longitudCasillaImprimida = 15;
-    private ArrayList<Carta> cartasCaja;
+    private ArrayList<Carta> cartasComunidad;
     private ArrayList<Carta> cartasSuerte;
+    int indiceSuerte = 0;
+    int indiceComunidad = 0;
 
     //Constructor: únicamente le pasamos el jugador banca (que se creará desde el menú).
     public Tablero(Jugador banca) {
         this.banca = banca;
         this.grupos = new HashMap<>();
         this.posiciones = new ArrayList<>();
-        this.cartasCaja = new ArrayList<>();
+        this.cartasComunidad = new ArrayList<>();
         this.cartasSuerte = new ArrayList<>();
         generarCasillas();
     }
@@ -64,6 +66,16 @@ public class Tablero {
             }
         }
         return null;
+    }
+
+    public Carta obtenerCartaSuerte(){
+        indiceSuerte = (indiceSuerte + 1 ) % cartasSuerte.size();
+        return cartasSuerte.get(indiceSuerte);
+    }
+
+    public Carta obtenerCartaComunidad(){
+        indiceComunidad = (indiceComunidad + 1 ) % indiceComunidad.size();
+        return cartasComunidad.get(indiceComunidad);
     }
 
     //Método para crear todas las casillas del tablero. Formado a su vez por cuatro métodos (1/lado).
@@ -190,12 +202,31 @@ public class Tablero {
         posiciones.add(lado_este);
     }
 
+    public Casilla transporteMasCercano(int posicionActual) {
+        for(int i = 1; i <= 40; i++) {
+            Casilla c = obtenerCasillaPorNumero(Valor.MOD(posicionActual + i - 1, 40));
+            if(c.getTipo().equals("transporte")) {
+                return c;
+            }
+        }
+        return null; // nunca debería pasar
+    }
+
+
     private void insertarCartas(){
         //Cartas suerte
-        cartasSuerte.add(new CartaMover(1 , "Suerte 1", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", "suerte", 0 ,"Solar19", true))
-        cartasSuerte.add(new CartaCarcel("Suerte 2", "Los acreedores te persiguen por impago"))
+        cartasSuerte.add(new CartaMover(1 , "Suerte 1", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", "suerte", encontrar_casilla("Solar19"), true));
+        cartasSuerte.add(new CartaCarcel(2,"Suerte 2", "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", "suerte"));
+        cartasSuerte.add(new CartaDinero(3, "Suerte 3", "¡Has ganado el bote de la lotería! Recibe 1.000.000€.", "suerte", 1000000));
+        cartasSuerte.add(new CartaPagoJugadores(4, "Suerte 4", "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€.", "suerte", ));
+        cartasSuerte.add(new CartaMover(5, "Suerte 5", "¡Hora punta de tráfico! Retrocede tres casillas.", "suerte", -3, false));
+        cartasSuerte.add(new CartaDinero(6, "Suerte 6", "Te multan por usar el móvil mientras conduces. Paga 150.000€. ", "suerte", 150000));
+        cartasSuerte.add(new CartaMover(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", "suerte",false));
 
-        //Cartas caja+
+
+        //Cartas caja
+        cartasComunidad.add(new CartaDinero(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.", "comunidad", 500000));
+        cartasComunidad.add(new CartaCarcel(2, "Comunidad 2", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", ))
     }
 
 

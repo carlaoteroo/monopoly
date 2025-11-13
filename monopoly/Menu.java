@@ -56,6 +56,7 @@ public class Menu {
         while (true) {
             System.out.println("Introduce un comando: ");
             comando = sc.nextLine();
+            System.out.println("Comando: " + comando);
             analizarComando(comando);
         }
     }
@@ -70,6 +71,7 @@ public class Menu {
         for(String pab : palabras){
             pab = pab.toLowerCase();  //Convertir todo a MINUSCULA
         }
+
 
         switch (palabras[0]) {
             case "comandos":
@@ -110,7 +112,7 @@ public class Menu {
                             if(palabras.length == 3){
                                 String color = palabras[2];
                                 // listar edificios por color
-
+                                listarEdificiosGrupo(color);
                             }
                             else{
                                 //listar edificios
@@ -199,16 +201,17 @@ public class Menu {
                 propiedad.hipotecarCasilla();
 
             case "vender":
-                if(palabras.length < 3) {
-                    System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio> <propiedad>'");
+                if(palabras.length < 4) {
+                    System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
                     break;
                 }
                 propiedad = tablero.encontrar_casilla(palabras[2]);
+                int cantidad = Integer.parseInt(palabras[3]);
                 if(propiedad == null){
                     System.out.println("La propiedad no existe");
                     return;
                 }
-                propiedad.venderEdificios(palabras[1], JugadorActual());
+                propiedad.venderEdificios(palabras[1], JugadorActual(), cantidad);
                 break;
 
             case "estadisticas":
@@ -218,6 +221,7 @@ public class Menu {
                 } else{
                     estadJugador(palabras); //Mostrar las estadísticas del jugador
                 }
+                break;
             case "ver": //Ver tablero
                 System.out.println(tablero.toString());
                 break;
@@ -275,12 +279,8 @@ public class Menu {
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
             for (Casilla casilla : lado) {
                 if(casilla.getTipo().equalsIgnoreCase("Solar") || casilla.getTipo().equalsIgnoreCase("Transporte") || casilla.getTipo().equalsIgnoreCase("Servicio")){
-                    for(Edificio e: casilla.getEdificios()) {
-                        sb.append("id: ").append(e.getID());
-                        sb.append("propietario: ").append(casilla.getDuenho());
-                        sb.append("casilla: ").append(casilla.getNombre());
-                        sb.append("grupo: ").append(casilla.getGrupo());
-                        sb.append("coste: ").append(casilla.getValor());
+                    for(Edificio e: casilla.getEdificios()){
+                        System.out.println(e.obtenerInformacion());
                     }
                 }
             }
@@ -298,7 +298,7 @@ public class Menu {
         }
 
         for(Casilla c : g.getMiembros()){
-            System.out.println(c.listarEdificios());;
+            System.out.println(c.obtenerEdificiosString());;
         }
     }
 
@@ -491,6 +491,9 @@ public class Menu {
                         j.sumarFortuna(c.getValor());
                         System.out.println(j.getNombre() + " cobra " + c.getValor() + "$ del bote del parking.");
                         c.anhadirValor(-c.getValor());
+
+                        float valorAnterior = j.getEstadisticas().get(Valor.premiosInversionesOBote);
+                        j.getEstadisticas().put(Valor.premiosInversionesOBote, valorAnterior + c.getValor());
                         break;
                     case "carcel":
                         System.out.println(j.getNombre() + "está de visita en la carcel");
@@ -552,6 +555,10 @@ public class Menu {
             jugadorActual.setEnCarcel(false);
             jugadorActual.setTiradasCarcel(0);
             System.out.println(jugadorActual.getNombre() + " paga " + Valor.FIANZA_CARCEL + "€ y sale de la cárcel. Puede lanzar los dados en el siguiente turno.");
+
+            float valorAnterior = jugadorActual.getEstadisticas().get(Valor.pagoTasasEImpuestos);
+            jugadorActual.getEstadisticas().put(Valor.pagoTasasEImpuestos, valorAnterior+ Valor.FIANZA_CARCEL);
+
             this.tirado = true;
 
         } else {
@@ -623,40 +630,47 @@ public class Menu {
         System.out.println("El jugador actual es " + JugadorActual().getNombre());
     }
 
-
-    private void estadJuego(){
+    private void estadJuego(){ //FALTA CALCULAR ESTADÍSTICAS
         StringBuilder sb = new StringBuilder();
+        /*String sfa = estadisticas.get(Valor.jugadorMasVueltas);
+        for(Jugador j : jugadores){
+            if(j.getEstadisticas().get(Valor.pasarPorCasillaDeSalida)>estadisticas.get(Valor.jugadorMasVueltas)){
+                estadisticas.put(Valor.jugadorMasVueltas, j.getNombre());
+            }
+        }*/
 
         sb.append("{");
-        sb.append("casillaMasRentable: ");
-        sb.append("grupoMasRentable: ");
-        sb.append("casillaMasFrecuentada: ");
-        sb.append("jugadorMasVueltas: ");
-        sb.append("jugadorEnCabeza: ");
+        sb.append("casillaMasRentable: ").append(estadisticas.get(Valor.casillaMasRentable));
+        sb.append("grupoMasRentable: ").append(estadisticas.get(Valor.grupoMasRentable));
+        sb.append("casillaMasFrecuentada: ").append(estadisticas.get(Valor.casillaMasFrecuentada));
+        sb.append("jugadorMasVueltas: ").append(estadisticas.get(Valor.jugadorMasVueltas));
+        sb.append("jugadorEnCabeza: ").append(estadisticas.get(Valor.jugadorEnCabeza));
         sb.append("}");
 
-        System.out.println(sb);
+        System.out.println(sb.toString());
     }
 
-    private void estadJugador(String[] partes){
-        String nombreBuscado = partes[2];
+    private void estadJugador(String[] partes){ //PROBAR SE SUPONE QUE HECHO
+        String nombreBuscado = partes[1];
 
         for (Jugador j : jugadores) {
             String nombre = j.getNombre();
             if (nombre.equalsIgnoreCase(nombreBuscado)) {
                 StringBuilder sb = new StringBuilder();
 
+                HashMap<String, Float> estad =  j.getEstadisticas();
+
                 sb.append("{");
-                sb.append("dineroInvertido: ");
-                sb.append("pagoTasasEImpuestos: ");
-                sb.append("pagoDeAlquileres: ");
-                sb.append("cobroDeAlquileres: ");
-                sb.append("pasarPorCasillaDeSalida: ").append(Valor.pasarPorCasillaDeSalida);
-                sb.append("premiosInversionesOBote: "); //Llevar la cuenta del dinero que se recibe por cartas y parking
-                sb.append("vecesEnLaCarcel: ");
+                sb.append("dineroInvertido: ").append(estad.get(Valor.dineroInvertido)); //Dinero usado para comprar casillas y edificios
+                sb.append("pagoTasasEImpuestos: ").append(estad.get(Valor.pagoTasasEImpuestos)); //Dinero pagado por impuestos y cárcel
+                sb.append("pagoDeAlquileres: ").append(estad.get(Valor.pagoDeAlquileres));
+                sb.append("cobroDeAlquileres: ").append(estad.get(Valor.cobroDeAlquileres));
+                sb.append("pasarPorCasillaDeSalida: ").append(estad.get(Valor.pasarPorCasillaDeSalida));
+                sb.append("premiosInversionesOBote: ").append(estad.get(Valor.premiosInversionesOBote)); //Llevar la cuenta del dinero que se recibe por cartas y parking FALTAAAA CARTAS
+                sb.append("vecesEnLaCarcel: ").append(estad.get(Valor.vecesEnLaCarcel));
                 sb.append("}");
 
-                System.out.println(sb);
+                System.out.println(sb.toString());
                 break;
             }
         }

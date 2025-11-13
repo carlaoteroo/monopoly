@@ -80,6 +80,8 @@ public class Jugador {
         return this.avatar;
     }
 
+    public HashMap<String, Float> getEstadisticas(){return estadisticas;}
+
     public boolean getEnCarcel(){
         return this.enCarcel;
     }
@@ -137,12 +139,19 @@ public class Jugador {
 
     //Método para añadir fortuna a un jugador
     //Como parámetro se pide el valor a añadir. Si hay que restar fortuna, se pasaría un valor negativo.
-    public void sumarFortuna(float valor, String source) {
+    public void sumarFortuna(float valor) {
         this.fortuna += valor;
-        estadisticas.put(source, estadisticas.get(source) + valor);
     }
 
-    //Método para sumar gastos a un jugador.
+    public void modificarEstadistica(String indice, float valor){
+        if(!estadisticas.containsKey(indice)){
+            System.out.println("NO EXISTE LA CLAVE " + indice + " EN ESTADISTICAS DE JUGADOR");
+            return;
+        }
+        estadisticas.put(indice, estadisticas.get(indice) + valor);
+    }
+
+    //
     //Parámetro: valor a añadir a los gastos del jugador (será el precio de un solar, impuestos pagados...).
     public void sumarGastos(float valor) {
         this.gastos += valor;
@@ -181,13 +190,13 @@ public class Jugador {
                 "nombre: " + this.nombre + ",\n" +
                 "avatar: " + this.avatar.getId() + ",\n" +
                 "fortuna: " + this.fortuna + ",\n" +
-                "propiedades: " + imprimirPropiedades() + ",\n" +
-                "hipotecas: " + imprimirHipotecas() + ",\n" +
-                "edificios: " + imprimirEdificios() + "\n" +
+                "propiedades: " + obtenerStringPropiedades() + ",\n" +
+                "hipotecas: " + obtenerStringHipotecas() + ",\n" +
+                "edificios: " + obtenerStringEdificios() + "\n" +
                 "}";
     }
 
-    private String imprimirPropiedades() {
+    private String obtenerStringPropiedades() {
         if (this.propiedades == null || this.propiedades.isEmpty()) {
             return "[]"; //Si no tiene propiedades devuelve el array vacío
         }
@@ -207,11 +216,21 @@ public class Jugador {
         return sb.toString(); //Se convierte el StringBuilder a String
     }
 
-    private String imprimirHipotecas() {
-        return "[]"; //Aún no hay hipotecas
+    private String obtenerStringHipotecas() {
+        StringBuilder sb = new StringBuilder("[");
+        String separador = "";
+
+        for(Casilla c: propiedades){
+            if(c.getHipotecada()) {
+                sb.append(separador).append(c.getNombre());
+                separador = ", ";
+            }
+        }
+
+        return sb.toString();
     }
 
-    private String imprimirEdificios() {
+    private String obtenerStringEdificios() {
         if (this.propiedades.isEmpty()) {
             return "[]"; //Si no tiene propiedades devuelve el array vacío
         }

@@ -2,14 +2,16 @@ package monopoly;
 
 import partida.Jugador;
 
+import java.util.ArrayList;
+
 public class CartaCarcel extends Carta{
     private float cantidad;
 
-    public CartaCarcel(String nombre, String descripcion, String tipo, float cantidad) {
-        super(nombre, descripcion, tipo);
+    public CartaCarcel(int ID, String nombre, String descripcion, String tipo) {
+        super(ID, nombre, descripcion, tipo);
     }
 
-    public void ejecutar(Jugador jugador, Tablero tablero) {
+    public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
         System.out.println("Accion: " + getDescripcion());
         jugador.encarcelar(tablero.getPosiciones());
     }

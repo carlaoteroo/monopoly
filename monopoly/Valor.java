@@ -55,6 +55,11 @@ public class Valor {
     public static final String casillaMasFrecuentada = "CMF";
     public static final String jugadorMasVueltas = "JMV";
     public static final String jugadorEnCabeza = "JC";
+
+    //funcion para hacer modulo y que de siempre positivo
+    public static int MOD(int num, int mod){
+        return ((num % mod) + mod) % mod;
+    }
 }
 
 

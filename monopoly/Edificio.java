@@ -55,6 +55,16 @@ public class Edificio {
         return ID;
     }
 
+    public String obtenerInformacion(){
+        return "{\n" +
+                "id:" + this.toString() + ",\n" +
+                "propietario:" + this.lugar.getDuenho() + ",\n" +
+                "casilla:" + lugar.getNombre() + ",\n" +
+                "grupo:" + this.lugar.getGrupo().getColorGrupo() + "\n" +
+                "coste:" + this.precio_compra    + "\n" +
+                "}";
+    }
+
     public Casilla getLugar(){
         return  lugar;
     }

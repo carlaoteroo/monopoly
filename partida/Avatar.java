@@ -60,10 +60,12 @@ public class Avatar {
         }
 
         int posicion_actual = this.lugar.getPosicion();
-        int nueva_posicion = ((this.lugar.getPosicion() + valorTirada) % 41) + 1;
+        int nueva_posicion = Valor.MOD(this.lugar.getPosicion() + valorTirada, 41) + 1;
 
         if (nueva_posicion < posicion_actual) {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
+            float valorActual = this.jugador.getEstadisticas().get(Valor.pasarPorCasillaDeSalida);
+            this.jugador.getEstadisticas().put(Valor.pasarPorCasillaDeSalida, valorActual + 1);
             System.out.println(this.jugador.getNombre() + " ha pasado por la salida. Cobra " + Valor.SUMA_VUELTA + "€");
         }
 
