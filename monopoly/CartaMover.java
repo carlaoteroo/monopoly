@@ -53,5 +53,6 @@ public class CartaMover extends Carta {
             tirada = saltos;
 
         jugador.getAvatar().moverAvatar(tablero.getPosiciones(), tirada);
+        casilla_obj.evaluarCasilla(jugador, banca, tirada);
     }
 }
