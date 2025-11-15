@@ -298,6 +298,8 @@ public class Menu {
         for(Casilla c : g.getMiembros()){
             System.out.println(c.obtenerEdificiosString());
         }
+
+        //AÑADIR QUE SE PUEDE CONSTRUIR Y QUE NO
     }
 
     // crea un jugador con el formato: crear jugador <nombre> <avatar>
@@ -683,10 +685,7 @@ public class Menu {
         float maxRentabilidadGrupo = 0;
         for (Jugador j : jugadores) {
             for (Casilla propiedad : j.getPropiedades()) {
-                // CREO QUE ESTO ESTÁ MAL
-                // PARA TODAS LAS CASILLAS j.getEstadisticas().get(Valor.cobroDeAlquileres) SERÁ IGUAL
-                // HABRIA QUE AÑADIR UN ATRIBUTO EN CADA CASILLA O ALGO ASI. ES RARO
-                float rentabilidad = j.getEstadisticas().get(Valor.cobroDeAlquileres);
+                float rentabilidad = propiedad.getRentabilidadAcumulada();
 
                 //Casilla más rentable individual
                 if (rentabilidad > maxRentabilidad) {
@@ -696,9 +695,9 @@ public class Menu {
 
                 //Sumar al grupo si es solar
                 if (propiedad.getTipo().equals("solar") && propiedad.getGrupo() != null) {
-                    String colorGrupo = propiedad.getGrupo().getColorGrupo();
-                    float rentabilidadActual = rentabilidadGrupos.getOrDefault(colorGrupo, 0f);
-                    rentabilidadGrupos.put(colorGrupo, rentabilidadActual + rentabilidad);
+                    String colorGrupo = propiedad.getGrupo().getColorGrupo(); //Obtiene el color/grupo al que pertenece la propiedad
+                    float rentabilidadActual = rentabilidadGrupos.getOrDefault(colorGrupo, 0f); //Si la clave existe en el HasMap devuelve su valor, sino el por defecto (0.f)
+                    rentabilidadGrupos.put(colorGrupo, rentabilidadActual + rentabilidad); //Le suma al HasMap la rentabilidad de esta propiedad a la rentabilidad total del grupo
 
                     //Actualizar grupo más rentable
                     if (rentabilidadActual + rentabilidad > maxRentabilidadGrupo) {
@@ -726,13 +725,14 @@ public class Menu {
             }
         }
 
-        String sb = "{\n" +
-                "casillaMasRentable: " + casillaMasRentable + ",\n" +
-                "grupoMasRentable: " + grupoMasRentable + ",\n" +
-                "casillaMasFrecuentada: " + casillaMasFrecuentada + ",\n" +
-                "jugadorMasVueltas: " + jugadorMasVueltas + ",\n" +
-                "jugadorEnCabeza: " + jugadorEnCabeza + "\n" +
-                "}";
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n");
+        sb.append("casillaMasRentable: ").append(casillaMasRentable).append(",\n");
+        sb.append("grupoMasRentable: ").append(grupoMasRentable).append(",\n");
+        sb.append("casillaMasFrecuentada: ").append(casillaMasFrecuentada).append(",\n");
+        sb.append("jugadorMasVueltas: ").append(jugadorMasVueltas).append(",\n");
+        sb.append("jugadorEnCabeza: ").append(jugadorEnCabeza).append("\n");
+        sb.append("}");
 
         System.out.println(sb);
     }

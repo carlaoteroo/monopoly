@@ -20,6 +20,7 @@ public class Casilla {
     private ArrayList<Edificio> edificios;
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
     private int contadorVisitas = 0; //Número de veces que han caído en esa casilla.
+    private float rentabilidadAcumulada = 0; //Dinero recibido por esa casilla.
 
     public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
     private float[] precios_compra;         //longitud 4 para los precios de casa, hotel, piscina, pista de deporte
@@ -148,6 +149,14 @@ public class Casilla {
 
     public int getContadorVisitas() {
         return this.contadorVisitas;
+    }
+
+    public void sumarRentabilidad(float cantidad) {
+        this.rentabilidadAcumulada += cantidad;
+    }
+
+    public float getRentabilidadAcumulada() {
+        return this.rentabilidadAcumulada;
     }
 
     public void anhadirPreciosAlquiler(float alquiler, float casa, float hotel, float piscina, float pista){
@@ -375,7 +384,7 @@ public class Casilla {
                     }else{
                         alquiler = 0;
                     }
-                    if(hipotecada){ // LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
                         return true;
                     }
 
@@ -385,8 +394,9 @@ public class Casilla {
                     }
 
                     if (actual.getFortuna() >= alquiler){
-                        actual.sumarFortuna(-alquiler); //restamos el alquiler a la fortuna del jugador
-                        this.duenho.sumarFortuna(alquiler); //sumamos el alquiler al dueño
+                        actual.sumarFortuna(-alquiler); //Restamos el alquiler a la fortuna del jugador
+                        this.duenho.sumarFortuna(alquiler); //Sumamos el alquiler al dueño
+                        this.sumarRentabilidad(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
 
                         actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
@@ -397,7 +407,6 @@ public class Casilla {
                         actual.anhadirPagoPendiente(new Jugador.PagoPendiente(this.duenho, alquiler, Valor.cobroDeAlquileres, Valor.pagoDeAlquileres));
                         // CAMBIAR
                         // CREO QUE LAS ESTADISTICAS GLOBALES NO ESTAN BIEN HECHAS
-
                         return false;
                     }
                 }
@@ -406,13 +415,14 @@ public class Casilla {
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = this.getValor();
 
-                    if(hipotecada){ // LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
                         return true;
                     }
 
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler);
                         this.duenho.sumarFortuna(alquiler);
+                        this.sumarRentabilidad(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
 
                         actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
@@ -434,6 +444,7 @@ public class Casilla {
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler);
                         this.duenho.sumarFortuna(alquiler);
+                        this.sumarRentabilidad(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
 
                         actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
