@@ -64,8 +64,7 @@ public class Avatar {
 
         if (nueva_posicion < posicion_actual) {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
-            float valorActual = this.jugador.getEstadisticas().get(Valor.pasarPorCasillaDeSalida);
-            this.jugador.getEstadisticas().put(Valor.pasarPorCasillaDeSalida, valorActual + 1);
+            this.jugador.modificarEstadistica(Valor.pasarPorCasillaDeSalida, 1);
             System.out.println(this.jugador.getNombre() + " ha pasado por la salida. Cobra " + Valor.SUMA_VUELTA + "€");
         }
 
@@ -76,6 +75,7 @@ public class Avatar {
         this.lugar.eliminarAvatar(this);
         this.lugar = casillas.get(lado).get(posicion_en_lado);
         this.lugar.anhadirAvatar(this);
+        this.lugar.incrementarVisitas();
         this.jugador.setCasilla(this.lugar);
 
         System.out.println("Se ha movido al avatar " + this.id + " del jugador " + this.jugador.getNombre() + " a " + this.lugar.getNombre());

@@ -170,7 +170,7 @@ public class Jugador {
         this.enCarcel = true;
         this.tiradasCarcel = 0;
         System.out.println(this.nombre + " ha entrado en la carcel.");
-        estadisticas.put(Valor.vecesEnLaCarcel, estadisticas.get(Valor.vecesEnLaCarcel) + 1);
+        modificarEstadistica(Valor.vecesEnLaCarcel, 1);
     }
 
     public void setFortuna(float f){

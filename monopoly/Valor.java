@@ -49,12 +49,12 @@ public class Valor {
     public static final String premiosInversionesOBote = "PIB";
     public static final String vecesEnLaCarcel = "VC";
 
-    //VARIABLES ESTADÍSTICAS JUEGO
-    public static final String casillaMasRentable = "CMR";
+    //VARIABLES ESTADÍSTICAS JUEGO --> Como se calculan en el momento no hace falta que estén aquí
+    /*public static final String casillaMasRentable = "CMR";
     public static final String grupoMasRentable = "GMR";
     public static final String casillaMasFrecuentada = "CMF";
     public static final String jugadorMasVueltas = "JMV";
-    public static final String jugadorEnCabeza = "JC";
+    public static final String jugadorEnCabeza = "JC";*/
 
     //Función para hacer módulo y que de siempre positivo
     public static int MOD(int num, int mod){

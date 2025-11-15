@@ -19,6 +19,7 @@ public class Casilla {
     private boolean hipotecada;  // para saber si la casilla ha sido hipotecada
     private ArrayList<Edificio> edificios;
     private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
+    private int contadorVisitas = 0; //Número de veces que han caído en esa casilla.
 
     public static final String[] niveles = {"Propiedad", "Casa", "Hotel", "Piscina", "Pista de deporte"};
     private float[] precios_compra;         //longitud 4 para los precios de casa, hotel, piscina, pista de deporte
@@ -140,6 +141,14 @@ public class Casilla {
     }
 
     public ArrayList<Edificio> getEdificios() {return edificios;}
+
+    public void incrementarVisitas(){
+        this.contadorVisitas++;
+    }
+
+    public int getContadorVisitas() {
+        return this.contadorVisitas;
+    }
 
     public void anhadirPreciosAlquiler(float alquiler, float casa, float hotel, float piscina, float pista){
         if(!this.tipo.equals("solar")) {
@@ -289,8 +298,7 @@ public class Casilla {
                     this.edificios.add(new Edificio("casa", this, precios_compra[0], precios_alquiler[1]));
                     numCasas++;
                     System.out.println("Se ha construido una casa en " + this.nombre + " ahora hay: " + numCasas);
-                    float valorAnterior = j.getEstadisticas().get(Valor.dineroInvertido);
-                    j.getEstadisticas().put(Valor.dineroInvertido, valorAnterior + precios_compra[0]);
+                    j.modificarEstadistica(Valor.dineroInvertido, precios_compra[0]);
                     return;
                 }
                 System.out.println("No se pueden construir mas casas en " + this.nombre + " porque ya hay 4.");
@@ -309,8 +317,7 @@ public class Casilla {
                     numCasas = 0;
                     System.out.println("Se ha construido un hotel en " + this.nombre);
 
-                    float valorAnterior = j.getEstadisticas().get(Valor.dineroInvertido);
-                    j.getEstadisticas().put(Valor.dineroInvertido, valorAnterior + precios_compra[1]);
+                    j.modificarEstadistica(Valor.dineroInvertido, precios_compra[1]);
                     return;
                 }
                 System.out.println("No se pueden construir un hotel en " + this.nombre + " porque no hay 4 casas.");
@@ -326,8 +333,7 @@ public class Casilla {
 
                     nivel = 2;
                     System.out.println("Se ha construido una piscina en " + this.nombre);
-                    float valorAnterior = j.getEstadisticas().get(Valor.dineroInvertido);
-                    j.getEstadisticas().put(Valor.dineroInvertido, valorAnterior + precios_compra[2]);
+                    j.modificarEstadistica(Valor.dineroInvertido, precios_compra[2]);
                     break;
                 }
                 System.out.println("No se pueden construir una piscina en " + this.nombre + " porque no hay un hotel.");
@@ -344,8 +350,7 @@ public class Casilla {
 
                     nivel = 3;
                     System.out.println("Se ha construido una pista de deporte en " + this.nombre);
-                    float valorAnterior = j.getEstadisticas().get(Valor.dineroInvertido);
-                    j.getEstadisticas().put(Valor.dineroInvertido, valorAnterior + precios_compra[3]);
+                    j.modificarEstadistica(Valor.dineroInvertido, precios_compra[3]);
                 }
                 System.out.println("No se pueden construir pista de deporte en " + this.nombre + " porque no hay una piscina.");
                     break;
@@ -379,10 +384,8 @@ public class Casilla {
                         this.duenho.sumarFortuna(alquiler); //sumamos el alquiler al dueño
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
 
-                        float valorAnterior = actual.getEstadisticas().get(Valor.pagoDeAlquileres);
-                        actual.getEstadisticas().put(Valor.pagoDeAlquileres, valorAnterior + alquiler);
-                        valorAnterior = duenho.getEstadisticas().get(Valor.cobroDeAlquileres);
-                        actual.getEstadisticas().put(Valor.cobroDeAlquileres, valorAnterior + alquiler);
+                        actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
+                        duenho.modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
                         System.out.println("¿Quieres 'hipotecar' o 'bancarrota'? ");
@@ -413,10 +416,8 @@ public class Casilla {
                         this.duenho.sumarFortuna(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
 
-                        float valorAnterior = actual.getEstadisticas().get(Valor.pagoDeAlquileres);
-                        actual.getEstadisticas().put(Valor.pagoDeAlquileres, valorAnterior + alquiler);
-                        valorAnterior = duenho.getEstadisticas().get(Valor.cobroDeAlquileres);
-                        actual.getEstadisticas().put(Valor.cobroDeAlquileres, valorAnterior + alquiler);
+                        actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
+                        duenho.modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
                         return false;
@@ -436,10 +437,8 @@ public class Casilla {
                         this.duenho.sumarFortuna(alquiler);
                         System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.duenho.getNombre());
 
-                        float valorAnterior = actual.getEstadisticas().get(Valor.pagoDeAlquileres);
-                        actual.getEstadisticas().put(Valor.pagoDeAlquileres, valorAnterior + alquiler);
-                        valorAnterior = duenho.getEstadisticas().get(Valor.cobroDeAlquileres);
-                        actual.getEstadisticas().put(Valor.cobroDeAlquileres, valorAnterior + alquiler);
+                        actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
+                        duenho.modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
                         return false;
@@ -450,8 +449,7 @@ public class Casilla {
                 if (actual.getFortuna() >= impuesto){
                     actual.sumarFortuna(-this.impuesto);
                     System.out.println(actual.getNombre() + " paga impuesto de " + this.impuesto);
-                    float valorAnterior = actual.getEstadisticas().get(Valor.pagoTasasEImpuestos);
-                    actual.getEstadisticas().put(Valor.pagoTasasEImpuestos, valorAnterior+ this.impuesto);
+                    actual.modificarEstadistica(Valor.pagoTasasEImpuestos, this.impuesto);
                 }else{
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
                     return false;
@@ -483,8 +481,7 @@ public class Casilla {
             System.out.println(solicitante.getNombre() + " ha comprado " + this.nombre + ". Fortuna actualizada: " + solicitante.getFortuna());
 
             //Cuando el jugador compra una casilla hace una inversión
-            float valorAnterior = solicitante.getEstadisticas().get(Valor.dineroInvertido);
-            solicitante.getEstadisticas().put(Valor.dineroInvertido, valorAnterior+this.valor);
+            solicitante.modificarEstadistica(Valor.dineroInvertido, this.valor);
         }
         else{
             System.out.println(solicitante.getNombre() + " no tiene suficiente dinero para comprar " + this.nombre);
