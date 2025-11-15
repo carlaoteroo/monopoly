@@ -58,11 +58,11 @@ public class Edificio {
     public String obtenerInformacion(){
         return "{\n" +
                 "id:" + this.toString() + ",\n" +
-                "propietario:" + this.lugar.getDuenho() + ",\n" +
+                "propietario:" + this.lugar.getDuenho().getNombre() + ",\n" +
                 "casilla:" + lugar.getNombre() + ",\n" +
-                "grupo:" + this.lugar.getGrupo().getColorGrupo() + "\n" +
+                "grupo:" + this.lugar.getGrupo().getColorGrupo() + ",\n" +
                 "coste:" + this.precio_compra    + "\n" +
-                "}";
+                "}\n";
     }
 
     public Casilla getLugar(){

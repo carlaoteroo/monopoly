@@ -194,8 +194,8 @@ public class Menu {
                     System.out.println("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
                 }
 
-                propiedad.hipotecarCasilla();
-
+                propiedad.deshipotecarCasilla();
+                break;
             case "vender":
                 if(palabras.length < 4) {
                     System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
@@ -255,6 +255,7 @@ public class Menu {
                 "listar jugadores: lista los jugadores \n" +
                 "listar enventa: lista las propiedades en venta\n" +
                 "listar edificios: lista los edificios construidos\n" +
+                "listar edificios <color_grupo>: lista los edificios de un grupo (colores: marron, azul, violeta, beis, rojo, amarillo, verde, morado)\n" +
                 "listar avatares: lista los avatares \n" +
                 "salir carcel: paga la fianza para salir de la carcel \n" +
                 "describir jugador <nombre_jugador>: describe al jugador \n" +
@@ -262,7 +263,10 @@ public class Menu {
                 "describir <avatar>: describe el avatar con ID <avatar>\n" +
                 "acabar turno: el jugador acaba su turno \n" +
                 "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
-                "vender <edificio> <propiedad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
+                "edificar <tipo_edificio>: construye un edificio (edificios: casa, hotel, piscina y pista de deporte)\n" +
+                "hipotecar <propiedad>: hipoteca una propiedad\n" +
+                "deshipotecar <propiedad>: deshipoteca una propiedad\n" +
+                "vender <edificio> <propiedad> <cantidad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
                 "estadísticas: muestra las estadísticas del juego \n" +
                 "estadísticas <nombre_jugador> \n" +
                 "ver: imprime el tablero \n";
@@ -302,7 +306,7 @@ public class Menu {
         //AÑADIR QUE SE PUEDE CONSTRUIR Y QUE NO
     }
 
-    // crea un jugador con el formato: crear jugador <nombre> <avatar>
+    //Crea un jugador con el formato: crear jugador <nombre> <avatar>
     private void crearJugador(String[] palabras){
         if(partidaEmpezada){
             System.out.println("La partida ya está empezada, no se pueden añadir nuevos jugadores.");

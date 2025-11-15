@@ -61,6 +61,8 @@ public class Jugador {
         estadisticas.put(Valor.pasarPorCasillaDeSalida, 0f);
         estadisticas.put(Valor.premiosInversionesOBote, 0f);
         estadisticas.put(Valor.vecesEnLaCarcel, 0f);
+
+        this.pagosPendientes = new ArrayList<>(); //REVISAR (ESTO NO SÉ SI VA ASÍ PERO ESTABA DANDO NULLPOINTEREXCEPTION AL PROBAR)
     }
 
     public String getNombre(){

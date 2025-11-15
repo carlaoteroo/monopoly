@@ -330,6 +330,7 @@ public class Casilla {
                     return;
                 }
                 System.out.println("No se pueden construir un hotel en " + this.nombre + " porque no hay 4 casas.");
+                break;
             case "piscina":
                 if(this.nivel == 1){
                     if(j.getFortuna() < precios_compra[2]){
@@ -610,22 +611,43 @@ public class Casilla {
         sbPiscinas.append("[");
         sbPistas.append("[");
 
+        boolean primeraCasa = true;
         for(Edificio e : edificios){
             switch (e.getTipo()){
                 case "casa":
+                    if (!primeraCasa) sbCasas.append(", ");
                     sbCasas.append(e.toString());
+                    primeraCasa = false;
+                    break;
                 case "hotel":
                     sbHoteles.append(e.toString());
+                    break;
                 case "piscina":
                     sbPiscinas.append(e.toString());
+                    break;
                 case "pista_deporte":
                     sbPistas.append(e.toString());
+                    break;
             }
         }
-        sb.append("{\nPropiedad: ").append(nombre).append("\nhoteles: ").append(sbHoteles.toString()).append("]\ncasas: ")
-                .append(sbCasas.toString()).append("]\npiscinas: ").append(sbPiscinas.toString())
-                .append("]\npistasDeDeporte: ").append(sbPistas.toString()).
-        append("]\nalquiler: ").append(getValor()).append("\n}");
+
+        sbCasas.append("]");
+        sbHoteles.append("]");
+        sbPiscinas.append("]");
+        sbPistas.append("]");
+
+        // Si no hay edificios de un tipo, se imprime "-"
+        String hotelesStr = sbHoteles.toString().equals("[]") ? "-" : sbHoteles.toString();
+        String casasStr = sbCasas.toString().equals("[]") ? "-" : sbCasas.toString();
+        String piscinasStr = sbPiscinas.toString().equals("[]") ? "-" : sbPiscinas.toString();
+        String pistasStr = sbPistas.toString().equals("[]") ? "-" : sbPistas.toString();
+
+        sb.append("{\nPropiedad: ").append(nombre).append(",\n")
+                .append("casas: ").append(casasStr).append(",\n")
+                .append("hoteles: ").append(hotelesStr).append(",\n")
+                .append("piscinas: ").append(piscinasStr).append(",\n")
+                .append("pistasDeDeporte: ").append(pistasStr).append(",\n")
+                .append("alquiler: ").append(getValor()).append("\n}");
 
         return sb.toString();
     }
