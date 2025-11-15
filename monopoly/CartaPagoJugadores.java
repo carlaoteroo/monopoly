@@ -14,7 +14,7 @@ public class CartaPagoJugadores extends Carta{
         this.cantidad = cantidad;
     }
 
-    public boolean ejecutar(Jugador jugador, ArrayList<Jugador> jugadores,Tablero tablero){
+    public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores,Tablero tablero){
         System.out.println("Accion: " + getDescripcion());
         float totalAPagar = cantidad * (jugadores.size() - 1);
 
@@ -23,10 +23,10 @@ public class CartaPagoJugadores extends Carta{
             ////////AÑADIR LO DE HIPOTECAAAAAAAAAAAARRRRR///////
         }
 
-        jugador.sumarFortuna(-totalAPagar,);
+        jugador.sumarFortuna(-totalAPagar);
         for (Jugador j : jugadores){
             if (!j.equals(jugador)){
-                j.sumarFortuna(cantidad, Valor.premiosInversionesOBote);
+                j.sumarFortuna(cantidad);
             }
         }
     }

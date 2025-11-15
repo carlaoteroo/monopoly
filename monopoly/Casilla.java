@@ -396,7 +396,6 @@ public class Casilla {
                         if (opcion.equals("bancarrota")){
                             return false;
                         }else{
-
                             hipotecarCasilla();
                         }
                         return false;
@@ -455,7 +454,10 @@ public class Casilla {
                     return false;
                 }
                 break;
-            case "caja":
+            case "suerte":
+
+                break;
+            case "comunidad":
 
                 break;
         }

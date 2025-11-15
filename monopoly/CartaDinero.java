@@ -14,6 +14,6 @@ public class CartaDinero extends Carta{
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
         System.out.println("Accion: " + getDescripcion());
-        jugador.sumarFortuna(cantidad, Valor.premiosInversionesOBote);
+        jugador.sumarFortuna(cantidad);
     }
 }

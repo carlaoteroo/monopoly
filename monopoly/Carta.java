@@ -32,5 +32,6 @@ public abstract class Carta { //es una clase abstracta porque es una clase base 
     }
 
     public abstract void ejecutar (Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero); //metodo abstracto que deben implementar las subclases
+
 }
 
