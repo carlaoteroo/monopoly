@@ -10,6 +10,8 @@ public class CartaMover extends Carta {
     private boolean cobraSalida;
     private int saltos;
     private String subtipo;
+    private int multiplicador;
+    Jugador banca;
 
     public CartaMover(int ID, String nombre, String descripcion, String tipo, Casilla a_ir, boolean pasar_por_inicio) {
         super(ID, nombre, descripcion, tipo);
@@ -26,10 +28,12 @@ public class CartaMover extends Carta {
     }
 
     // para ir a transporte mas cercano
-    public CartaMover(int ID, String nombre, String descripcion, String tipo, boolean pasar_por_inicio) {
+    public CartaMover(int ID, String nombre, String descripcion, String tipo, boolean pasar_por_inicio, int multiplicador, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.cobraSalida = pasar_por_inicio;
         subtipo = "TRANS";
+        this.multiplicador = multiplicador;
+        banca = banca;
     }
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
@@ -39,6 +43,9 @@ public class CartaMover extends Carta {
 
         if(subtipo.equalsIgnoreCase("TRANS")) {
             casilla_obj = tablero.transporteMasCercano(jugador.getCasilla().getPosicion());
+            if(!casilla_obj.getDuenho().equals(banca)) {
+                jugador.setMultiplicador_proximo_pago(multiplicador);
+            }
             tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 41) + 1;
         }
 

@@ -21,10 +21,9 @@ public class Menu {
     private Jugador banca; //El jugador banca.
     private boolean tirado; //Booleano para comprobar si el jugador que tiene el turno ha tirado o no.
     private boolean solvente; //Booleano para comprobar si el jugador que tiene el turno es solvente, es decir, si ha pagado sus deudas.
-    private static String nombre_archivo = "comandos.txt";
+    private static final String nombre_archivo = "comandos.txt";
     private Scanner sc;
     private boolean partidaEmpezada = false;
-    private HashMap<String, Float> estadisticas;
 
 
     public Menu(){
@@ -65,13 +64,8 @@ public class Menu {
      * Parámetro: cadena de caracteres (el comando).
      */
     private void analizarComando(String comando) {
-        String[] palabras = comando.split(" "); //Dividir por palabras
+        String[] palabras = comando.toLowerCase().split(" "); //Dividir por palabras
         Casilla propiedad;
-
-        for(String pab : palabras){
-            pab = pab.toLowerCase();  //Convertir todo a MINUSCULA
-        }
-
 
         switch (palabras[0]) {
             case "comandos":
@@ -108,19 +102,17 @@ public class Menu {
                     case "enventa":
                         listarVenta();
                         break;
+                    case "avatares":
+                        listarAvatares();
+                        break;
                     case "edificios":
-                            if(palabras.length == 3){
-                                String color = palabras[2];
-                                // listar edificios por color
-                                listarEdificiosGrupo(color);
-                            }
-                            else{
-                                //listar edificios
-
-                            }
+                            if(palabras.length == 3) // listar edificios por color
+                                listarEdificiosGrupo(palabras[2]);
+                            else //listar edificios
+                                listarEdificios();
                         break;
                     default:
-                        System.out.println("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+                        System.out.println("Opcion incorrecta en comando listar, usar 'jugadores', 'enventa', 'edifcios' o 'edificios <color>'");
                         break;
                 }
                 break;
@@ -129,11 +121,10 @@ public class Menu {
                     System.out.println("Opcion incorrecta en comando salir, usar 'salir carcel'");
                     break;
                 }
-                if (palabras[1].equals("carcel") || palabras[1].equals("cárcel")) {
+                if (palabras[1].equals("carcel") || palabras[1].equals("cárcel"))
                     salirCarcel();
-                } else{
+                else
                     System.out.println("Opcion incorrecta en comando salir, usar 'salir carcel'");
-                }
                 break;
             case "describir":
                 if (palabras.length < 2){
@@ -144,7 +135,12 @@ public class Menu {
                 if (palabras[1].equals("jugador")) {    //Describir jugador
                     if(palabras.length > 2)
                         descJugador(palabras);
-                } else                                  //Describir casilla
+                }
+                else if(palabras[1].equals("avatar")) { //Describir avatar
+                    if(palabras.length > 2)
+                        descAvatar(palabras[2]);
+                }
+                else                                  //Describir casilla
                     descCasilla(palabras[1]);
                 break;
             case "acabar": //Acabar turno
@@ -233,7 +229,7 @@ public class Menu {
 
     private void leerComandosArchivo(){
         File archivo = new File("./" + nombre_archivo); //Definimos el archivo
-        Scanner leerarchivo = null;
+        Scanner leerarchivo;
         try {
             leerarchivo = new Scanner(archivo); //Abre el archivo
         } catch (FileNotFoundException e) {
@@ -259,9 +255,11 @@ public class Menu {
                 "listar jugadores: lista los jugadores \n" +
                 "listar enventa: lista las propiedades en venta\n" +
                 "listar edificios: lista los edificios construidos\n" +
+                "listar avatares: lista los avatares \n" +
                 "salir carcel: paga la fianza para salir de la carcel \n" +
                 "describir jugador <nombre_jugador>: describe al jugador \n" +
                 "describir <casilla>: describe la casilla\n" +
+                "describir <avatar>: describe el avatar con ID <avatar>\n" +
                 "acabar turno: el jugador acaba su turno \n" +
                 "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
                 "vender <edificio> <propiedad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
@@ -271,7 +269,7 @@ public class Menu {
         System.out.println(sb);
     }
 
-    private String listarEdificios() {
+    private void listarEdificios() {
 
         StringBuilder sb = new StringBuilder();
         sb.append("{");
@@ -287,7 +285,7 @@ public class Menu {
         }
 
         sb.append("}");
-        return sb.toString();
+        System.out.println(sb);
     }
 
     private void listarEdificiosGrupo(String colorGrupo){
@@ -298,7 +296,7 @@ public class Menu {
         }
 
         for(Casilla c : g.getMiembros()){
-            System.out.println(c.obtenerEdificiosString());;
+            System.out.println(c.obtenerEdificiosString());
         }
     }
 
@@ -355,7 +353,7 @@ public class Menu {
         for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
             String nombre = j.getNombre(); //Obtenenmos el nombre del jugador actual
             if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayusculas o minusculas
-                System.out.println(j.toString()); //Mostramos la informacion del jugador
+                System.out.println(j); //Mostramos la informacion del jugador
                 break;
             }
         }
@@ -367,7 +365,7 @@ public class Menu {
     private void descAvatar(String ID) {
         for(Avatar av: avatares){
             if(av.getId().equals(ID)){
-                System.out.println(av.toString());
+                System.out.println(av);
                 return;
             }
         }
@@ -441,10 +439,7 @@ public class Menu {
 
 
         if(!solvente){
-            System.out.println("Has caido en bancarrota, se te va a eliminar de la partida.");
-            jugadorActual.bancarrota(jugadorActual.getCasilla().getDuenho());
-            avatares.remove(jugadorActual.getAvatar());
-            jugadores.remove(jugadorActual);
+            bancarrotaJugador(JugadorActual());
         }
 
         analizarCasilla();
@@ -498,8 +493,10 @@ public class Menu {
                         System.out.println(j.getNombre() + "está de visita en la carcel");
                         break;
                     case "suerte":
+                         tablero.obtenerCartaSuerte().ejecutar(JugadorActual(), jugadores, tablero);
+                        break;
                     case "comunidad":
-                        //no para esta entrega
+                        tablero.obtenerCartaComunidad().ejecutar(JugadorActual(), jugadores, tablero);
                         break;
                 }
                 break;
@@ -562,12 +559,18 @@ public class Menu {
         } else {
             System.out.println("No tienes suficiente dinero para pagar la fianza.");
             if(jugadorActual.getTiradasCarcel() >= 3){
-                System.out.println("El jugador " + jugadorActual.getNombre() + " no tiene dinero suficiente, ha caido en bancarrota.");
-                jugadorActual.bancarrota(banca);
-                avatares.remove(jugadorActual.getAvatar());
-                jugadores.remove(jugadorActual);
+                bancarrotaJugador(JugadorActual());
             }
         }   
+    }
+
+    private void bancarrotaJugador(Jugador j){
+        if(j == null) return;
+
+        System.out.println("El jugador " + j.getNombre() + " ha caido en bancarrota. Se le va eliminar de la partida.");
+        j.bancarrota(banca);
+        avatares.remove(j.getAvatar());
+        jugadores.remove(j);
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
@@ -622,6 +625,15 @@ public class Menu {
             return;
         }
 
+        if(JugadorActual().tienePagosPendientes()){
+            if(JugadorActual().getFortuna() >= JugadorActual().obtenerTotalPendiente())
+                JugadorActual().pagarPendientes();
+            else {
+                System.out.println("No se puede acabar el turno, tienes pagos pendientes. Vende o hipoteca. Si no puedes, usa el comando 'bancarrota' para declararte en bancarrota y salir de la partida.");
+                return;
+            }
+        }
+
         this.turno++;
         this.tirado = false;
         this.lanzamientos = 0;
@@ -630,6 +642,10 @@ public class Menu {
 
     private void estadJuego(){
         //COMPROBACIÓN DE QUE EMPEZÓ EL JUEGO
+        if(!partidaEmpezada){
+            System.out.println("La partida aún no ha comenzado, no hay estadísticas.");
+            return;
+        }
 
         //Inicializar variables
         String casillaMasRentable = "Ninguna";
@@ -667,6 +683,9 @@ public class Menu {
         float maxRentabilidadGrupo = 0;
         for (Jugador j : jugadores) {
             for (Casilla propiedad : j.getPropiedades()) {
+                // CREO QUE ESTO ESTÁ MAL
+                // PARA TODAS LAS CASILLAS j.getEstadisticas().get(Valor.cobroDeAlquileres) SERÁ IGUAL
+                // HABRIA QUE AÑADIR UN ATRIBUTO EN CADA CASILLA O ALGO ASI. ES RARO
                 float rentabilidad = j.getEstadisticas().get(Valor.cobroDeAlquileres);
 
                 //Casilla más rentable individual
@@ -707,17 +726,15 @@ public class Menu {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
+        String sb = "{\n" +
+                "casillaMasRentable: " + casillaMasRentable + ",\n" +
+                "grupoMasRentable: " + grupoMasRentable + ",\n" +
+                "casillaMasFrecuentada: " + casillaMasFrecuentada + ",\n" +
+                "jugadorMasVueltas: " + jugadorMasVueltas + ",\n" +
+                "jugadorEnCabeza: " + jugadorEnCabeza + "\n" +
+                "}";
 
-        sb.append("{\n");
-        sb.append("casillaMasRentable: ").append(casillaMasRentable).append(",\n");
-        sb.append("grupoMasRentable: ").append(grupoMasRentable).append(",\n");
-        sb.append("casillaMasFrecuentada: ").append(casillaMasFrecuentada).append(",\n");
-        sb.append("jugadorMasVueltas: ").append(jugadorMasVueltas).append(",\n");
-        sb.append("jugadorEnCabeza: ").append(jugadorEnCabeza).append("\n");
-        sb.append("}");
-
-        System.out.println(sb.toString());
+        System.out.println(sb);
     }
 
     private float calcularFortunaTotal(Jugador j) {
@@ -750,7 +767,7 @@ public class Menu {
                 sb.append("vecesEnLaCarcel: ").append(estad.get(Valor.vecesEnLaCarcel)).append("\n");
                 sb.append("}");
 
-                System.out.println(sb.toString());
+                System.out.println(sb);
                 break;
             }
         }

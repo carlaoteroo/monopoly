@@ -20,13 +20,20 @@ public class CartaPagoJugadores extends Carta{
 
         if (jugador.getFortuna() < totalAPagar){
             System.out.println(jugador.getNombre() + "no tiene suficiente dinero.");
-            ////////AÑADIR LO DE HIPOTECAAAAAAAAAAAARRRRR///////
+            for(Jugador j: jugadores){ //vamos a añadir pagos pendientes para todos los jugadores
+                if(j.equals(jugador))  //no contamos al propio jugador
+                    continue;
+                jugador.anhadirPagoPendiente(new Jugador.PagoPendiente(j, cantidad, Valor.premiosInversionesOBote, Valor.pagoTasasEImpuestos));
+            }
+            return; //salimos
         }
 
         jugador.sumarFortuna(-totalAPagar);
+        jugador.modificarEstadistica(Valor.pagoTasasEImpuestos,  totalAPagar);
         for (Jugador j : jugadores){
             if (!j.equals(jugador)){
                 j.sumarFortuna(cantidad);
+                j.modificarEstadistica(Valor.premiosInversionesOBote, cantidad);
             }
         }
     }

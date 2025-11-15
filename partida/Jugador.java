@@ -1,5 +1,6 @@
 package partida;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
@@ -20,6 +21,8 @@ public class Jugador {
     private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
     private Casilla casilla;
     private HashMap<String, Float> estadisticas;
+    private ArrayList<PagoPendiente> pagosPendientes;
+    int multiplicador_proximo_pago = 1;
 
 
     //Constructor vacío. Se usará para crear la banca.
@@ -68,6 +71,9 @@ public class Jugador {
         return this.casilla;
     }
 
+    // esto crea una clase que solo sirve para guardar datos. en este caso el dinero pendiente, el destinatario y el concepto para añadir a las estadisticas
+    public record PagoPendiente(Jugador jugador, float cantidad, String conceptoReceptor, String conceptoEmisor) {}
+
     public float getFortuna(){
         return this.fortuna;
     }
@@ -88,6 +94,44 @@ public class Jugador {
 
     public int getTiradasCarcel(){
         return this.tiradasCarcel;
+    }
+
+    public boolean tienePagosPendientes(){
+        return this.pagosPendientes.isEmpty();
+    }
+
+    public float obtenerTotalPendiente(){
+        float total = 0;
+        for(PagoPendiente p: pagosPendientes)
+            total += p.cantidad;
+        return total;
+    }
+
+    public void pagarPendientes(){
+        if(fortuna < obtenerTotalPendiente()){
+            System.out.println(nombre + " no tiene dinero para resolver los pagos pendientes.");
+            return;
+        }
+
+        for(PagoPendiente p: pagosPendientes){
+            p.jugador.sumarFortuna(p.cantidad);
+            this.sumarFortuna(-p.cantidad);
+            p.jugador.modificarEstadistica(p.conceptoReceptor, p.cantidad);
+            this.modificarEstadistica(p.conceptoEmisor, p.cantidad);
+            System.out.println(nombre + " paga a " + p.jugador.nombre + " " + p.cantidad + "$");
+        }
+    }
+
+    public void setMultiplicador_proximo_pago(int i){
+        multiplicador_proximo_pago = i;
+    }
+
+    public int getMultiplicador_proximo_pago(){return multiplicador_proximo_pago;}
+
+    public void resetMultiplicador_proximo_pago(){multiplicador_proximo_pago = 1;}
+
+    public void anhadirPagoPendiente(PagoPendiente p){
+        pagosPendientes.add(p);
     }
 
     public int getVueltas(){

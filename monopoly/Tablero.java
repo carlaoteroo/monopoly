@@ -25,6 +25,7 @@ public class Tablero {
         this.cartasComunidad = new ArrayList<>();
         this.cartasSuerte = new ArrayList<>();
         generarCasillas();
+        insertarCartas();
     }
 
     public Casilla obtenerCasillaSalida(){
@@ -43,20 +44,6 @@ public class Tablero {
 
     public Casilla obtenerCasillaPorNumero(int numero){
         return  posiciones.get((numero - 1) / 10).get((numero - 1) % 10); // los -1 son porque las casillas empiezan en 1 y las listas en 0
-    }
-
-    private int bote;  // Dinero acumulado en el Parking
-
-    public void sumarBote(int cantidad) {
-        bote += cantidad;
-    }
-
-    public int getBote() {
-        return bote;
-    }
-
-    public void vaciarBote() {
-        bote = 0;
     }
 
     public Grupo obtenerGrupoPorColor(String color){
@@ -212,8 +199,8 @@ public class Tablero {
         return null; // nunca debería pasar
     }
 
-
     private void insertarCartas(){
+
         //Cartas suerte
         cartasSuerte.add(new CartaMover(1 , "Suerte 1", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", "suerte", encontrar_casilla("Solar19"), true));
         cartasSuerte.add(new CartaCarcel(2,"Suerte 2", "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", "suerte"));
@@ -221,7 +208,7 @@ public class Tablero {
         cartasSuerte.add(new CartaPagoJugadores(4, "Suerte 4", "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€.", "suerte", 250000 ));
         cartasSuerte.add(new CartaMover(5, "Suerte 5", "¡Hora punta de tráfico! Retrocede tres casillas.", "suerte", -3, false));
         cartasSuerte.add(new CartaDinero(6, "Suerte 6", "Te multan por usar el móvil mientras conduces. Paga 150.000€. ", "suerte", 150000));
-        cartasSuerte.add(new CartaMover(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", "suerte",false));
+        cartasSuerte.add(new CartaMover(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", "suerte",false, 2, banca));
 
         //Cartas comunidad
         cartasComunidad.add(new CartaDinero(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.", "comunidad", -500000));
@@ -233,13 +220,12 @@ public class Tablero {
 
     }
 
-
     // funcion para obtener el color de una casilla solar
     private String obtenerColorCasilla(Casilla c) {
         if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.UWHITE;
         String color = c.getGrupo().getColorGrupo();
         return switch (color) {
-            case "marron" -> Valor.UYELLOW;
+            case "marron" -> Valor.YELLOW;
             case "azul" -> Valor.UCYAN;
             case "violeta" -> Valor.UPURPLE;
             case "beis" -> Valor.UYELLOW;

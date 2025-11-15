@@ -379,6 +379,11 @@ public class Casilla {
                         return true;
                     }
 
+                    if(actual.getMultiplicador_proximo_pago() != 1) {
+                        alquiler *= actual.getMultiplicador_proximo_pago();
+                        actual.resetMultiplicador_proximo_pago();
+                    }
+
                     if (actual.getFortuna() >= alquiler){
                         actual.sumarFortuna(-alquiler); //restamos el alquiler a la fortuna del jugador
                         this.duenho.sumarFortuna(alquiler); //sumamos el alquiler al dueño
@@ -388,16 +393,11 @@ public class Casilla {
                         duenho.modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
-                        System.out.println("¿Quieres 'hipotecar' o 'bancarrota'? ");
+                        System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                        actual.anhadirPagoPendiente(new Jugador.PagoPendiente(this.duenho, alquiler, Valor.cobroDeAlquileres, Valor.pagoDeAlquileres));
+                        // CAMBIAR
+                        // CREO QUE LAS ESTADISTICAS GLOBALES NO ESTAN BIEN HECHAS
 
-                        Scanner sc = new Scanner(System.in);
-                        String opcion = sc.nextLine().toLowerCase();
-
-                        if (opcion.equals("bancarrota")){
-                            return false;
-                        }else{
-                            hipotecarCasilla();
-                        }
                         return false;
                     }
                 }

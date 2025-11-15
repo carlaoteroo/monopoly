@@ -5,7 +5,13 @@
 
 ## Pendiente:
 * [ ] PROBAR CONSTRUIR, VENDER, HIPOTECAR, DESHIPOTECAR, DESCRIBIR JUGADOR(EDIFICIOS), LISTAR JUGADORES, LISTAR EDIFICIOS CONSTRUIDOS, LISTAR EDIFICIOS CONSTRUIDOS EN GRUPO
-* [x] Listar edificios construidos en un grupo ///YA ESTAAAAAAA
 * [ ] Elegir carta
 * [ ] Estadísticas jugador y juego
+* [ ] multiplicador x2 carta
+* [ ] bancarrota
+* [ ] actualizar comando 'ayuda'
+
+
+## Done
 * [x] Arreglar vender edificios
+* [x] Listar edificios construidos en un grupo ///YA ESTAAAAAAA
