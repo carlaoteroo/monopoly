@@ -10,7 +10,7 @@ import monopoly.*;
 public class Jugador {
 
     //Atributos:
-    private String nombre; //Nombre del jugador
+    private String nombre; //Nombre del jugador.
     private Avatar avatar; //Avatar que tiene en la partida.
     private float fortuna; //Dinero que posee.
     private float gastos; //Gastos realizados a lo largo del juego.
@@ -36,7 +36,7 @@ public class Jugador {
 
         for(Avatar av: avCreados ){
             if(av.obtenerJugador().nombre.equalsIgnoreCase(nombre)) {
-                // nombre no valido, no continuando con el constructor
+                //Nombre no valido, no continuando con el constructor
                 this.nombre = "INVALIDO";
                 return;
             }

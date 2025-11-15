@@ -226,7 +226,7 @@ public class Tablero {
 
         //Cartas caja
         cartasComunidad.add(new CartaDinero(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.", "comunidad", 500000));
-        cartasComunidad.add(new CartaCarcel(2, "Comunidad 2", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", ))
+        cartasComunidad.add(new CartaCarcel(2, "Comunidad 2", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", "comunidad"));
     }
 
 

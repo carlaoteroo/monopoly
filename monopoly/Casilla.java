@@ -326,11 +326,11 @@ public class Casilla {
 
                     nivel = 2;
                     System.out.println("Se ha construido una piscina en " + this.nombre);
+                    float valorAnterior = j.getEstadisticas().get(Valor.dineroInvertido);
+                    j.getEstadisticas().put(Valor.dineroInvertido, valorAnterior + precios_compra[2]);
                     break;
                 }
                 System.out.println("No se pueden construir una piscina en " + this.nombre + " porque no hay un hotel.");
-                float valorAnterior = j.getEstadisticas().get(Valor.dineroInvertido);
-                j.getEstadisticas().put(Valor.dineroInvertido, valorAnterior + precios_compra[2]);
                 break;
             case "pista_deporte":
                 if(nivel == 2) {

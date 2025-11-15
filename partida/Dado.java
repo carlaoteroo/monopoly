@@ -3,7 +3,7 @@ package partida;
 import java.util.Random;
 
 public class Dado {
-    //El dado solo tiene un atributo en nuestro caso: su valor.
+    //El dado solo tiene un atributo en nuestro caso: su valor
     private int valor; //valor actual del dado
     private Random rand = new Random();
 
