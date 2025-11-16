@@ -473,12 +473,6 @@ public class Casilla {
                     return false;
                 }
                 break;
-            case "suerte":
-
-                break;
-            case "comunidad":
-
-                break;
         }
         return true;
     }

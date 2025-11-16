@@ -24,6 +24,7 @@ public class Jugador {
     private ArrayList<PagoPendiente> pagosPendientes;
     private int multiplicador_proximo_pago = 1;
     private boolean no_cobrar_proxima_salida = false;
+    private boolean puede_volver_tirar = false;
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
@@ -130,6 +131,14 @@ public class Jugador {
             this.modificarEstadistica(p.conceptoEmisor, p.cantidad);
             System.out.println(nombre + " paga a " + p.jugador.nombre + " " + p.cantidad + "$");
         }
+    }
+
+    public boolean getpuede_volver_tirar(){
+        return puede_volver_tirar;
+    }
+
+    public void setpuede_volver_tirar(boolean valor){
+        this.puede_volver_tirar = valor;
     }
 
     public void setMultiplicador_proximo_pago(int i){

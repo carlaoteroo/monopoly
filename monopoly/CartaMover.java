@@ -54,5 +54,9 @@ public class CartaMover extends Carta {
         jugador.setNo_cobrar_proxima_salida(!cobraSalida);  //ahora que fixen esto doume conta que non facia falta 💕
         jugador.getAvatar().moverAvatar(tablero.getPosiciones(), tirada);
         casilla_obj.evaluarCasilla(jugador, banca, tirada);
+
+        if(subtipo.equalsIgnoreCase("TP")) {
+            tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40 ) + 1;
+        }
     }
 }

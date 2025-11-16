@@ -14,5 +14,7 @@ public class CartaCarcel extends Carta{
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
         System.out.println("Accion: " + getDescripcion());
         jugador.encarcelar(tablero.getPosiciones());
+        jugador.setpuede_volver_tirar(false);
+        jugador.setTiradasCarcel(0);
     }
 }

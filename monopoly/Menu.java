@@ -393,7 +393,7 @@ public class Menu {
     //Método que ejecuta todas las acciones relacionadas con el comando 'lanzar dados'.
     private void lanzarDados(String comando) {
         Jugador jugadorActual = JugadorActual();
-        if(tirado){
+        if(tirado && !jugadorActual.getpuede_volver_tirar()){
             System.out.println("El jugador actual ya ha consumido sus tiradas este turno.");
             return;
         }
@@ -425,58 +425,64 @@ public class Menu {
             return;
         }
 
-
         boolean doubles = dado1.getValor() == dado2.getValor();
-        if(doubles)
+        if(doubles){
             System.out.println("Se han sacado dobles !!");
-        tirado = !doubles;
-        lanzamientos++;
+            tirado = !doubles;
+            lanzamientos++;
+        }
 
         Avatar avatarActual = jugadorActual.getAvatar();
+
         int totalTirada = n1 + n2;
 
         if (!jugadorActual.getEnCarcel()) {
             avatarActual.moverAvatar(tablero.getPosiciones(), totalTirada);
+            jugadorActual.setpuede_volver_tirar(false);
         }
 
+        if (!doubles && !jugadorActual.getEnCarcel()) {
+            tirado = true;
+            jugadorActual.setpuede_volver_tirar(false);
+            lanzamientos = 0;
+        }
         //Evaluamos la casilla donde cae el jugador
         Casilla casillaActual = jugadorActual.getCasilla();
         solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
-
 
         if(!solvente){
             bancarrotaJugador(JugadorActual());
         }
 
-
-        if(doubles){
-            if(jugadorActual.getEnCarcel()){
+        if (doubles) {
+            if (jugadorActual.getEnCarcel()) {
                 {
                     System.out.println("Se han sacado dobles, el jugador actual sale de la carcel.");
-                    System.out.println("En la siguiente ronda podrá tirar con normalidad");
                     jugadorActual.setEnCarcel(false);
                     jugadorActual.setTiradasCarcel(0);
-                    jugadorActual.getCasilla().eliminarAvatar(jugadorActual.getAvatar());
-                    tirado = true;
+                    avatarActual.moverAvatar(tablero.getPosiciones(), totalTirada);
+                    jugadorActual.setpuede_volver_tirar(true);
+                    tirado = false;
                 }
             }
-            if(lanzamientos >= 3){
+            if (lanzamientos >= 3) {
                 System.out.println("Se han lanzado dobles 3 veces seguidas, el jugador entra en la carcel.");
                 jugadorActual.encarcelar(tablero.getPosiciones());
+                jugadorActual.setpuede_volver_tirar(false);
                 tirado = true;
             }
-        } else if (jugadorActual.getEnCarcel()) { // si no se han sacado dobles.
+        }
+        else if (jugadorActual.getEnCarcel()) { // si no se han sacado dobles.
             tirado = true; // marcamos que el jugador actual ya ha tirado para que no tire mas veces de las que deberia
             jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
             if (jugadorActual.getTiradasCarcel() >= 3) {
                 System.out.println("Tercer turno en cárcel sin dobles. Debe pagar fianza.");
-            } else {
-                jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
+            } else{
+            jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
+            jugadorActual.setpuede_volver_tirar(false);
             }
         }
-
         analizarCasilla();
-
     }
 
     private void analizarCasilla(){
