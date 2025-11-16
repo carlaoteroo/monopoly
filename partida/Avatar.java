@@ -60,17 +60,17 @@ public class Avatar {
         }
 
         int posicion_actual = this.lugar.getPosicion();
-        int nueva_posicion = Valor.MOD(this.lugar.getPosicion() + valorTirada, 41) + 1;
+        int nueva_posicion = Valor.MOD(this.lugar.getPosicion() + valorTirada, 40);
 
-        if (nueva_posicion < posicion_actual) {
+        if (nueva_posicion < posicion_actual && !jugador.getNo_cobrar_proxima_salida()) {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
-            this.jugador.modificarEstadistica(Valor.pasarPorCasillaDeSalida, 1);
+            this.jugador.modificarEstadistica(Valor.pasarPorCasillaDeSalida, Valor.SUMA_VUELTA); //esto ten q ser diñeiro non veces
             System.out.println(this.jugador.getNombre() + " ha pasado por la salida. Cobra " + Valor.SUMA_VUELTA + "€");
         }
+        jugador.setNo_cobrar_proxima_salida(false); //para solo NO-COBRE 1 vez
 
-        int indice_array = nueva_posicion -1; //-1 porque las casillas empienzan en 1
-        int lado = indice_array / 10;
-        int posicion_en_lado = indice_array % 10;
+        int lado = nueva_posicion / 10;
+        int posicion_en_lado = nueva_posicion % 10;
 
         this.lugar.eliminarAvatar(this);
         this.lugar = casillas.get(lado).get(posicion_en_lado);

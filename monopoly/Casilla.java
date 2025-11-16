@@ -48,7 +48,7 @@ public class Casilla {
         this.valor = valor;
         this.duenho = duenho;
         this.hipoteca = valor / 2;  // esto es cierto para TODOS menos solar11 (por algun motivo)
-        this.precios_compra = Valor.PRECIOS_COMPRA[(posicion - 1) / 10]; // el -1 es para que la casilla 40 no acceda a una posicion que no existe, en vez de esto se podria hacer que la posicion de las casillas empezase en 0 en vez de 1
+        this.precios_compra = Valor.PRECIOS_COMPRA[(posicion) / 10];
 
         //this.grupo = posicion / 4;
 
@@ -127,9 +127,6 @@ public class Casilla {
         return duenho;
     }
 
-    public void anhadirValor(float val){
-        this.valor += val;
-    }
 
     public void setHipoteca(float hipoteca) {
         this.hipoteca = hipoteca;
@@ -290,6 +287,10 @@ public class Casilla {
     }
 
     public void edificarEdificios(String edifcio, Jugador j){
+        if(this.grupo == null){
+            System.out.println("Esta casilla no tiene grupo por lo que no se puede edificar en ella");
+            return;
+        }
         if(!this.grupo.esDuenhoGrupo(j)){
             System.out.println("El jugador no puede edificar aqui pues no posee el grupo.");
             return;
@@ -377,9 +378,11 @@ public class Casilla {
     * en caso de no cumplirlas.*/
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
         switch(this.tipo.toLowerCase()){
+            //AQUI CREO QUE SOLAR,TRANSPORTE E SERVICIO TEÑEN EXACTAMENTE O MISMO CODIGO DENTRO ENTONCES PODRIAMOS UNIFICALO PERO SON AS 00:39🙏
             case "solar":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
-                    float alquiler;
+                    float alquiler;  //HACER FUNCION AQUI PARA CALCULAR ALQUILER EN FUNCION DE EDIFICIOS
+                    // LA FUNCION AQUI NO DIGO DE LLAMARLA AQUI lolololol
                     if (this.precios_alquiler != null){
                         alquiler = this.precios_alquiler[0];
                     }else{
@@ -389,7 +392,7 @@ public class Casilla {
                         return true;
                     }
 
-                    if(actual.getMultiplicador_proximo_pago() != 1) {
+                    if(actual.getMultiplicador_proximo_pago() != 1) {  //esto es para la carta
                         alquiler *= actual.getMultiplicador_proximo_pago();
                         actual.resetMultiplicador_proximo_pago();
                     }
@@ -406,8 +409,6 @@ public class Casilla {
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
                         System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
                         actual.anhadirPagoPendiente(new Jugador.PagoPendiente(this.duenho, alquiler, Valor.cobroDeAlquileres, Valor.pagoDeAlquileres));
-                        // CAMBIAR
-                        // CREO QUE LAS ESTADISTICAS GLOBALES NO ESTAN BIEN HECHAS
                         return false;
                     }
                 }
@@ -430,6 +431,8 @@ public class Casilla {
                         duenho.modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
+                        System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                        actual.anhadirPagoPendiente(new Jugador.PagoPendiente(this.duenho, alquiler, Valor.cobroDeAlquileres, Valor.pagoDeAlquileres));
                         return false;
                     }
                 }
@@ -452,6 +455,8 @@ public class Casilla {
                         duenho.modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                     }else{
                         System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.nombre);
+                        System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                        actual.anhadirPagoPendiente(new Jugador.PagoPendiente(this.duenho, alquiler, Valor.cobroDeAlquileres, Valor.pagoDeAlquileres));
                         return false;
                     }
                 }
@@ -463,6 +468,8 @@ public class Casilla {
                     actual.modificarEstadistica(Valor.pagoTasasEImpuestos, this.impuesto);
                 }else{
                     System.out.println(actual.getNombre() + "no puede pagar el impuesto de " + this.impuesto);
+                    System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                    actual.anhadirPagoPendiente(new Jugador.PagoPendiente(this.duenho, this.impuesto, Valor.cobroDeAlquileres, Valor.pagoTasasEImpuestos));
                     return false;
                 }
                 break;
@@ -507,7 +514,7 @@ public class Casilla {
     * - Sumar valor a las casillas de solar al no comprarlas tras cuatro vueltas de todos los jugadores.
     * Este método toma como argumento la cantidad a añadir del valor de la casilla.*/
     public void sumarValor(float suma) {
-        return; //no es para esta entrega, creo
+        this.valor += suma;
     }
 
     /*Método para mostrar información sobre una casilla.
@@ -551,7 +558,7 @@ public class Casilla {
                 sb.append("propietario: ").append(this.duenho.getNombre()).append("\n");
                 break;
 
-            case "comunidad": //NO SE DESCRIBEN
+            case "caja": //NO SE DESCRIBEN
             case "suerte":
                 break;
         }

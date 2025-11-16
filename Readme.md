@@ -5,14 +5,10 @@
 
 ## Pendiente:
 * [ ] PROBAR VENDER, DESHIPOTECAR
-* [ ] Elegir carta
-* [ ] multiplicador x2 carta
-* [ ] bancarrota
-* [ ] SUERTE AL MOVERSE CREO QUE LA SALTA HAY ALGO RARO --> efectivamente va mal el tablero en general no se porqué
-* [ ] AL HIPOTECAR NO SE CIERRAN LOS CORCHETES, aparece por ej: [Solar5,
-* [ ] Al intentar edificar aunque tengas el grupo te pone que no lo tienes lol --> vale solo pasa en el grupo azul claro no entiendo
-* [ ] En suerte y así aún no pasa nada
-
+* [ ] PROBAR CARTAS
+* [ ] bancarrota (creo que está)
+* [ ] Al intentar edificar aunque tengas el grupo te pone que no lo tienes lol --> vale solo pasa en el grupo azul claro no entiendo      //esto non deberia pasar |o|
+* [ ] Que se modifique el valor de una casilla dependiendo de los edificios que tenga
 
 ## Done
 * [x] Arreglar vender edificios
@@ -20,3 +16,8 @@
 * [x] Estadísticas jugador y juego //EN PRINCIPIO FUNCIONAN (probadas)
 * [x] PROBAR CONSTRUIR, DESCRIBIR JUGADOR(EDIFICIOS), LISTAR EDIFICIOS CONSTRUIDOS, LISTAR EDIFICIOS CONSTRUIDOS EN GRUPO, LISTAR JUGADORES, HIPOTECAR
 * [x] Actualizar comando 'ayuda'
+* [x] En suerte y así aún no pasa nada
+* [x] AL HIPOTECAR NO SE CIERRAN LOS CORCHETES, aparece por ej: [Solar5,
+* [x] SUERTE AL MOVERSE CREO QUE LA SALTA HAY ALGO RARO --> efectivamente va mal el tablero en general no se porqué
+* [x] multiplicador x2 carta
+* [x] Elegir carta

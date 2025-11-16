@@ -46,12 +46,12 @@ public class CartaMover extends Carta {
             if(!casilla_obj.getDuenho().equals(banca)) {
                 jugador.setMultiplicador_proximo_pago(multiplicador);
             }
-            tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 41) + 1;
+            tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40) + 1;
         }
 
         if(subtipo.equalsIgnoreCase("SALTAR"))
             tirada = saltos;
-
+        jugador.setNo_cobrar_proxima_salida(!cobraSalida);  //ahora que fixen esto doume conta que non facia falta 💕
         jugador.getAvatar().moverAvatar(tablero.getPosiciones(), tirada);
         casilla_obj.evaluarCasilla(jugador, banca, tirada);
     }

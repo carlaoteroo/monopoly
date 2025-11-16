@@ -1,6 +1,6 @@
 package partida;
 
-import java.lang.reflect.Array;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
@@ -22,8 +22,8 @@ public class Jugador {
     private Casilla casilla;
     private HashMap<String, Float> estadisticas;
     private ArrayList<PagoPendiente> pagosPendientes;
-    int multiplicador_proximo_pago = 1;
-
+    private int multiplicador_proximo_pago = 1;
+    private boolean no_cobrar_proxima_salida = false;
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
@@ -62,7 +62,7 @@ public class Jugador {
         estadisticas.put(Valor.premiosInversionesOBote, 0f);
         estadisticas.put(Valor.vecesEnLaCarcel, 0f);
 
-        this.pagosPendientes = new ArrayList<>(); //REVISAR (ESTO NO SÉ SI VA ASÍ PERO ESTABA DANDO NULLPOINTEREXCEPTION AL PROBAR)
+        this.pagosPendientes = new ArrayList<>(); //REVISAR (ESTO NO SÉ SI VA ASÍ PERO ESTABA DANDO NULLPOINTEREXCEPTION AL PROBAR) -si que vai asi
     }
 
     public String getNombre(){
@@ -82,6 +82,14 @@ public class Jugador {
 
     public float getGastos(){
         return this.gastos;
+    }
+
+    public boolean getNo_cobrar_proxima_salida() {
+        return no_cobrar_proxima_salida;
+    }
+
+    public void setNo_cobrar_proxima_salida(boolean no_cobrar_proxima_salida) {
+        this.no_cobrar_proxima_salida = no_cobrar_proxima_salida;
     }
 
     public Avatar getAvatar(){
@@ -232,10 +240,12 @@ public class Jugador {
 
     @Override
     public String toString() {
+        DecimalFormat df = new DecimalFormat("#,###.0"); //para que imprima los floats como 15,000,000.0 en vez de 1.5E5
+
         return "{\n" +
                 "nombre: " + this.nombre + ",\n" +
                 "avatar: " + this.avatar.getId() + ",\n" +
-                "fortuna: " + this.fortuna + ",\n" +
+                "fortuna: " + df.format(this.fortuna) + "$,\n" +
                 "propiedades: " + obtenerStringPropiedades() + ",\n" +
                 "hipotecas: " + obtenerStringHipotecas() + ",\n" +
                 "edificios: " + obtenerStringEdificios() + "\n" +
@@ -272,6 +282,7 @@ public class Jugador {
                 separador = ", ";
             }
         }
+        sb.append("]");
 
         return sb.toString();
     }

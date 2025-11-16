@@ -448,7 +448,6 @@ public class Menu {
             bancarrotaJugador(JugadorActual());
         }
 
-        analizarCasilla();
 
         if(doubles){
             if(jugadorActual.getEnCarcel()){
@@ -475,6 +474,9 @@ public class Menu {
                 jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
             }
         }
+
+        analizarCasilla();
+
     }
 
     private void analizarCasilla(){
@@ -489,28 +491,34 @@ public class Menu {
                         j.encarcelar(tablero.getPosiciones());
                         break;
                     case "parking":
-                        j.sumarFortuna(c.getValor());
-                        System.out.println(j.getNombre() + " cobra " + c.getValor() + "$ del bote del parking.");
-                        c.anhadirValor(-c.getValor());
+                        float valor = c.getValor();
+                        j.sumarFortuna(valor);
+                        System.out.println(j.getNombre() + " cobra " + valor + "$ del bote del parking.");
+                        c.sumarValor(-valor);
 
-                        j.modificarEstadistica(Valor.premiosInversionesOBote, c.getValor());
+                        j.modificarEstadistica(Valor.premiosInversionesOBote, valor);
                         break;
                     case "carcel":
                         System.out.println(j.getNombre() + "está de visita en la carcel");
                         break;
-                    case "suerte":
-                         tablero.obtenerCartaSuerte().ejecutar(JugadorActual(), jugadores, tablero);
-                        break;
-                    case "comunidad":
-                        tablero.obtenerCartaComunidad().ejecutar(JugadorActual(), jugadores, tablero);
-                        break;
+
                 }
+                break;
+            case "suerte":
+                Carta cars = tablero.obtenerCartaSuerte();
+                System.out.println("Caes en surte y sacas una carta. Te ha tocado la carta " + cars.getNombre());
+                cars.ejecutar(JugadorActual(), jugadores, tablero);
+                break;
+            case "caja":
+                Carta car = tablero.obtenerCartaComunidad();
+                System.out.println("Caes en comunidad y sacas una carta. Te ha tocado la carta " + car.getNombre());
+                car.ejecutar(JugadorActual(), jugadores, tablero);
                 break;
             case "impuesto":
                 Casilla parking = tablero.encontrar_casilla("Parking");
                 if (parking != null) {
                     float impuestoActual = c.getImpuesto();
-                    parking.anhadirValor(impuestoActual);
+                    parking.sumarValor(impuestoActual);
                     float boteActual = parking.getValor();
                     System.out.println("Se añaden " + impuestoActual + "€ al bote del Parking. Bote actual: " + boteActual + "€");
                 }

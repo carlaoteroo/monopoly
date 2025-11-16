@@ -43,7 +43,7 @@ public class Tablero {
     }
 
     public Casilla obtenerCasillaPorNumero(int numero){
-        return  posiciones.get((numero - 1) / 10).get((numero - 1) % 10); // los -1 son porque las casillas empiezan en 1 y las listas en 0
+        return  posiciones.get(numero / 10).get(numero % 10);
     }
 
     public Grupo obtenerGrupoPorColor(String color){
@@ -75,16 +75,16 @@ public class Tablero {
 
     //Método para insertar las casillas del lado sur.
     private void insertarLadoSur() {
-        Casilla salida = new Casilla("Salida", "especial", 1, this.banca);
-        Casilla solar1 = new Casilla("Solar1", "solar", 2, 600000, this.banca);
-        Casilla caja = new Casilla("Caja", "caja", 3, this.banca);
-        Casilla solar2 = new Casilla("Solar2", "solar", 4, 600000, this.banca);
-        Casilla imp1 = new Casilla("Imp1", 5, 200000, this.banca); // impuesto
-        Casilla trans1 = new Casilla("Trans1", "transporte", 6, 2000000, this.banca);
-        Casilla solar3 = new Casilla("Solar3", "solar", 7, 1000000, this.banca);
-        Casilla suerte = new Casilla("Suerte", "suerte", 8, this.banca);
-        Casilla solar4 = new Casilla("Solar4", "solar", 9, 1000000, this.banca);
-        Casilla solar5 = new Casilla("Solar5", "solar", 10, 1200000, this.banca);
+        Casilla salida = new Casilla("Salida", "especial", 0, this.banca);
+        Casilla solar1 = new Casilla("Solar1", "solar", 1, 600000, this.banca);
+        Casilla caja = new Casilla("Caja", "caja", 2, this.banca);
+        Casilla solar2 = new Casilla("Solar2", "solar", 3, 600000, this.banca);
+        Casilla imp1 = new Casilla("Imp1", 4, 200000, this.banca); // impuesto
+        Casilla trans1 = new Casilla("Trans1", "transporte", 5, 2000000, this.banca);
+        Casilla solar3 = new Casilla("Solar3", "solar", 6, 1000000, this.banca);
+        Casilla suerte = new Casilla("Suerte", "suerte", 7, this.banca);
+        Casilla solar4 = new Casilla("Solar4", "solar", 8, 1000000, this.banca);
+        Casilla solar5 = new Casilla("Solar5", "solar", 9, 1200000, this.banca);
 
         solar1.anhadirPreciosAlquiler(20000f, 400000f, 2500000f, 500000f, 500000f);
         solar2.anhadirPreciosAlquiler(40000f, 800000f, 4500000f, 900000f, 900000f);
@@ -103,16 +103,16 @@ public class Tablero {
 
     //Método para insertar las casillas del lado oeste.
     private void insertarLadoOeste() {
-        Casilla carcel = new Casilla("Cárcel", "especial", 11, this.banca);
-        Casilla solar6 = new Casilla("Solar6", "solar", 12, 1400000, this.banca);
-        Casilla serv1 = new Casilla("Serv1", "servicio", 13, 1500000, this.banca);
-        Casilla solar7 = new Casilla("Solar7", "solar", 14, 1400000, this.banca);
-        Casilla solar8 = new Casilla("Solar8", "solar", 15, 1600000, this.banca);
-        Casilla trans2 = new Casilla("Trans2", "transporte", 16, 2000000, this.banca);
-        Casilla solar9 = new Casilla("Solar9", "solar", 17, 1800000, this.banca);
-        Casilla solar10 = new Casilla("Solar10", "solar", 18, 1800000, this.banca);
-        Casilla caja = new Casilla("Caja", "caja", 19, this.banca);
-        Casilla solar11 = new Casilla("Solar11", "solar", 20, 2200000, this.banca);
+        Casilla carcel = new Casilla("Cárcel", "especial", 10, this.banca);
+        Casilla solar6 = new Casilla("Solar6", "solar", 11, 1400000, this.banca);
+        Casilla serv1 = new Casilla("Serv1", "servicio", 12, 1500000, this.banca);
+        Casilla solar7 = new Casilla("Solar7", "solar", 13, 1400000, this.banca);
+        Casilla solar8 = new Casilla("Solar8", "solar", 14, 1600000, this.banca);
+        Casilla trans2 = new Casilla("Trans2", "transporte", 15, 2000000, this.banca);
+        Casilla solar9 = new Casilla("Solar9", "solar", 16, 1800000, this.banca);
+        Casilla solar10 = new Casilla("Solar10", "solar", 17, 1800000, this.banca);
+        Casilla caja = new Casilla("Caja", "caja", 18, this.banca);
+        Casilla solar11 = new Casilla("Solar11", "solar", 19, 2200000, this.banca);
 
         solar6.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);
         solar7.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);
@@ -134,16 +134,16 @@ public class Tablero {
 
     //Método para insertar las casillas del lado norte.
     private void insertarLadoNorte() {
-        Casilla parking = new Casilla("Parking", "especial", 21, this.banca);
-        Casilla solar12 = new Casilla("Solar12", "solar", 22, 2200000, this.banca);
-        Casilla suerte = new Casilla("Suerte", "suerte", 23, this.banca);
-        Casilla solar13 = new Casilla("Solar13", "solar", 24, 2200000, this.banca);
-        Casilla solar14 = new Casilla("Solar14", "solar", 25, 2400000, this.banca);
-        Casilla trans3 = new Casilla("Trans3", "transporte", 26, 2000000, this.banca);
-        Casilla solar15 = new Casilla("Solar15", "solar", 27, 2600000, this.banca);
-        Casilla solar16 = new Casilla("Solar16", "solar", 28, 2600000, this.banca);
-        Casilla serv2 = new Casilla("Serv2", "servicio", 29, 1500000, this.banca);
-        Casilla solar17 = new Casilla("Solar17", "solar", 30, 2800000, this.banca);
+        Casilla parking = new Casilla("Parking", "especial", 20, this.banca);
+        Casilla solar12 = new Casilla("Solar12", "solar", 21, 2200000, this.banca);
+        Casilla suerte = new Casilla("Suerte", "suerte", 22, this.banca);
+        Casilla solar13 = new Casilla("Solar13", "solar", 23, 2200000, this.banca);
+        Casilla solar14 = new Casilla("Solar14", "solar", 24, 2400000, this.banca);
+        Casilla trans3 = new Casilla("Trans3", "transporte", 25, 2000000, this.banca);
+        Casilla solar15 = new Casilla("Solar15", "solar", 26, 2600000, this.banca);
+        Casilla solar16 = new Casilla("Solar16", "solar", 27, 2600000, this.banca);
+        Casilla serv2 = new Casilla("Serv2", "servicio", 28, 1500000, this.banca);
+        Casilla solar17 = new Casilla("Solar17", "solar", 29, 2800000, this.banca);
 
         solar12.anhadirPreciosAlquiler(180000f, 2200000f, 10500000f, 2100000f, 2100000f);
         solar13.anhadirPreciosAlquiler(180000f, 2200000f, 10500000f, 2100000f, 2100000f);
@@ -163,16 +163,16 @@ public class Tablero {
 
     //Método que inserta casillas del lado este.
     private void insertarLadoEste() {
-        Casilla irCarcel = new Casilla("IrCarcel", "especial", 31, this.banca);
-        Casilla solar18 = new Casilla("Solar18", "solar", 32, 3000000, this.banca);
-        Casilla solar19 = new Casilla("Solar19", "solar", 33, 3000000, this.banca);
-        Casilla caja = new Casilla("Caja", "caja", 34, this.banca);
-        Casilla solar20 = new Casilla("Solar20", "solar", 35, 3200000, this.banca);
-        Casilla trans4 = new Casilla("Trans4", "transporte", 36, 2000000, this.banca);
-        Casilla suerte = new Casilla("Suerte", "suerte", 37, this.banca);
-        Casilla solar21 = new Casilla("Solar21", "solar", 38, 3500000, this.banca);
-        Casilla imp2 = new Casilla("Imp2", 39, 200000, this.banca);
-        Casilla solar22 = new Casilla("Solar22", "solar", 40, 4000000, this.banca);
+        Casilla irCarcel = new Casilla("IrCarcel", "especial", 30, this.banca);
+        Casilla solar18 = new Casilla("Solar18", "solar", 31, 3000000, this.banca);
+        Casilla solar19 = new Casilla("Solar19", "solar", 32, 3000000, this.banca);
+        Casilla caja = new Casilla("Caja", "caja", 33, this.banca);
+        Casilla solar20 = new Casilla("Solar20", "solar", 34, 3200000, this.banca);
+        Casilla trans4 = new Casilla("Trans4", "transporte", 35, 2000000, this.banca);
+        Casilla suerte = new Casilla("Suerte", "suerte", 36, this.banca);
+        Casilla solar21 = new Casilla("Solar21", "solar", 37, 3500000, this.banca);
+        Casilla imp2 = new Casilla("Imp2", 38, 200000, this.banca);
+        Casilla solar22 = new Casilla("Solar22", "solar", 39, 4000000, this.banca);
 
         solar18.anhadirPreciosAlquiler(260000f, 2750000f, 12750000f, 2550000f, 2550000f);
         solar19.anhadirPreciosAlquiler(260000f, 2750000f, 12750000f, 2550000f, 2550000f);
@@ -191,7 +191,7 @@ public class Tablero {
 
     public Casilla transporteMasCercano(int posicionActual) {
         for(int i = 1; i <= 40; i++) {
-            Casilla c = obtenerCasillaPorNumero(Valor.MOD(posicionActual + i - 1, 40));
+            Casilla c = obtenerCasillaPorNumero(Valor.MOD(posicionActual + i, 40));
             if(c.getTipo().equals("transporte")) {
                 return c;
             }
@@ -208,7 +208,7 @@ public class Tablero {
         cartasSuerte.add(new CartaPagoJugadores(4, "Suerte 4", "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€.", "suerte", 250000 ));
         cartasSuerte.add(new CartaMover(5, "Suerte 5", "¡Hora punta de tráfico! Retrocede tres casillas.", "suerte", -3, false));
         cartasSuerte.add(new CartaDinero(6, "Suerte 6", "Te multan por usar el móvil mientras conduces. Paga 150.000€. ", "suerte", 150000));
-        cartasSuerte.add(new CartaMover(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", "suerte",false, 2, banca));
+        cartasSuerte.add(new CartaMover(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", "suerte",true, 2, banca));
 
         //Cartas comunidad
         cartasComunidad.add(new CartaDinero(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.", "comunidad", -500000));
@@ -225,7 +225,7 @@ public class Tablero {
         if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.UWHITE;
         String color = c.getGrupo().getColorGrupo();
         return switch (color) {
-            case "marron" -> Valor.YELLOW;
+            case "marron" -> Valor.UYELLOW;
             case "azul" -> Valor.UCYAN;
             case "violeta" -> Valor.UPURPLE;
             case "beis" -> Valor.UYELLOW;
