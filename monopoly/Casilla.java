@@ -3,6 +3,7 @@ package monopoly;
 import partida.*;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.Scanner;
 
 
@@ -47,7 +48,7 @@ public class Casilla {
         this.posicion = posicion;
         this.valor = valor;
         this.duenho = duenho;
-        this.hipoteca = valor / 2;  // esto es cierto para TODOS menos solar11 (por algun motivo)
+        this.hipoteca = valor / 2;  //Esto es cierto para TODOS menos solar11 (por algún motivo)
         this.precios_compra = Valor.PRECIOS_COMPRA[(posicion) / 10];
 
         //this.grupo = posicion / 4;
@@ -91,13 +92,13 @@ public class Casilla {
         return tipo;
     }
 
-    // nivel: 0-Casa, 1-Hotel, 2-Piscina, 3-Deporte
+    //Nivel: 0-Casa, 1-Hotel, 2-Piscina, 3-Deporte
     public float obtenerPrecioCompra(int nivel){
 
         return this.precios_compra[nivel];
     }
 
-    // nivel: 0-Normal, 1-Casa, 2-Hotel, 3-Piscina, 4-Deporte
+    //Nivel: 0-Normal, 1-Casa, 2-Hotel, 3-Piscina, 4-Deporte
     public float obtenerPrecioAlquiler(int nivel){
 
         return this.precios_alquiler[nivel];
@@ -164,7 +165,7 @@ public class Casilla {
         this.precios_alquiler = new float[]{alquiler, casa, hotel, piscina, pista};
     }
 
-    // para imprimir los precios de alquiler y compra
+    //Para imprimir los precios de alquiler y compra
     public String obtenerPreciosComoString(){
         return "Valor: " + this.valor + ",\nAlquiler: " + this.precios_alquiler[0] + ",\n" +
         "Precio casa: " +  this.precios_compra[0] + ",\nPrecio hotel: " +  this.precios_alquiler[1] + ",\nPrecio piscina: " + this.precios_compra[2] + ",\nPrecio pista de deportes: " + this.precios_compra[3] + ",\n" +
@@ -200,16 +201,19 @@ public class Casilla {
     public void venderEdificios(String edificio, Jugador j, int cantidad){
         int restantes = cantidad;
         int vendidos = 0;
-        if(cantidad > 1 && !edificio.equals("casa")){
+        if(cantidad > 1 && !edificio.equalsIgnoreCase("casas")){
             System.out.println("Solo puedes vender 1 " + edificio);
+            restantes = 1;
         }
         switch (edificio){
             case "casas":
                 if(nivel == 0 && numCasas > 0){
-                    for(Edificio e: edificios){
+                    Iterator<Edificio> iterator = edificios.iterator();
+                    while (iterator.hasNext()) {
+                        Edificio e = iterator.next();
                         if(e.getTipo().equals("casa")){
                             j.sumarFortuna(e.getPrecio_compra());
-                            edificios.remove(e);
+                            iterator.remove();
                             numCasas--;
                             restantes--;
                             vendidos++;
@@ -230,13 +234,13 @@ public class Casilla {
                 System.out.println("El jugador no tiene casas que vender en " + this.nombre);
                 break;
             case "hotel":
-                if(nivel == 1){
-                    for(Edificio e: edificios){
-                        if(e.getTipo().equals("hotel")){
-                            j.sumarFortuna(e.getPrecio_compra());
-                            edificios.remove(e);
-                            break;
-                        }
+                Iterator<Edificio> iterator = edificios.iterator();
+                while (iterator.hasNext()) {
+                    Edificio e = iterator.next();
+                    if(e.getTipo().equals("hotel")){
+                        j.sumarFortuna(e.getPrecio_compra());
+                        iterator.remove();
+                        break;
                     }
 
                     System.out.println("El jugador vende 1 hotel y obtiene " + precios_compra[1] + "$");
@@ -249,10 +253,12 @@ public class Casilla {
                 break;
             case "piscina":
                 if(nivel == 2){
-                    for(Edificio e: edificios){
+                    Iterator<Edificio> iteratorPiscina = edificios.iterator();
+                    while (iteratorPiscina.hasNext()) {
+                        Edificio e = iteratorPiscina.next();
                         if(e.getTipo().equals("piscina")){
                             j.sumarFortuna(e.getPrecio_compra());
-                            edificios.remove(e);
+                            iteratorPiscina.remove();
                             break;
                         }
                     }
@@ -266,10 +272,12 @@ public class Casilla {
                 System.out.println("El jugador no tiene piscinas que vender en " + this.nombre);
             case "pista_deporte":
                 if(nivel == 3){
-                    for(Edificio e: edificios){
+                    Iterator<Edificio> iteratorPista = edificios.iterator();
+                    while (iteratorPista.hasNext()) {
+                        Edificio e = iteratorPista.next();
                         if(e.getTipo().equals("pista_deporte")){
                             j.sumarFortuna(e.getPrecio_compra());
-                            edificios.remove(e);
+                            iteratorPista.remove();
                             break;
                         }
                     }
@@ -291,6 +299,7 @@ public class Casilla {
             System.out.println("Esta casilla no tiene grupo por lo que no se puede edificar en ella");
             return;
         }
+
         if(!this.grupo.esDuenhoGrupo(j)){
             System.out.println("El jugador no puede edificar aqui pues no posee el grupo.");
             return;
@@ -322,6 +331,18 @@ public class Casilla {
                     j.sumarFortuna(precios_compra[1] * -1);
                     j.sumarGastos(precios_compra[1]);
                     this.edificios.add(new Edificio("hotel", this, precios_compra[1], precios_alquiler[2]));
+
+                    //Al crear hotel borramos las casas
+                    edificios.removeIf(e -> e.getTipo().equals("casa"));
+
+                    /*
+                    Iterator<Edificio> iterator = edificios.iterator();
+                    while (iterator.hasNext()) {
+                        Edificio e = iterator.next();
+                        if(e.getTipo().equals("casa")) {
+                            iterator.remove();
+                        }
+                    }*/
 
                     nivel = 1;
                     numCasas = 0;
@@ -381,14 +402,19 @@ public class Casilla {
             //AQUI CREO QUE SOLAR,TRANSPORTE E SERVICIO TEÑEN EXACTAMENTE O MISMO CODIGO DENTRO ENTONCES PODRIAMOS UNIFICALO PERO SON AS 00:39🙏
             case "solar":
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
-                    float alquiler;  //HACER FUNCION AQUI PARA CALCULAR ALQUILER EN FUNCION DE EDIFICIOS
-                    // LA FUNCION AQUI NO DIGO DE LLAMARLA AQUI lolololol
+                    float alquiler = 0;
+
                     if (this.precios_alquiler != null){
                         alquiler = this.precios_alquiler[0];
+                        for(Edificio ed : this.edificios){
+                            alquiler += ed.getPrecio_alquiler();
+                        }
+
                     }else{
                         alquiler = 0;
                     }
-                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+
+                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUÍ NO PAGA
                         return true;
                     }
 
@@ -417,7 +443,7 @@ public class Casilla {
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = this.getValor();
 
-                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUÍ NO PAGA
                         return true;
                     }
 
@@ -441,7 +467,7 @@ public class Casilla {
                 if (this.duenho != null && !this.duenho.equals(actual) && !this.duenho.equals(banca)) { //La casilla pertenece a otro jugador: pagar alquiler
                     float alquiler = 4 * tirada * Valor.FACTOR_SERVICIO;
 
-                    if(hipotecada){ // LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUI NO PAGA
+                    if(hipotecada){ //LA CASILLA ESTA HIPOTECADA, ENTONCES SI OTRO JUGADOR CAE AQUÍ NO PAGA
                         return true;
                     }
 
@@ -514,7 +540,7 @@ public class Casilla {
     /*Método para mostrar información sobre una casilla.
     * Devuelve una cadena con información específica de cada tipo de casilla.*/
     public String infoCasilla() {
-        // casillas suerte, irCarcel, caja comunidad no se describen
+        //Casillas suerte, irCarcel, caja comunidad no se describen
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
 
@@ -529,7 +555,7 @@ public class Casilla {
                 sb.append("tipo: impuesto,\n");
                 sb.append("a pagar: ").append(this.impuesto).append("\n");
                 break;
-            case "especial":                //carcel, parking, salida, irCarcel
+            case "especial": //Carcel, parking, salida, irCarcel
                 switch (this.nombre) {
                     case "parking":
                         sb.append("bote: ").append(this.valor).append(",\n");
@@ -637,7 +663,7 @@ public class Casilla {
         sbPiscinas.append("]");
         sbPistas.append("]");
 
-        // Si no hay edificios de un tipo, se imprime "-"
+        //Si no hay edificios de un tipo, se imprime "-"
         String hotelesStr = sbHoteles.toString().equals("[]") ? "-" : sbHoteles.toString();
         String casasStr = sbCasas.toString().equals("[]") ? "-" : sbCasas.toString();
         String piscinasStr = sbPiscinas.toString().equals("[]") ? "-" : sbPiscinas.toString();
@@ -667,10 +693,10 @@ public class Casilla {
             return sb.toString();
     }
 
-    //Funcion para hipotecar una casilla determinada
+    //Función para hipotecar una casilla determinada
     public void hipotecarCasilla(){
-        if(!(this.tipo.equals("solar") || this.tipo.equals("transporte") || this.tipo.equals("servicio"))) {
-            System.out.println("Solo se pueden hipotecar solares, servicio o transporte");
+        if(!(this.tipo.equals("solar"))) {
+            System.out.println("Solo se pueden hipotecar solares");
             return;
         }
 
@@ -679,16 +705,14 @@ public class Casilla {
             return;
         }
 
-        if(this.tipo.equals("solar")){
-            if (this.nivel > 0 || this.numCasas > 0 || !edificios.isEmpty()) {
-                System.out.println("No puedes hipotecar esta propiedad porque tiene edificios. Vendelos si quieres hipotecarla.");
-                return;
-            }
+        if (this.nivel > 0 || this.numCasas > 0 || !edificios.isEmpty()) {
+            System.out.println("No puedes hipotecar esta propiedad porque tiene edificios. Vendelos si quieres hipotecarla.");
+            return;
         }
 
         duenho.sumarFortuna(this.hipoteca);
         this.hipotecada = true;
-        System.out.println(duenho.getNombre() + " recibe " + this.hipoteca + "€ por la hipoteca de " + this.nombre + ". No puede recibir alquileres ni edificar en el grupo" + this.grupo.getColorGrupo() + ".");
+        System.out.println(duenho.getNombre() + " recibe " + this.hipoteca + "€ por la hipoteca de " + this.nombre + ". No puede recibir alquileres ni edificar en el grupo " + this.grupo.getColorGrupo() + ".");
     }
 
     public void deshipotecarCasilla(){
@@ -708,7 +732,6 @@ public class Casilla {
         }
 
         duenho.sumarFortuna(-hipoteca);
-        duenho.sumarFortuna(hipoteca);
         this.hipotecada = false;
         System.out.println(duenho.getNombre() + " paga " + this.hipoteca + "€ y adquiere de vuelta " + this.nombre + ". Ahora puede recibir alquileres");
     }

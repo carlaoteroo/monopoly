@@ -28,7 +28,7 @@ public class Jugador {
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
-
+        this.estadisticas = new HashMap<>();
     }
 
     /*Constructor principal. Requiere parámetros:
@@ -74,7 +74,7 @@ public class Jugador {
         return this.casilla;
     }
 
-    // esto crea una clase que solo sirve para guardar datos. en este caso el dinero pendiente, el destinatario y el concepto para añadir a las estadisticas
+    //Esto crea una clase que solo sirve para guardar datos. En este caso el dinero pendiente, el destinatario y el concepto para añadir a las estadisticas
     public record PagoPendiente(Jugador jugador, float cantidad, String conceptoReceptor, String conceptoEmisor) {}
 
     public float getFortuna(){
@@ -131,6 +131,7 @@ public class Jugador {
             this.modificarEstadistica(p.conceptoEmisor, p.cantidad);
             System.out.println(nombre + " paga a " + p.jugador.nombre + " " + p.cantidad + "$");
         }
+        pagosPendientes.clear();
     }
 
     public boolean getpuede_volver_tirar(){

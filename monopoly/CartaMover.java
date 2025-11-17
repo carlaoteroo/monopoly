@@ -13,27 +13,29 @@ public class CartaMover extends Carta {
     private int multiplicador;
     Jugador banca;
 
-    public CartaMover(int ID, String nombre, String descripcion, String tipo, Casilla a_ir, boolean pasar_por_inicio) {
+    public CartaMover(int ID, String nombre, String descripcion, String tipo, Casilla a_ir, boolean pasar_por_inicio, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.destino = a_ir;
         this.cobraSalida = pasar_por_inicio;
         subtipo = "TP";
+        this.banca = banca;
     }
 
-    public CartaMover(int ID, String nombre, String descripcion, String tipo, int saltos, boolean pasar_por_inicio) {
+    public CartaMover(int ID, String nombre, String descripcion, String tipo, int saltos, boolean pasar_por_inicio, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.saltos = saltos;
         this.cobraSalida = pasar_por_inicio;
         subtipo = "SALTAR";
+        this.banca = banca;
     }
 
-    // para ir a transporte mas cercano
+    //Para ir a transporte mas cercano
     public CartaMover(int ID, String nombre, String descripcion, String tipo, boolean pasar_por_inicio, int multiplicador, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.cobraSalida = pasar_por_inicio;
         subtipo = "TRANS";
         this.multiplicador = multiplicador;
-        banca = banca;
+        this.banca = banca;
     }
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
@@ -46,17 +48,15 @@ public class CartaMover extends Carta {
             if(!casilla_obj.getDuenho().equals(banca)) {
                 jugador.setMultiplicador_proximo_pago(multiplicador);
             }
-            tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40) + 1;
         }
+        tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40);
 
         if(subtipo.equalsIgnoreCase("SALTAR"))
             tirada = saltos;
-        jugador.setNo_cobrar_proxima_salida(!cobraSalida);  //ahora que fixen esto doume conta que non facia falta 💕
+
+        jugador.setNo_cobrar_proxima_salida(!cobraSalida);  //ahora que fixen esto doume conta que non facia falta 💕  //si que facia falta 🩹
         jugador.getAvatar().moverAvatar(tablero.getPosiciones(), tirada);
         casilla_obj.evaluarCasilla(jugador, banca, tirada);
 
-        if(subtipo.equalsIgnoreCase("TP")) {
-            tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40 ) + 1;
-        }
     }
 }

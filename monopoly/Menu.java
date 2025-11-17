@@ -174,6 +174,7 @@ public class Menu {
 
                 if(propiedad.getDuenho() != JugadorActual()){
                     System.out.println("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
+                    return;
                 }
 
                 propiedad.hipotecarCasilla();
@@ -198,18 +199,20 @@ public class Menu {
                 break;
             case "vender":
                 if(palabras.length < 4) {
-                    System.out.println("Opcion incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
-                    break;
+                    System.out.println("Opción incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
+                    return;
                 }
+
                 propiedad = tablero.encontrar_casilla(palabras[2]);
                 int cantidad = Integer.parseInt(palabras[3]);
+
                 if(propiedad == null){
                     System.out.println("La propiedad no existe");
                     return;
                 }
+
                 propiedad.venderEdificios(palabras[1], JugadorActual(), cantidad);
                 break;
-
             case "estadisticas":
             case "estadísticas":
                 if(palabras.length==1){
@@ -298,12 +301,27 @@ public class Menu {
             System.out.println("Grupo " + colorGrupo+ " no encontrado");
             return;
         }
+        int[] niveles = {0, 0, 0, 0};
 
         for(Casilla c : g.getMiembros()){
             System.out.println(c.obtenerEdificiosString());
+            int nivel = c.getNivel();
+            if(nivel > 0 && nivel < 3)
+                niveles[nivel + 1] += 1;
+            else if (nivel == 0)
+                niveles[0] += 4 - c.getNumCasas();
         }
+        StringBuilder sb = new StringBuilder().append("Aún se pueden construir: ");
+        if(niveles[0] > 0)
+            sb.append(niveles[0]).append(" casas, ");
+        if(niveles[1] > 0)
+            sb.append(niveles[1]).append(" hoteles, ");
+        if(niveles[2] > 0)
+            sb.append(niveles[2]).append(" piscinas, ");
+        if(niveles[3] > 0)
+            sb.append(niveles[3]).append(" pistas de deporte.");
 
-        //AÑADIR QUE SE PUEDE CONSTRUIR Y QUE NO
+        System.out.println("Falta por construir: " + niveles[0] + " casas, " + niveles[1] + " hoteles, " + niveles[2] + " piscinas y " + niveles[3] + " pistas de deporte.");
     }
 
     //Crea un jugador con el formato: crear jugador <nombre> <avatar>
@@ -446,6 +464,7 @@ public class Menu {
             jugadorActual.setpuede_volver_tirar(false);
             lanzamientos = 0;
         }
+
         //Evaluamos la casilla donde cae el jugador
         Casilla casillaActual = jugadorActual.getCasilla();
         solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
@@ -559,7 +578,7 @@ public class Menu {
         if(tirado){
             System.out.println("Ya has tirado, no puedes pagar la fianza de la carcel hasta tu proximo turno");
             return;
-            }
+        }
 
         if (!jugadorActual.getEnCarcel()) {
             System.out.println("El jugador " + jugadorActual.getNombre() + " no está en la cárcel. Seleccione otra opción.");
@@ -574,7 +593,7 @@ public class Menu {
 
             jugadorActual.modificarEstadistica(Valor.pagoTasasEImpuestos, Valor.FIANZA_CARCEL);
 
-            this.tirado = true;
+            this.tirado = false;  // esto si se puede tirar una vez pagado salir-carcel
 
         } else {
             System.out.println("No tienes suficiente dinero para pagar la fianza.");
@@ -671,8 +690,8 @@ public class Menu {
         String casillaMasRentable = "Ninguna";
         String grupoMasRentable = "Ninguno";
         String casillaMasFrecuentada = "Ninguna";
-        String jugadorMasVueltas = jugadores.getFirst().getNombre();
-        String jugadorEnCabeza = jugadores.getFirst().getNombre();
+        String jugadorMasVueltas = "Ninguno";
+        String jugadorEnCabeza = "Ninguno";
 
         //Variables temporales para hacer las comparaciones
         float maxRentabilidad = 0;
