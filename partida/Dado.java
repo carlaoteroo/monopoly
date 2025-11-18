@@ -31,7 +31,7 @@ public class Dado {
 
     //Forzar valor del dado
     public void forzarValor(int i){
-        this.valor = clamp(1, i, 6);
+        this.valor = clamp(0, i, 6);
     }
 
     public int getValor() {

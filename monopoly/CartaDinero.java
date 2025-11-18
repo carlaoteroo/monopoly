@@ -15,5 +15,6 @@ public class CartaDinero extends Carta{ //Extends para que herede de la clase Ca
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
         System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         jugador.sumarFortuna(cantidad);
+        jugador.modificarEstadistica(Valor.premiosInversionesOBote, cantidad);
     }
 }

@@ -24,6 +24,7 @@ public class Menu {
     private static final String nombre_archivo = "comandos.txt";
     private Scanner sc;
     private boolean partidaEmpezada = false;
+    private boolean partidaAcabada = false;
 
 
     public Menu(){
@@ -53,6 +54,9 @@ public class Menu {
         //LEER COMANDOS DE CONSOLA
         String comando;
         while (true) {
+            if(partidaAcabada){
+                System.out.println("La partida ha acabado porque solo queda 1 jugador.");
+            }
             System.out.println("Introduce un comando: ");
             comando = sc.nextLine();
             System.out.println("Comando: " + comando);
@@ -310,8 +314,10 @@ public class Menu {
                 niveles[nivel + 1] += 1;
             else if (nivel == 0)
                 niveles[0] += 4 - c.getNumCasas();
+                if(c.getNumCasas() == 4)
+                    niveles[1]+= 1;
         }
-        StringBuilder sb = new StringBuilder().append("Aún se pueden construir: ");
+/*        StringBuilder sb = new StringBuilder().append("Aún se pueden construir: ");
         if(niveles[0] > 0)
             sb.append(niveles[0]).append(" casas, ");
         if(niveles[1] > 0)
@@ -319,7 +325,7 @@ public class Menu {
         if(niveles[2] > 0)
             sb.append(niveles[2]).append(" piscinas, ");
         if(niveles[3] > 0)
-            sb.append(niveles[3]).append(" pistas de deporte.");
+            sb.append(niveles[3]).append(" pistas de deporte.");*/
 
         System.out.println("Falta por construir: " + niveles[0] + " casas, " + niveles[1] + " hoteles, " + niveles[2] + " piscinas y " + niveles[3] + " pistas de deporte.");
     }
@@ -469,9 +475,9 @@ public class Menu {
         Casilla casillaActual = jugadorActual.getCasilla();
         solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
 
-        if(!solvente){
+/*        if(!solvente){
             bancarrotaJugador(JugadorActual());
-        }
+        }*/
 
         if (doubles) {
             if (jugadorActual.getEnCarcel()) {
@@ -610,6 +616,9 @@ public class Menu {
         j.bancarrota(banca);
         avatares.remove(j.getAvatar());
         jugadores.remove(j);
+        if(jugadores.size() <= 1){
+            partidaAcabada = true;
+        }
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
@@ -690,8 +699,8 @@ public class Menu {
         String casillaMasRentable = "Ninguna";
         String grupoMasRentable = "Ninguno";
         String casillaMasFrecuentada = "Ninguna";
-        String jugadorMasVueltas = "Ninguno";
-        String jugadorEnCabeza = "Ninguno";
+        String jugadorMasVueltas = jugadores.getFirst().getNombre();
+        String jugadorEnCabeza = jugadores.getFirst().getNombre();
 
         //Variables temporales para hacer las comparaciones
         float maxRentabilidad = 0;

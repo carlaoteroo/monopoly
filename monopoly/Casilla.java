@@ -237,18 +237,20 @@ public class Casilla {
                 break;
             case "hotel":
                 Iterator<Edificio> iterator = edificios.iterator();
-                while (iterator.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
-                    Edificio e = iterator.next();
-                    if(e.getTipo().equals("hotel")){
-                        j.sumarFortuna(e.getPrecio_compra());
-                        iterator.remove(); //Se borra ese edificio de la lista edificios
-                        break;
-                    }
+                if(nivel == 1) {
+                    while (iterator.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
+                        Edificio e = iterator.next();
+                        if (e.getTipo().equals("hotel")) {
+                            j.sumarFortuna(e.getPrecio_compra());
+                            iterator.remove(); //Se borra ese edificio de la lista edificios
+                            break;
+                        }
 
-                    System.out.println("El jugador vende 1 hotel y obtiene " + precios_compra[1] + "$");
-                    this.nivel = 0;
-                    this.numCasas = 0;
-                    return;
+                        System.out.println("El jugador vende 1 hotel y obtiene " + precios_compra[1] + "$");
+                        this.nivel = 0;
+                        this.numCasas = 0;
+                        return;
+                    }
                 }
 
                 System.out.println("El jugador no tiene hoteles que vender en " + this.nombre);
@@ -728,6 +730,7 @@ public class Casilla {
             System.out.println("Solo se pueden deshipotecar solares, servicio o transporte");
             return;
         }
+
 
         if (duenho.getFortuna() < hipoteca){
             System.out.println("No tienes suficiente dinero para deshipotecar esta propiedad, necesitas: " + hipoteca);
