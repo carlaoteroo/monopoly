@@ -199,21 +199,23 @@ public class Casilla {
     }
 
     public void venderEdificios(String edificio, Jugador j, int cantidad){
-        int restantes = cantidad;
-        int vendidos = 0;
+        int restantes = cantidad; //Edificios que faltan por vender
+        int vendidos = 0; //Edificios vendidos
+
         if(cantidad > 1 && !edificio.equalsIgnoreCase("casas")){
             System.out.println("Solo puedes vender 1 " + edificio);
             restantes = 1;
         }
+
         switch (edificio){
             case "casas":
                 if(nivel == 0 && numCasas > 0){
-                    Iterator<Edificio> iterator = edificios.iterator();
-                    while (iterator.hasNext()) {
+                    Iterator<Edificio> iterator = edificios.iterator(); //Iterator para recorrer la lista edificios de forma segura (porque vamos a borrar al iterar)
+                    while (iterator.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iterator.next();
                         if(e.getTipo().equals("casa")){
                             j.sumarFortuna(e.getPrecio_compra());
-                            iterator.remove();
+                            iterator.remove(); //Se borra ese edificio de la lista edificios
                             numCasas--;
                             restantes--;
                             vendidos++;
@@ -235,17 +237,17 @@ public class Casilla {
                 break;
             case "hotel":
                 Iterator<Edificio> iterator = edificios.iterator();
-                while (iterator.hasNext()) {
+                while (iterator.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                     Edificio e = iterator.next();
                     if(e.getTipo().equals("hotel")){
                         j.sumarFortuna(e.getPrecio_compra());
-                        iterator.remove();
+                        iterator.remove(); //Se borra ese edificio de la lista edificios
                         break;
                     }
 
                     System.out.println("El jugador vende 1 hotel y obtiene " + precios_compra[1] + "$");
                     this.nivel = 0;
-                    this.numCasas = 4;
+                    this.numCasas = 0;
                     return;
                 }
 
@@ -254,17 +256,17 @@ public class Casilla {
             case "piscina":
                 if(nivel == 2){
                     Iterator<Edificio> iteratorPiscina = edificios.iterator();
-                    while (iteratorPiscina.hasNext()) {
+                    while (iteratorPiscina.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iteratorPiscina.next();
                         if(e.getTipo().equals("piscina")){
                             j.sumarFortuna(e.getPrecio_compra());
-                            iteratorPiscina.remove();
+                            iteratorPiscina.remove(); //Se borra ese edificio de la lista edificios
                             break;
                         }
                     }
 
                     System.out.println("El jugador vende 1 piscina y obtiene " + precios_compra[2] + "$");
-                    this.nivel = 1;
+                    this.nivel = 0;
                     this.numCasas = 0;
                     return;
                 }
@@ -273,17 +275,17 @@ public class Casilla {
             case "pista_deporte":
                 if(nivel == 3){
                     Iterator<Edificio> iteratorPista = edificios.iterator();
-                    while (iteratorPista.hasNext()) {
+                    while (iteratorPista.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iteratorPista.next();
                         if(e.getTipo().equals("pista_deporte")){
                             j.sumarFortuna(e.getPrecio_compra());
-                            iteratorPista.remove();
+                            iteratorPista.remove(); //Se borra ese edificio de la lista edificios
                             break;
                         }
                     }
 
                     System.out.println("El jugador vende 1 pista de deporte y obtiene " + precios_compra[3] + "$");
-                    this.nivel = 2;
+                    this.nivel = 0;
                     this.numCasas = 0;
                     return;
                 }
@@ -294,24 +296,25 @@ public class Casilla {
         }
     }
 
-    public void edificarEdificios(String edifcio, Jugador j){
+    public void edificarEdificios(String edificio, Jugador j){
         if(this.grupo == null){
             System.out.println("Esta casilla no tiene grupo por lo que no se puede edificar en ella");
             return;
         }
 
         if(!this.grupo.esDuenhoGrupo(j)){
-            System.out.println("El jugador no puede edificar aqui pues no posee el grupo.");
+            System.out.println("El jugador no puede edificar aquí pues no posee el grupo.");
             return;
         }
 
-        switch (edifcio){
+        switch (edificio){
             case "casa":
                 if(this.nivel == 0 && this.numCasas < 4){
                     if(j.getFortuna() < precios_compra[0]){
                         System.out.println("El jugador no tiene suficiente dinero para adquirir una casa");
                         return;
                     }
+
                     j.sumarFortuna(precios_compra[0] * -1);
                     j.sumarGastos(precios_compra[0]);
                     this.edificios.add(new Edificio("casa", this, precios_compra[0], precios_alquiler[1]));
@@ -706,7 +709,7 @@ public class Casilla {
         }
 
         if (this.nivel > 0 || this.numCasas > 0 || !edificios.isEmpty()) {
-            System.out.println("No puedes hipotecar esta propiedad porque tiene edificios. Vendelos si quieres hipotecarla.");
+            System.out.println("No puedes hipotecar esta propiedad porque tiene edificios. Véndelos si quieres hipotecarla.");
             return;
         }
 

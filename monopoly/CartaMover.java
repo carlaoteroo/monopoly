@@ -4,15 +4,16 @@ import partida.Jugador;
 import partida.Avatar;
 import java.util.ArrayList;
 
-public class CartaMover extends Carta {
+public class CartaMover extends Carta { //Extends para que herede de la clase Carta
 
     private Casilla destino;
     private boolean cobraSalida;
     private int saltos;
-    private String subtipo;
-    private int multiplicador;
+    private String subtipo; //TP, SALTAR o TRANS
+    private int multiplicador; //Para cartas de transporte
     Jugador banca;
 
+    //Constructor para teletransporte a una casilla exacta
     public CartaMover(int ID, String nombre, String descripcion, String tipo, Casilla a_ir, boolean pasar_por_inicio, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.destino = a_ir;
@@ -21,6 +22,7 @@ public class CartaMover extends Carta {
         this.banca = banca;
     }
 
+    //Constructor para mover saltos
     public CartaMover(int ID, String nombre, String descripcion, String tipo, int saltos, boolean pasar_por_inicio, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.saltos = saltos;
@@ -29,7 +31,7 @@ public class CartaMover extends Carta {
         this.banca = banca;
     }
 
-    //Para ir a transporte mas cercano
+    //Constructor para ir al transporte mas cercano
     public CartaMover(int ID, String nombre, String descripcion, String tipo, boolean pasar_por_inicio, int multiplicador, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.cobraSalida = pasar_por_inicio;
@@ -39,17 +41,17 @@ public class CartaMover extends Carta {
     }
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println("Accion: " + getDescripcion());
+        System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         int tirada = 0;
         Casilla casilla_obj = destino;
 
-        if(subtipo.equalsIgnoreCase("TRANS")) {
-            casilla_obj = tablero.transporteMasCercano(jugador.getCasilla().getPosicion());
+        if(subtipo.equalsIgnoreCase("TRANS")) { //Dependiendo del subtipo hace lo que se pida
+            casilla_obj = tablero.transporteMasCercano(jugador.getCasilla().getPosicion()); //Busca el transporte más cercano
             if(!casilla_obj.getDuenho().equals(banca)) {
                 jugador.setMultiplicador_proximo_pago(multiplicador);
             }
         }
-        tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40);
+        tirada = Valor.MOD(casilla_obj.getPosicion() - jugador.getCasilla().getPosicion(), 40); //Se mueve al destino
 
         if(subtipo.equalsIgnoreCase("SALTAR"))
             tirada = saltos;

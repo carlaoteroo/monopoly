@@ -4,7 +4,7 @@ import partida.Jugador;
 
 import java.util.ArrayList;
 
-public class CartaDinero extends Carta{
+public class CartaDinero extends Carta{ //Extends para que herede de la clase Carta
     private float cantidad;
 
     public CartaDinero(int ID, String nombre, String descripcion, String tipo, float cantidad) {
@@ -13,7 +13,7 @@ public class CartaDinero extends Carta{
     }
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println("Accion: " + getDescripcion());
+        System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         jugador.sumarFortuna(cantidad);
     }
 }
