@@ -7,7 +7,7 @@ import java.util.ArrayList;
 class Grupo {
 
     //Atributos
-    private ArrayList<Casilla> miembros; //Casillas miembros del grupo.
+    private ArrayList<CasillaAntiguaBORRAR> miembros; //Casillas miembros del grupo.
     private String colorGrupo; //Color del grupo
     private int numCasillas; //Número de casillas del grupo.
 
@@ -20,7 +20,7 @@ class Grupo {
     /*Constructor para cuando el grupo está formado por DOS CASILLAS:
     * Requiere como parámetros las dos casillas miembro y el color del grupo.
      */
-    public Grupo(Casilla cas1, Casilla cas2, String colorGrupo) {
+    public Grupo(CasillaAntiguaBORRAR cas1, CasillaAntiguaBORRAR cas2, String colorGrupo) {
         this.miembros = new ArrayList<>();
         this.colorGrupo = colorGrupo;
         this.miembros.add(cas1);
@@ -33,7 +33,7 @@ class Grupo {
     /*Constructor para cuando el grupo está formado por TRES CASILLAS:
     * Requiere como parámetros las tres casillas miembro y el color del grupo.
      */
-    public Grupo(Casilla cas1, Casilla cas2, Casilla cas3, String colorGrupo) {
+    public Grupo(CasillaAntiguaBORRAR cas1, CasillaAntiguaBORRAR cas2, CasillaAntiguaBORRAR cas3, String colorGrupo) {
         this.miembros = new ArrayList<>();
         this.colorGrupo = colorGrupo;
         this.miembros.add(cas1);
@@ -49,7 +49,7 @@ class Grupo {
         return colorGrupo;
     }
 
-    public ArrayList<Casilla> getMiembros() {
+    public ArrayList<CasillaAntiguaBORRAR> getMiembros() {
         return miembros;
     }
 
@@ -57,7 +57,7 @@ class Grupo {
     /* Método que añade una casilla al array de casillas miembro de un grupo.
     * Parámetro: casilla que se quiere añadir.
      */
-    public void anhadirCasilla(Casilla miembro) {
+    public void anhadirCasilla(CasillaAntiguaBORRAR miembro) {
     if(!this.miembros.contains(miembro))
         this.miembros.add(miembro);
     }
@@ -68,7 +68,7 @@ class Grupo {
      */
     public boolean esDuenhoGrupo(Jugador jugador) {
         boolean resultado = true;
-        for(Casilla casilla : miembros) {
+        for(CasillaAntiguaBORRAR casilla : miembros) {
             resultado &= (casilla.getDuenho() == jugador) && !casilla.getHipotecada(); // si la casilla esta hipotecada no cuenta y no se puede edificar en ese grupo
         }
         return resultado;

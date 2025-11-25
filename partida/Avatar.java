@@ -11,7 +11,7 @@ public class Avatar {
     private String id; //Identificador: una letra generada aleatoriamente.
     private String tipo; //Sombrero, Esfinge, Pelota, Coche
     private Jugador jugador; //Un jugador al que pertenece ese avatar.
-    private Casilla lugar; //Los avatares se sitúan en casillas del tablero.
+    private CasillaAntiguaBORRAR lugar; //Los avatares se sitúan en casillas del tablero.
     public static final String[] tipos_validos = {"sombrero", "esfinge", "pelota", "coche"};
 
     //Constructor vacío
@@ -22,7 +22,7 @@ public class Avatar {
     * Tipo del avatar, jugador al que pertenece, lugar en el que estará ubicado, y un arraylist con los
     * avatares creados (usado para crear un ID distinto del de los demás avatares).
      */
-    public Avatar(String tipo, Jugador jugador, Casilla lugar, ArrayList<Avatar> avCreados) {
+    public Avatar(String tipo, Jugador jugador, CasillaAntiguaBORRAR lugar, ArrayList<Avatar> avCreados) {
 
         generarId(avCreados);
         this.tipo = tipo;
@@ -34,7 +34,7 @@ public class Avatar {
         return id;
     }
 
-    public void setLugar(Casilla l){
+    public void setLugar(CasillaAntiguaBORRAR l){
         this.lugar = l;
     }
 
@@ -53,7 +53,7 @@ public class Avatar {
     * - Un entero que indica el numero de casillas a moverse (será el valor sacado en la tirada de los dados).
     * EN ESTA VERSIÓN SUPONEMOS QUE valorTirada siemrpe es positivo.
      */
-    public void moverAvatar(ArrayList<ArrayList<Casilla>> casillas, int valorTirada) {
+    public void moverAvatar(ArrayList<ArrayList<CasillaAntiguaBORRAR>> casillas, int valorTirada) {
         if (this.jugador.getEnCarcel()) {
             System.out.println(this.jugador.getNombre() + " está en la cárcel y no se mueve.");
             return;

@@ -1,12 +1,12 @@
 package monopoly;
 
 import partida.Jugador;
-import partida.Avatar;
+
 import java.util.ArrayList;
 
 public class CartaMover extends Carta { //Extends para que herede de la clase Carta
 
-    private Casilla destino;
+    private CasillaAntiguaBORRAR destino;
     private boolean cobraSalida;
     private int saltos;
     private String subtipo; //TP, SALTAR o TRANS
@@ -14,7 +14,7 @@ public class CartaMover extends Carta { //Extends para que herede de la clase Ca
     Jugador banca;
 
     //Constructor para teletransporte a una casilla exacta
-    public CartaMover(int ID, String nombre, String descripcion, String tipo, Casilla a_ir, boolean pasar_por_inicio, Jugador banca) {
+    public CartaMover(int ID, String nombre, String descripcion, String tipo, CasillaAntiguaBORRAR a_ir, boolean pasar_por_inicio, Jugador banca) {
         super(ID, nombre, descripcion, tipo);
         this.destino = a_ir;
         this.cobraSalida = pasar_por_inicio;
@@ -43,7 +43,7 @@ public class CartaMover extends Carta { //Extends para que herede de la clase Ca
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
         System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         int tirada = 0;
-        Casilla casilla_obj = destino;
+        CasillaAntiguaBORRAR casilla_obj = destino;
 
         if(subtipo.equalsIgnoreCase("TRANS")) { //Dependiendo del subtipo hace lo que se pida
             casilla_obj = tablero.transporteMasCercano(jugador.getCasilla().getPosicion()); //Busca el transporte más cercano
