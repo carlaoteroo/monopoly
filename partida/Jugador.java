@@ -64,7 +64,7 @@ public class Jugador {
         estadisticas.put(Valor.premiosInversionesOBote, 0f);
         estadisticas.put(Valor.vecesEnLaCarcel, 0f);
 
-        this.pagosPendientes = new ArrayList<>(); //REVISAR (ESTO NO SÉ SI VA ASÍ PERO ESTABA DANDO NULLPOINTEREXCEPTION AL PROBAR) -si que vai asi
+        this.pagosPendientes = new ArrayList<>();
     }
 
     public String getNombre(){
@@ -210,7 +210,7 @@ public class Jugador {
 
     public void modificarEstadistica(String indice, float valor){
         if(!estadisticas.containsKey(indice)){
-            System.out.println("NO EXISTE LA CLAVE " + indice + " EN ESTADISTICAS DE JUGADOR");
+            System.out.println("NO EXISTE LA CLAVE " + indice + " EN ESTADÍSTICAS DE JUGADOR");
             return;
         }
         estadisticas.put(indice, estadisticas.get(indice) + valor);
@@ -288,9 +288,11 @@ public class Jugador {
         String separador = "";
 
         for(Casilla c: propiedades){
-            if(c.getHipotecada()) {
-                sb.append(separador).append(c.getNombre());
-                separador = ", ";
+            if (c instanceof PropiedadSolar solar) {
+                if(solar.getHipotecada()) {
+                    sb.append(separador).append(c.getNombre());
+                    separador = ", ";
+                }
             }
         }
         sb.append("]");
@@ -306,9 +308,11 @@ public class Jugador {
         String separador = "";
 
         for (Casilla casilla : this.propiedades) {
-            for(Edificio e: casilla.getEdificios()){
-            sb.append(separador).append(e.toString());
-            separador = ", ";
+            if (casilla instanceof PropiedadSolar solar) {
+                for(Edificio e: solar.getEdificios()){
+                    sb.append(separador).append(e.toString());
+                    separador = ", ";
+                }
             }
         }
         sb.append("]");

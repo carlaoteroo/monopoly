@@ -19,7 +19,7 @@ public class Avatar {
     public Avatar() {
     }
 
-    /*Constructor principal. Requiere éstos parámetros:
+    /*Constructor principal. Requiere estos parámetros:
     * Tipo del avatar, jugador al que pertenece, lugar en el que estará ubicado, y un arraylist con los
     * avatares creados (usado para crear un ID distinto del de los demás avatares).
      */
@@ -52,7 +52,7 @@ public class Avatar {
     /*Método que permite mover a un avatar a una casilla concreta. Parámetros:
     * - Un array con las casillas del tablero. Se trata de un arrayList de arrayList de casillas (uno por lado).
     * - Un entero que indica el numero de casillas a moverse (será el valor sacado en la tirada de los dados).
-    * EN ESTA VERSIÓN SUPONEMOS QUE valorTirada siemrpe es positivo.
+    * EN ESTA VERSIÓN SUPONEMOS QUE valorTirada siempre es positivo.
      */
     public void moverAvatar(ArrayList<ArrayList<Casilla>> casillas, int valorTirada) {
         if (this.jugador.getEnCarcel()) {
@@ -65,7 +65,7 @@ public class Avatar {
 
         if (nueva_posicion < posicion_actual && !jugador.getNo_cobrar_proxima_salida()) {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
-            this.jugador.modificarEstadistica(Valor.pasarPorCasillaDeSalida, Valor.SUMA_VUELTA); //esto ten q ser diñeiro non veces
+            this.jugador.modificarEstadistica(Valor.pasarPorCasillaDeSalida, Valor.SUMA_VUELTA); //Esto tiene que ser dinero no veces
             System.out.println(this.jugador.getNombre() + " ha pasado por la salida. Cobra " + Valor.SUMA_VUELTA + "€");
         }
         jugador.setNo_cobrar_proxima_salida(false); //para solo NO-COBRE 1 vez

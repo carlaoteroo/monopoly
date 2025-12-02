@@ -196,7 +196,7 @@ public class Tablero {
     public Casilla transporteMasCercano(int posicionActual) {
         for(int i = 1; i <= 40; i++) {
             Casilla c = obtenerCasillaPorNumero(Valor.MOD(posicionActual + i, 40));
-            if(c.getTipo().equals("transporte")) {
+            if(c instanceof PropiedadTransporte) {
                 return c;
             }
         }
@@ -226,8 +226,13 @@ public class Tablero {
 
     //Función para obtener el color de una casilla solar
     private String obtenerColorCasilla(Casilla c) {
-        if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.UWHITE;
-        String color = c.getGrupo().getColorGrupo();
+        //VERIFICAR SI ES UN SOLAR USANDO instanceof
+        if (!(c instanceof PropiedadSolar solar)) return Valor.UWHITE;
+
+        //Verificar que tenga grupo
+        if (solar.getGrupo() == null) return Valor.UWHITE;
+
+        String color = solar.getGrupo().getColorGrupo();
         return switch (color) {
             case "marron" -> Valor.UYELLOW;
             case "azul" -> Valor.UCYAN;

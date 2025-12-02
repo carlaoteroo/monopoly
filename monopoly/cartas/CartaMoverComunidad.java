@@ -59,7 +59,7 @@ public class CartaMoverComunidad extends CartaComunidad{
         if(subtipo.equalsIgnoreCase("SALTAR"))
             tirada = saltos;
 
-        jugador.setNo_cobrar_proxima_salida(!cobraSalida);  //ahora que fixen esto doume conta que non facia falta 💕  //si que facia falta 🩹
+        jugador.setNo_cobrar_proxima_salida(!cobraSalida);
         jugador.getAvatar().moverAvatar(tablero.getPosiciones(), tirada);
         casilla_obj.evaluarCasilla(jugador, banca, tirada);
 

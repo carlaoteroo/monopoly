@@ -7,7 +7,7 @@ import partida.Jugador;
 import java.util.ArrayList;
 
 public class CartaDineroComunidad extends CartaComunidad{
-    private float cantidad;
+    private final float cantidad;
 
     public CartaDineroComunidad(int ID, String nombre, String descripcion, float cantidad) {
         super(ID, nombre, descripcion);
