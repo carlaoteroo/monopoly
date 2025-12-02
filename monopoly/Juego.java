@@ -296,8 +296,8 @@ public class Juego {
 
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
             for (Casilla casilla : lado) {
-                if(casilla.getTipo().equalsIgnoreCase("Solar") || casilla.getTipo().equalsIgnoreCase("Transporte") || casilla.getTipo().equalsIgnoreCase("Servicio")){
-                    for(Edificio e: casilla.getEdificios()){
+                if (casilla instanceof PropiedadSolar solar) {
+                    for(Edificio e : solar.getEdificios()) {
                         consola.imprimir(e.obtenerInformacion());
                     }
                 }
@@ -316,7 +316,7 @@ public class Juego {
         }
         int[] niveles = {0, 0, 0, 0};
 
-        for(Casilla c : g.getMiembros()){
+        for(PropiedadSolar c : g.getMiembros()){
             consola.imprimir(c.obtenerEdificiosString());
             int nivel = c.getNivel();
             if(nivel > 0 && nivel < 3)
