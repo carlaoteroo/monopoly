@@ -1,22 +1,22 @@
-package monopoly;
+package monopoly.casillas;
 
 import partida.*;
 
-public class CasillaEspecial extends CasillaAntiguaBORRAR {
+public class CasillaEspecial extends Casilla {
 
-    public CasillaEspecial(String nombre, String tipo, int posicion, Jugador duenho) {
-        super(nombre, tipo, posicion, duenho);
+    public CasillaEspecial(String nombre, int posicion, Jugador duenho) {
+        super(nombre, posicion, duenho);
     }
 
     private String imprimirJugadoresEnCarcel() {
-        if (this.avatares == null || this.avatares.isEmpty()) {
+        if (this.getAvatares() == null || this.getAvatares().isEmpty()) {
             return "[]";
         }
 
         StringBuilder sb = new StringBuilder();
         String separador = "";
 
-        for (Avatar avatar : this.avatares) {
+        for (Avatar avatar : this.getAvatares()) {
             Jugador jugador = avatar.obtenerJugador();
             if (jugador.getEnCarcel()) {
                 sb.append(separador)
@@ -29,5 +29,15 @@ public class CasillaEspecial extends CasillaAntiguaBORRAR {
             }
         }
         return sb.toString();
+    }
+
+    @Override
+    public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
+        return false;
+    }
+
+    @Override
+    public String infoCasilla() {
+        return "";
     }
 }

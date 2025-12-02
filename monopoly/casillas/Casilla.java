@@ -1,4 +1,4 @@
-package monopoly;
+package monopoly.casillas;
 
 import partida.Avatar;
 import partida.Jugador;
@@ -8,11 +8,17 @@ import java.util.ArrayList;
 public abstract class Casilla {
     private String nombre; //Nombre de la casilla
     private int posicion; //Posición que ocupa la casilla en el tablero (entero entre 1 y 40).
-    private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
     private int contadorVisitas = 0; //Número de veces que han caído en esa casilla.
+    private Jugador duenho;
+    private ArrayList<Avatar> avatares; //Avatares que están situados en la casilla.
 
-    public Casilla(){
+    public Casilla(){}
 
+    public Casilla(String nombre, int posicion, Jugador duenho){
+        this.nombre = nombre;
+        this.posicion = posicion;
+        this.duenho = duenho;
+        this.avatares = new ArrayList<>();
     }
     public Casilla(String nombre, int posicion) {
         this.nombre = nombre;
@@ -29,12 +35,28 @@ public abstract class Casilla {
         return nombre;
     }
 
+    public int getContadorVisitas() {
+        return this.contadorVisitas;
+    }
+
+    public Jugador getDuenho() {
+        return duenho;
+    }
+
+    public void setDuenho(Jugador duenho) {
+        this.duenho = duenho;
+    }
+
+    public void incrementarVisitas() {
+        this.contadorVisitas++;
+    }
+
     //Método utilizado para añadir un avatar al array de avatares en casilla.
     public void anhadirAvatar(Avatar av) {
         //Si la lista de avatares no ha sido inicializada, la creamos
         if (this.avatares == null) {
             this.avatares = new ArrayList<>();
-        }
+            }
         //Añadimos el avatar a la lista si no está ya
         if (!this.avatares.contains(av)) {
             this.avatares.add(av);
@@ -52,7 +74,7 @@ public abstract class Casilla {
         }
     }
 
-    private String imprimirJugadoresEnCasilla() {
+    private String obtenerJugadoresEnCasilla() {
         if (this.avatares == null || this.avatares.isEmpty()) {
             return "[]";
         }
@@ -71,5 +93,6 @@ public abstract class Casilla {
 
     public abstract boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada);
 
+    public abstract String infoCasilla();
 
 }

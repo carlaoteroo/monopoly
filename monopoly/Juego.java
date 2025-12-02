@@ -5,6 +5,15 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
+import monopoly.cartas.Carta;
+import monopoly.casillas.Casilla;
+import monopoly.casillas.CasillaPropiedad;
+import monopoly.casillas.Grupo;
+import monopoly.edificios.Edificio;
+import monopoly.exepciones.ArgumentoInvalido;
+import monopoly.exepciones.DineroInsuficiente;
+import monopoly.exepciones.Excepcion;
+import monopoly.exepciones.OperacionProhibida;
 import partida.*;
 
 public class Juego {
@@ -57,20 +66,26 @@ public class Juego {
         while (true) {
             if(partidaAcabada){
                 consola.imprimir("La partida ha acabado porque solo queda 1 jugador.");
+                break;
             }
+
             consola.imprimir("Introduce un comando: ");
             comando = sc.nextLine();
             consola.imprimir("Comando: " + comando);
-            analizarComando(comando);
+
+            try {
+                analizarComando(comando);
+            } catch (Excepcion e) {
+                consola.imprimir(e.getMessage());            }
         }
     }
 
     /*Método que interpreta el comando introducido y toma la accion correspondiente.
      * Parámetro: cadena de caracteres (el comando).
      */
-    private void analizarComando(String comando) {
+    private void analizarComando(String comando) throws Excepcion {
         String[] palabras = comando.toLowerCase().split(" "); //Dividir por palabras
-        CasillaAntiguaBORRAR propiedad;
+        Casilla propiedad;
 
         switch (palabras[0]) {
             case "comandos":
@@ -86,19 +101,17 @@ public class Juego {
                 consola.imprimir("El jugador actual es: " + JugadorActual().getNombre());
                 break;
             case "lanzar":  //Lanzar dados
-                if (jugadores.toArray().length < 2){
-                    consola.imprimir("Tienen que haber mínimo dos jugadores para empezar a jugar");
-                    return;
-                }
+                if (jugadores.toArray().length < 2)
+                    throw new ArgumentoInvalido("Tienen que haber mínimo dos jugadores para empezar a jugar");
+
                 partidaEmpezada = true;
                 lanzarDados(comando);
                 consola.imprimir(tablero.toString());
                 break;
             case "listar":
-                if(palabras.length < 2){
-                    consola.imprimir("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
-                    break;
-                }
+                if(palabras.length < 2)
+                    throw new ArgumentoInvalido("Opcion incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+
                 switch (palabras[1]) {
                     case "jugadores":
                         listarJugadores();
@@ -121,20 +134,14 @@ public class Juego {
                 }
                 break;
             case "salir":
-                if(palabras.length < 2) {
-                    consola.imprimir("Opcion incorrecta en comando salir, usar 'salir carcel'");
-                    break;
-                }
-                if (palabras[1].equals("carcel") || palabras[1].equals("cárcel"))
-                    salirCarcel();
-                else
-                    consola.imprimir("Opcion incorrecta en comando salir, usar 'salir carcel'");
+                if((palabras.length < 2) || !(palabras[1].equals("carcel") || palabras[1].equals("cárcel")))
+                    throw new ArgumentoInvalido("Opcion incorrecta en comando salir, usar 'salir carcel'");
+
+                salirCarcel();
                 break;
             case "describir":
-                if (palabras.length < 2){
-                    consola.imprimir("Opcion incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
-                    break;
-                }
+                if (palabras.length < 2)
+                    throw new ArgumentoInvalido("Opcion incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
 
                 if (palabras[1].equals("jugador")) {    //Describir jugador
                     if(palabras.length > 2)
@@ -151,10 +158,9 @@ public class Juego {
                 acabarTurno();
                 break;
             case "comprar": //Comprar una propiedad
-                if(palabras.length < 2) {
-                    consola.imprimir("Opcion incorrecta en comando comprar, usar 'comprar <casilla>'");
-                    break;
-                }
+                if(palabras.length < 2)
+                    throw new ArgumentoInvalido("Opcion incorrecta en comando comprar, usar 'comprar <casilla>'");
+
                 comprar(palabras[1]);
                 break;
             case "edificar": //Construir un edificio
@@ -165,55 +171,42 @@ public class Juego {
                 JugadorActual().getCasilla().edificarEdificios(palabras[1], JugadorActual());
                 break;
             case "hipotecar":
-                if(palabras.length < 2) {
-                    consola.imprimir("Opcion incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
-                    break;
-                }
+                if(palabras.length < 2)
+                    throw new ArgumentoInvalido("Opcion incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
 
                 propiedad = tablero.encontrar_casilla(palabras[1]);
-                if(propiedad == null){
-                    consola.imprimir("La propiedad no existe");
-                    return;
-                }
 
-                if(propiedad.   getDuenho() != JugadorActual()){
-                    consola.imprimir("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
-                    return;
-                }
+                if(propiedad == null)
+                    throw new OperacionProhibida("La propiedad no existe");
+
+                if(propiedad.getDuenho() != JugadorActual())
+                    throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
 
                 propiedad.hipotecarCasilla();
                 break;
             case "deshipotecar":
-                if(palabras.length < 2) {
-                    consola.imprimir("Opcion incorrecta en comando deshipotecar, usar 'deshipotecar <propiedad>'");
-                    break;
-                }
+                if(palabras.length < 2)
+                    throw new ArgumentoInvalido("Opcion incorrecta en comando deshipotecar, usar 'deshipotecar <propiedad>'");
 
                 propiedad = tablero.encontrar_casilla(palabras[1]);
-                if(propiedad == null){
-                    consola.imprimir("La propiedad no existe");
-                    return;
-                }
 
-                if(propiedad.getDuenho() != JugadorActual()){
-                    consola.imprimir("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
-                }
+                if(propiedad == null)
+                    throw new OperacionProhibida("La propiedad no existe");
+
+                if(propiedad.getDuenho() != JugadorActual())
+                    throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
 
                 propiedad.deshipotecarCasilla();
                 break;
             case "vender":
-                if(palabras.length < 4) {
-                    consola.imprimir("Opción incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
-                    return;
-                }
+                if(palabras.length < 4)
+                    throw new ArgumentoInvalido("Opción incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
 
                 propiedad = tablero.encontrar_casilla(palabras[2]);
                 int cantidad = Integer.parseInt(palabras[3]);
 
-                if(propiedad == null){
-                    consola.imprimir("La propiedad no existe");
-                    return;
-                }
+                if(propiedad == null)
+                    throw new OperacionProhibida("La propiedad no existe");
 
                 propiedad.venderEdificios(palabras[1], JugadorActual(), cantidad);
                 break;
@@ -286,8 +279,8 @@ public class Juego {
         StringBuilder sb = new StringBuilder();
         sb.append("{");
 
-        for (ArrayList<CasillaAntiguaBORRAR> lado : tablero.getPosiciones()) {
-            for (CasillaAntiguaBORRAR casilla : lado) {
+        for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
+            for (Casilla casilla : lado) {
                 if(casilla.getTipo().equalsIgnoreCase("Solar") || casilla.getTipo().equalsIgnoreCase("Transporte") || casilla.getTipo().equalsIgnoreCase("Servicio")){
                     for(Edificio e: casilla.getEdificios()){
                         consola.imprimir(e.obtenerInformacion());
@@ -308,7 +301,7 @@ public class Juego {
         }
         int[] niveles = {0, 0, 0, 0};
 
-        for(CasillaAntiguaBORRAR c : g.getMiembros()){
+        for(Casilla c : g.getMiembros()){
             consola.imprimir(c.obtenerEdificiosString());
             int nivel = c.getNivel();
             if(nivel > 0 && nivel < 3)
@@ -332,40 +325,22 @@ public class Juego {
     }
 
     //Crea un jugador con el formato: crear jugador <nombre> <avatar>
-    private void crearJugador(String[] palabras){
-        if(partidaEmpezada){
-            consola.imprimir("La partida ya está empezada, no se pueden añadir nuevos jugadores.");
-            return;
-        }
-        if (palabras.length < 4){
-            consola.imprimir("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
-            return;
-        }
+    private void crearJugador(String[] palabras) throws Excepcion {
+        if(partidaEmpezada)
+            throw new OperacionProhibida("La partida ya está empezada, no se pueden añadir nuevos jugadores.");
+
+        if (palabras.length < 4)
+            throw new ArgumentoInvalido("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
+        
         if (palabras[1].equals("jugador")) {
             String nombre = palabras[2];
             String avatarTipo = palabras[3];
 
             //Comprobamos que el avatar es válido
-            if(!esAvatarValido(avatarTipo)){
-                consola.imprimir("El avatar seleccionado no existe. Elija uno entre: coche, sombrero, pelota y esfinge");
-                return; // return para no crear un personaje invalido
-            }
+            if(!esAvatarValido(avatarTipo))
+                throw new OperacionProhibida("El avatar seleccionado no existe. Elija uno entre: coche, sombrero, pelota y esfinge");
             //Crear jugador
-            Jugador jugador;
-            try { jugador = new Jugador(nombre, avatarTipo, tablero.obtenerCasillaSalida(), avatares);
-            } catch (ArgumentoInvalido e){
-                consola.imprimir(e.getMessage());
-                return;
-            }
-
-
-
-            //Comprobamos que el jugador se creo correctamente
-            if(jugador.getNombre().equals("INVALIDO")) {
-                consola.imprimir("No se ha podido crear el jugador: nombre duplicado o inválido");
-                return;
-            }
-
+            Jugador jugador = new Jugador(nombre, avatarTipo, tablero.obtenerCasillaSalida(), avatares);
             jugadores.add(jugador); //Añadir jugador a la lista de jugadores
 
             //Obtener el avatar del jugador y añadirlo a la lista de avatares
@@ -373,7 +348,7 @@ public class Juego {
             avatares.add(av);
 
             //Colocamos avatar en la casilla de salida
-            CasillaAntiguaBORRAR inicio = tablero.obtenerCasillaSalida();
+            Casilla inicio = tablero.obtenerCasillaSalida();
             if (inicio != null){ //Comprobamos que este en la casilla de salida
                 inicio.anhadirAvatar(av);
             }
@@ -391,7 +366,7 @@ public class Juego {
         for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
             String nombre = j.getNombre(); //Obtenenmos el nombre del jugador actual
             if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayusculas o minusculas
-                consola.imprimir(j); //Mostramos la informacion del jugador
+                consola.imprimir(j.toString()); //Mostramos la informacion del jugador
                 break;
             }
         }
@@ -403,7 +378,7 @@ public class Juego {
     private void descAvatar(String ID) {
         for(Avatar av: avatares){
             if(av.getId().equals(ID)){
-                consola.imprimir(av);
+                consola.imprimir(av.toString());
                 return;
             }
         }
@@ -414,11 +389,10 @@ public class Juego {
      * Parámetros: nombre de la casilla a describir.
      */
     private void descCasilla(String nombre) {
-        CasillaAntiguaBORRAR casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
-        if(casilla == null){ //Comprobamos si existe
-            consola.imprimir("Casilla no encontrada");
-            return;
-        }
+        Casilla casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
+        if(casilla == null) //Comprobamos si existe
+            throw new ArgumentoInvalido("Casilla no encontrada");
+
         consola.imprimir(casilla.infoCasilla()); //Mostramos su informacion
     }
 
@@ -480,7 +454,7 @@ public class Juego {
         }
 
         //Evaluamos la casilla donde cae el jugador
-        CasillaAntiguaBORRAR casillaActual = jugadorActual.getCasilla();
+        Casilla casillaActual = jugadorActual.getCasilla();
         solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
 
 /*        if(!solvente){
@@ -520,7 +494,7 @@ public class Juego {
 
     private void analizarCasilla(){
         Jugador j = JugadorActual();
-        CasillaAntiguaBORRAR c = j.getCasilla();
+        Casilla c = j.getCasilla();
 
         switch(c.getTipo().toLowerCase()) {
             case "especial":
@@ -554,7 +528,7 @@ public class Juego {
                 car.ejecutar(JugadorActual(), jugadores, tablero);
                 break;
             case "impuesto":
-                CasillaAntiguaBORRAR parking = tablero.encontrar_casilla("Parking");
+                Casilla parking = tablero.encontrar_casilla("Parking");
                 if (parking != null) {
                     float impuestoActual = c.getImpuesto();
                     parking.sumarValor(impuestoActual);
@@ -572,18 +546,18 @@ public class Juego {
     /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
      * Parámetro: cadena de caracteres con el nombre de la casilla.
      */
-    private void comprar(String nombre) {
+    private void comprar(String nombre) throws OperacionProhibida, DineroInsuficiente {
         Jugador jugadorActual = JugadorActual();
-        CasillaAntiguaBORRAR casillaActual = jugadorActual.getCasilla();
-        if(casillaActual.getDuenho() != banca){
-            consola.imprimir("No puedes compra esta propiedad pues ya tiene dueño.");
-            return;
-        }
-        if(!casillaActual.equals(tablero.encontrar_casilla(nombre))){
-            consola.imprimir("El jugador actual no puede comprar esa casilla pues no está en esa.");
-            return;
-        }
-        casillaActual.comprarCasilla(jugadorActual, banca);
+        Casilla casillaActual = jugadorActual.getCasilla();
+
+        if(!(casillaActual instanceof CasillaPropiedad))
+            throw new OperacionProhibida("La casilla que quieres comprar no es una propiedad adquirible.");
+
+        if(!casillaActual.equals(tablero.encontrar_casilla(nombre)))
+            throw new OperacionProhibida("El jugador actual no puede comprar esa casilla pues no está en esa.");
+
+        ((CasillaPropiedad) casillaActual).comprarCasilla(jugadorActual, banca);
+        consola.imprimir(JugadorActual().getNombre() + " ha comprado " + casillaActual.getNombre() + ". Fortuna actualizada: " + solicitante.getFortuna());
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'. 
@@ -635,9 +609,9 @@ public class Juego {
         boolean hayPropiedades = false;
 
         // Recorremos todos los lados del tablero
-        for (ArrayList<CasillaAntiguaBORRAR> lado : tablero.getPosiciones()) {
+        for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
             // Recorremos las casillas de cada lado
-            for (CasillaAntiguaBORRAR casilla : lado) {
+            for (Casilla casilla : lado) {
                 if (casilla == null) continue;
                 String tipo = casilla.getTipo();
                 Jugador duenho = casilla.getDuenho();
@@ -738,7 +712,7 @@ public class Juego {
         //Buscar casilla más rentable y calcular rentabilidad por grupo
         float maxRentabilidadGrupo = 0;
         for (Jugador j : jugadores) {
-            for (CasillaAntiguaBORRAR propiedad : j.getPropiedades()) {
+            for (Casilla propiedad : j.getPropiedades()) {
                 float rentabilidad = propiedad.getRentabilidadAcumulada();
 
                 //Casilla más rentable individual
@@ -767,8 +741,8 @@ public class Juego {
         }
 
         //Buscar casilla más frecuentada
-        for (ArrayList<CasillaAntiguaBORRAR> lado : tablero.getPosiciones()) {
-            for (CasillaAntiguaBORRAR casilla : lado) {
+        for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
+            for (Casilla casilla : lado) {
                 if (casilla != null) {
                     int visitas = casilla.getContadorVisitas();
                     if (visitas > maxFrecuencia) {
@@ -793,7 +767,7 @@ public class Juego {
 
     private float calcularFortunaTotal(Jugador j) {
         float total = j.getFortuna();
-        for (CasillaAntiguaBORRAR propiedad : j.getPropiedades()) { //Sumar el valor de todas sus propiedades
+        for (Casilla propiedad : j.getPropiedades()) { //Sumar el valor de todas sus propiedades
             total += propiedad.getValor();
             for (Edificio e : propiedad.getEdificios()) { //Sumar el valor de todos sus edificios
                 total += e.getPrecio_compra();

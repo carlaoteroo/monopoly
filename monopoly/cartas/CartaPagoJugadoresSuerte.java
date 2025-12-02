@@ -1,20 +1,20 @@
-package monopoly;
+package monopoly.cartas;
 
+import monopoly.Tablero;
+import monopoly.Valor;
 import partida.Jugador;
-import partida.Avatar;
 
 import java.util.ArrayList;
-import java.util.List;
 
-public class CartaPagoJugadores extends Carta{ //Extends para que herede de la clase Carta
+public class CartaPagoJugadoresSuerte extends CartaSuerte{
     private float cantidad; //Cantidad que el jugador paga a cada jugador
 
-    public CartaPagoJugadores(int ID, String nombre, String descripcion, String tipo, float cantidad){
-        super(ID, nombre, descripcion, tipo);
+    public CartaPagoJugadoresSuerte(int ID, String nombre, String descripcion, float cantidad){
+        super(ID, nombre, descripcion);
         this.cantidad = cantidad;
     }
 
-    public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores,Tablero tablero){
+    public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero){
         System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         float totalAPagar = cantidad * (jugadores.size() - 1);
 

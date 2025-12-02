@@ -1,17 +1,20 @@
-package monopoly;
+package monopoly.edificios;
+
+import monopoly.casillas.PropiedadSolar;
+import monopoly.casillas.*;
 
 public abstract class Edificio {
 
     private int ID;
     private float precio_compra;
     private float precio_alquiler;
-    private CasillaAntiguaBORRAR lugar;
+    private PropiedadSolar lugar;
 
     public Edificio(){
 
     }
 
-    public Edificio(CasillaAntiguaBORRAR lugar, float precio_compra, float precio_alquiler, int ID){
+    public Edificio(PropiedadSolar lugar, float precio_compra, float precio_alquiler, int ID){
         this.lugar = lugar;
         this.precio_compra = precio_compra;
         this.precio_alquiler = precio_alquiler;
@@ -30,7 +33,7 @@ public abstract class Edificio {
         return ID;
     }
 
-    public CasillaAntiguaBORRAR getLugar(){
+    public PropiedadSolar getLugar(){
         return  lugar;
     }
 

@@ -1,6 +1,6 @@
-package monopoly;
+package monopoly.exepciones;
 
-public class NoSolvente extends Exception {
+public class NoSolvente extends Excepcion {
     public NoSolvente(String message) {
         super(message);
     }

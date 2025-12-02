@@ -1,14 +1,16 @@
-package monopoly;
+package monopoly.cartas;
 
+import monopoly.Tablero;
+import monopoly.Valor;
 import partida.Jugador;
 
 import java.util.ArrayList;
 
-public class CartaDinero extends Carta{ //Extends para que herede de la clase Carta
+public class CartaDineroComunidad extends CartaComunidad{
     private float cantidad;
 
-    public CartaDinero(int ID, String nombre, String descripcion, String tipo, float cantidad) {
-        super(ID, nombre, descripcion, tipo);
+    public CartaDineroComunidad(int ID, String nombre, String descripcion, float cantidad) {
+        super(ID, nombre, descripcion);
         this.cantidad = cantidad;
     }
 

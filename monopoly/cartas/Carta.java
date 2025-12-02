@@ -1,5 +1,7 @@
-package monopoly;
+package monopoly.cartas;
 
+import monopoly.CasillaAntiguaBORRAR;
+import monopoly.Tablero;
 import partida.Jugador;
 
 import java.util.ArrayList;

@@ -7,7 +7,9 @@ import java.util.Objects;
 
 
 import monopoly.*;
-
+import monopoly.casillas.*;
+import monopoly.edificios.Edificio;
+import monopoly.exepciones.ArgumentoInvalido;
 
 public class Jugador {
 
@@ -19,8 +21,8 @@ public class Jugador {
     private boolean enCarcel; //Será true si el jugador está en la carcel
     private int tiradasCarcel; //Cuando está en la carcel, contará las tiradas sin éxito que ha hecho allí para intentar salir (se usa para limitar el número de intentos).
     private int vueltas; //Cuenta las vueltas dadas al tablero.
-    private ArrayList<CasillaAntiguaBORRAR> propiedades; //Propiedades que posee el jugador.
-    private CasillaAntiguaBORRAR casilla;
+    private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
+    private Casilla casilla;
     private HashMap<String, Float> estadisticas;
     private ArrayList<PagoPendiente> pagosPendientes;
     private int multiplicador_proximo_pago = 1;
@@ -37,7 +39,7 @@ public class Jugador {
     * avatares creados (usado para dos propósitos: evitar que dos jugadores tengan el mismo nombre y
     * que dos avatares tengan mismo ID). Desde este constructor también se crea el avatar.
      */
-    public Jugador(String nombre, String tipoAvatar, CasillaAntiguaBORRAR inicio, ArrayList<Avatar> avCreados) throws ArgumentoInvalido {
+    public Jugador(String nombre, String tipoAvatar, Casilla inicio, ArrayList<Avatar> avCreados) throws ArgumentoInvalido {
 
         for(Avatar av: avCreados ){
             if(av.obtenerJugador().nombre.equalsIgnoreCase(nombre)) {
@@ -69,7 +71,7 @@ public class Jugador {
     return this.nombre;
     }
 
-    public CasillaAntiguaBORRAR getCasilla(){
+    public Casilla getCasilla(){
         return this.casilla;
     }
 
@@ -157,7 +159,7 @@ public class Jugador {
         return this.vueltas;
     }
 
-    public ArrayList<CasillaAntiguaBORRAR> getPropiedades(){
+    public ArrayList<Casilla> getPropiedades(){
         return this.propiedades;
     }
 
@@ -177,13 +179,13 @@ public class Jugador {
         this.vueltas = vueltas;
     }
 
-    public void setCasilla(CasillaAntiguaBORRAR casilla) {
+    public void setCasilla(Casilla casilla) {
         this.casilla = casilla;
     }
 
     //Otros métodos:
     //Método para añadir una propiedad al jugador. Como parámetro, la casilla a añadir.
-    public void anhadirPropiedad(CasillaAntiguaBORRAR casilla) {
+    public void anhadirPropiedad(Casilla casilla) {
         if(propiedades == null) {
             return;
         }
@@ -192,7 +194,7 @@ public class Jugador {
     }
 
     //Método para eliminar una propiedad del arraylist de propiedades de jugador.
-    public void eliminarPropiedad(CasillaAntiguaBORRAR casilla) {
+    public void eliminarPropiedad(Casilla casilla) {
         if(propiedades == null) {
             return;
         }
@@ -222,9 +224,9 @@ public class Jugador {
 
     /*Método para establecer al jugador en la cárcel. 
     * Se requiere disponer de las casillas del tablero para ello (por eso se pasan como parámetro).*/
-    public void encarcelar(ArrayList<ArrayList<CasillaAntiguaBORRAR>> pos) {
+    public void encarcelar(ArrayList<ArrayList<Casilla>> pos) {
         this.casilla.eliminarAvatar(this.avatar);
-        CasillaAntiguaBORRAR carcel = pos.get(1).get(0); // la carcel es el primer elemento del oeste
+        Casilla carcel = pos.get(1).get(0); // la carcel es el primer elemento del oeste
         carcel.anhadirAvatar(this.avatar);
         //this.avatar.setLugar() = carcel;
         this.casilla = carcel;
@@ -269,7 +271,7 @@ public class Jugador {
         StringBuilder sb = new StringBuilder("[");
         boolean primero = true;
 
-        for (CasillaAntiguaBORRAR casilla : this.propiedades) {
+        for (Casilla casilla : this.propiedades) {
             if (!primero) {
                 sb.append(", ");  //Añade coma antes de cada elemento excepto del primero
             }
@@ -285,7 +287,7 @@ public class Jugador {
         StringBuilder sb = new StringBuilder("[");
         String separador = "";
 
-        for(CasillaAntiguaBORRAR c: propiedades){
+        for(Casilla c: propiedades){
             if(c.getHipotecada()) {
                 sb.append(separador).append(c.getNombre());
                 separador = ", ";
@@ -303,7 +305,7 @@ public class Jugador {
         StringBuilder sb = new StringBuilder("[");
         String separador = "";
 
-        for (CasillaAntiguaBORRAR casilla : this.propiedades) {
+        for (Casilla casilla : this.propiedades) {
             for(Edificio e: casilla.getEdificios()){
             sb.append(separador).append(e.toString());
             separador = ", ";
@@ -317,7 +319,7 @@ public class Jugador {
         System.out.println(this.nombre + " se ha declarado en bancarrota.");
 
         //Le damos las propiedades al duenho
-        for (CasillaAntiguaBORRAR propiedad : this.propiedades) {
+        for (Casilla propiedad : this.propiedades) {
             propiedad.setDuenho(duenho);
             duenho.anhadirPropiedad(propiedad);
         }

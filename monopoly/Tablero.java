@@ -1,5 +1,7 @@
 package monopoly;
 
+import monopoly.cartas.*;
+import monopoly.casillas.*;
 import partida.*;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -8,7 +10,7 @@ import java.util.HashMap;
 
 public class Tablero {
     //Atributos.
-    private ArrayList<ArrayList<CasillaAntiguaBORRAR>> posiciones; //Posiciones del tablero: se define como un arraylist de arraylists de casillas (uno por cada lado del tablero).
+    private ArrayList<ArrayList<Casilla>> posiciones; //Posiciones del tablero: se define como un arraylist de arraylists de casillas (uno por cada lado del tablero).
     private HashMap<String, Grupo> grupos; //Grupos del tablero, almacenados como un HashMap con clave String (será el color del grupo).
     private Jugador banca; //Un jugador que será la banca.
     static final private int longitudCasillaImprimida = 15;
@@ -28,13 +30,13 @@ public class Tablero {
         insertarCartas();
     }
 
-    public CasillaAntiguaBORRAR obtenerCasillaSalida(){
+    public Casilla obtenerCasillaSalida(){
         return this.posiciones.getFirst().getFirst();
     }
 
-    public CasillaAntiguaBORRAR obtenerCasillaCarcel(){ return this.posiciones.get(1).getFirst(); } // carcel es la primera casilla del lado oeste
+    public Casilla obtenerCasillaCarcel(){ return this.posiciones.get(1).getFirst(); } // carcel es la primera casilla del lado oeste
 
-    public ArrayList<ArrayList<CasillaAntiguaBORRAR>> getPosiciones(){
+    public ArrayList<ArrayList<Casilla>> getPosiciones(){
         return posiciones;
     }
 
@@ -42,7 +44,7 @@ public class Tablero {
         return banca;
     }
 
-    public CasillaAntiguaBORRAR obtenerCasillaPorNumero(int numero){
+    public Casilla obtenerCasillaPorNumero(int numero){
         return  posiciones.get(numero / 10).get(numero % 10);
     }
 
@@ -77,16 +79,16 @@ public class Tablero {
 
     //Método para insertar las casillas del lado sur.
     private void insertarLadoSur() {
-        CasillaAntiguaBORRAR salida = new CasillaAntiguaBORRAR("Salida", "especial", 0, this.banca);
-        CasillaAntiguaBORRAR solar1 = new CasillaAntiguaBORRAR("Solar1", "solar", 1, 600000, this.banca);
-        CasillaAntiguaBORRAR caja = new CasillaAntiguaBORRAR("Caja", "caja", 2, this.banca);
-        CasillaAntiguaBORRAR solar2 = new CasillaAntiguaBORRAR("Solar2", "solar", 3, 600000, this.banca);
-        CasillaAntiguaBORRAR imp1 = new CasillaAntiguaBORRAR("Imp1", 4, 200000, this.banca); // impuesto
-        CasillaAntiguaBORRAR trans1 = new CasillaAntiguaBORRAR("Trans1", "transporte", 5, 2000000, this.banca);
-        CasillaAntiguaBORRAR solar3 = new CasillaAntiguaBORRAR("Solar3", "solar", 6, 1000000, this.banca);
-        CasillaAntiguaBORRAR suerte = new CasillaAntiguaBORRAR("Suerte", "suerte", 7, this.banca);
-        CasillaAntiguaBORRAR solar4 = new CasillaAntiguaBORRAR("Solar4", "solar", 8, 1000000, this.banca);
-        CasillaAntiguaBORRAR solar5 = new CasillaAntiguaBORRAR("Solar5", "solar", 9, 1200000, this.banca);
+        Casilla salida = new CasillaEspecial("Salida", 0, this.banca);
+        PropiedadSolar solar1 = new PropiedadSolar("Solar1", 1, 600000, this.banca);
+        Casilla caja = new Casilla("Caja", "caja", 2, this.banca);
+        PropiedadSolar solar2 = new PropiedadSolar("Solar2", 3, 600000, this.banca);
+        Casilla imp1 = new Casilla("Imp1", 4, 200000, this.banca); // impuesto
+        Casilla trans1 = new Casilla("Trans1", "transporte", 5, 2000000, this.banca);
+        PropiedadSolar solar3 = new PropiedadSolar("Solar3", 6, 1000000, this.banca);
+        Casilla suerte = new Casilla("Suerte", "suerte", 7, this.banca);
+        PropiedadSolar solar4 = new PropiedadSolar("Solar4", 8, 1000000, this.banca);
+        PropiedadSolar solar5 = new PropiedadSolar("Solar5", 9, 1200000, this.banca);
 
         solar1.anhadirPreciosAlquiler(20000f, 400000f, 2500000f, 500000f, 500000f);
         solar2.anhadirPreciosAlquiler(40000f, 800000f, 4500000f, 900000f, 900000f);
@@ -99,22 +101,22 @@ public class Tablero {
         grupos.put("marron", g1);
         grupos.put("azul", g2);
 
-        ArrayList<CasillaAntiguaBORRAR> lado_sur =  new ArrayList<>(Arrays.asList(salida, solar1, caja, solar2, imp1, trans1, solar3, suerte, solar4, solar5));
+        ArrayList<Casilla> lado_sur =  new ArrayList<>(Arrays.asList(salida, solar1, caja, solar2, imp1, trans1, solar3, suerte, solar4, solar5));
         posiciones.add(lado_sur);
     }
 
     //Método para insertar las casillas del lado oeste.
     private void insertarLadoOeste() {
-        CasillaAntiguaBORRAR carcel = new CasillaAntiguaBORRAR("Cárcel", "especial", 10, this.banca);
-        CasillaAntiguaBORRAR solar6 = new CasillaAntiguaBORRAR("Solar6", "solar", 11, 1400000, this.banca);
-        CasillaAntiguaBORRAR serv1 = new CasillaAntiguaBORRAR("Serv1", "servicio", 12, 1500000, this.banca);
-        CasillaAntiguaBORRAR solar7 = new CasillaAntiguaBORRAR("Solar7", "solar", 13, 1400000, this.banca);
-        CasillaAntiguaBORRAR solar8 = new CasillaAntiguaBORRAR("Solar8", "solar", 14, 1600000, this.banca);
-        CasillaAntiguaBORRAR trans2 = new CasillaAntiguaBORRAR("Trans2", "transporte", 15, 2000000, this.banca);
-        CasillaAntiguaBORRAR solar9 = new CasillaAntiguaBORRAR("Solar9", "solar", 16, 1800000, this.banca);
-        CasillaAntiguaBORRAR solar10 = new CasillaAntiguaBORRAR("Solar10", "solar", 17, 1800000, this.banca);
-        CasillaAntiguaBORRAR caja = new CasillaAntiguaBORRAR("Caja", "caja", 18, this.banca);
-        CasillaAntiguaBORRAR solar11 = new CasillaAntiguaBORRAR("Solar11", "solar", 19, 2200000, this.banca);
+        Casilla carcel = new Casilla("Cárcel", "especial", 10, this.banca);
+        PropiedadSolar solar6 = new PropiedadSolar("Solar6",11, 1400000, this.banca);
+        Casilla serv1 = new Casilla("Serv1", "servicio", 12, 1500000, this.banca);
+        PropiedadSolar solar7 = new PropiedadSolar("Solar7",13, 1400000, this.banca);
+        PropiedadSolar solar8 = new PropiedadSolar("Solar8", 14, 1600000, this.banca);
+        Casilla trans2 = new Casilla("Trans2", "transporte", 15, 2000000, this.banca);
+        PropiedadSolar solar9 = new PropiedadSolar("Solar9", "solar", 16, 1800000, this.banca);
+        PropiedadSolar solar10 = new PropiedadSolar("Solar10",17, 1800000, this.banca);
+        Casilla caja = new Casilla("Caja", "caja", 18, this.banca);
+        PropiedadSolar solar11 = new PropiedadSolar("Solar11",19, 2200000, this.banca);
 
         solar6.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);
         solar7.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);
@@ -130,22 +132,22 @@ public class Tablero {
         grupos.put("violeta", g3);
         grupos.put("beis", g4);
 
-        ArrayList<CasillaAntiguaBORRAR> lado_oeste =  new ArrayList<>(Arrays.asList(carcel, solar6, serv1, solar7, solar8, trans2, solar9, caja, solar10, solar11));
+        ArrayList<Casilla> lado_oeste =  new ArrayList<>(Arrays.asList(carcel, solar6, serv1, solar7, solar8, trans2, solar9, caja, solar10, solar11));
         posiciones.add(lado_oeste);
     }
 
     //Método para insertar las casillas del lado norte.
     private void insertarLadoNorte() {
-        CasillaAntiguaBORRAR parking = new CasillaAntiguaBORRAR("Parking", "especial", 20, this.banca);
-        CasillaAntiguaBORRAR solar12 = new CasillaAntiguaBORRAR("Solar12", "solar", 21, 2200000, this.banca);
-        CasillaAntiguaBORRAR suerte = new CasillaAntiguaBORRAR("Suerte", "suerte", 22, this.banca);
-        CasillaAntiguaBORRAR solar13 = new CasillaAntiguaBORRAR("Solar13", "solar", 23, 2200000, this.banca);
-        CasillaAntiguaBORRAR solar14 = new CasillaAntiguaBORRAR("Solar14", "solar", 24, 2400000, this.banca);
-        CasillaAntiguaBORRAR trans3 = new CasillaAntiguaBORRAR("Trans3", "transporte", 25, 2000000, this.banca);
-        CasillaAntiguaBORRAR solar15 = new CasillaAntiguaBORRAR("Solar15", "solar", 26, 2600000, this.banca);
-        CasillaAntiguaBORRAR solar16 = new CasillaAntiguaBORRAR("Solar16", "solar", 27, 2600000, this.banca);
-        CasillaAntiguaBORRAR serv2 = new CasillaAntiguaBORRAR("Serv2", "servicio", 28, 1500000, this.banca);
-        CasillaAntiguaBORRAR solar17 = new CasillaAntiguaBORRAR("Solar17", "solar", 29, 2800000, this.banca);
+        AccionParking parking = new Casilla("Parking", "especial", 20, this.banca);
+        PropiedadSolar solar12 = new PropiedadSolar("Solar12",21, 2200000, this.banca);
+        AccionSuerte suerte = new Casilla("Suerte", "suerte", 22, this.banca);
+        PropiedadSolar solar13 = new PropiedadSolar("Solar13",23, 2200000, this.banca);
+        PropiedadSolar solar14 = new Casilla("Solar14", "solar", 24, 2400000, this.banca);
+        PropiedadTransporte trans3 = new Casilla("Trans3", "transporte", 25, 2000000, this.banca);
+        PropiedadSolar solar15 = new PropiedadSolar("Solar15", 26, 2600000, this.banca);
+        PropiedadSolar solar16 = new PropiedadSolar("Solar16", 27, 2600000, this.banca);
+        PropiedadServicio serv2 = new Casilla("Serv2", "servicio", 28, 1500000, this.banca);
+        PropiedadSolar solar17 = new PropiedadSolar("Solar17", 29, 2800000, this.banca);
 
         solar12.anhadirPreciosAlquiler(180000f, 2200000f, 10500000f, 2100000f, 2100000f);
         solar13.anhadirPreciosAlquiler(180000f, 2200000f, 10500000f, 2100000f, 2100000f);
@@ -159,22 +161,22 @@ public class Tablero {
         grupos.put("rojo", g6);
         grupos.put("amarillo", g7);
 
-        ArrayList<CasillaAntiguaBORRAR> lado_norte =  new ArrayList<>(Arrays.asList(parking, solar12, suerte, solar13, solar14, trans3, solar15, solar16, serv2, solar17));
+        ArrayList<Casilla> lado_norte =  new ArrayList<>(Arrays.asList(parking, solar12, suerte, solar13, solar14, trans3, solar15, solar16, serv2, solar17));
         posiciones.add(lado_norte);
     }
 
     //Método que inserta casillas del lado este.
     private void insertarLadoEste() {
-        CasillaAntiguaBORRAR irCarcel = new CasillaAntiguaBORRAR("IrCarcel", "especial", 30, this.banca);
-        CasillaAntiguaBORRAR solar18 = new CasillaAntiguaBORRAR("Solar18", "solar", 31, 3000000, this.banca);
-        CasillaAntiguaBORRAR solar19 = new CasillaAntiguaBORRAR("Solar19", "solar", 32, 3000000, this.banca);
-        CasillaAntiguaBORRAR caja = new CasillaAntiguaBORRAR("Caja", "caja", 33, this.banca);
-        CasillaAntiguaBORRAR solar20 = new CasillaAntiguaBORRAR("Solar20", "solar", 34, 3200000, this.banca);
-        CasillaAntiguaBORRAR trans4 = new CasillaAntiguaBORRAR("Trans4", "transporte", 35, 2000000, this.banca);
-        CasillaAntiguaBORRAR suerte = new CasillaAntiguaBORRAR("Suerte", "suerte", 36, this.banca);
-        CasillaAntiguaBORRAR solar21 = new CasillaAntiguaBORRAR("Solar21", "solar", 37, 3500000, this.banca);
-        CasillaAntiguaBORRAR imp2 = new CasillaAntiguaBORRAR("Imp2", 38, 200000, this.banca);
-        CasillaAntiguaBORRAR solar22 = new CasillaAntiguaBORRAR("Solar22", "solar", 39, 4000000, this.banca);
+        Casilla irCarcel = new Casilla("IrCarcel", "especial", 30, this.banca);
+        PropiedadSolar solar18 = new PropiedadSolar("Solar18", 31, 3000000, this.banca);
+        PropiedadSolar solar19 = new PropiedadSolar("Solar19", 32, 3000000, this.banca);
+        AccionComunidad caja = new AccionComunidad("Caja", 33, this.banca);
+        PropiedadSolar solar20 = new PropiedadSolar("Solar20", 34, 3200000, this.banca);
+        PropiedadTransporte trans4 = new PropiedadTransporte("Trans4",  35, 2000000, this.banca);
+        AccionSuerte suerte = new AccionSuerte("Suerte", 36, this.banca);
+        PropiedadSolar solar21 = new PropiedadSolar("Solar21",  37, 3500000, this.banca);
+        CasillaImpuesto imp2 = new CasillaImpuesto("Imp2", 38, 200000, this.banca);
+        PropiedadSolar solar22 = new Casilla("Solar22", "solar", 39, 4000000, this.banca);
 
         solar18.anhadirPreciosAlquiler(260000f, 2750000f, 12750000f, 2550000f, 2550000f);
         solar19.anhadirPreciosAlquiler(260000f, 2750000f, 12750000f, 2550000f, 2550000f);
@@ -187,13 +189,13 @@ public class Tablero {
         grupos.put("verde", g8);
         grupos.put("morado", g9);
 
-        ArrayList<CasillaAntiguaBORRAR> lado_este =  new ArrayList<>(Arrays.asList(irCarcel, solar18, solar19, caja, solar20, trans4, suerte, solar21, imp2, solar22));
+        ArrayList<Casilla> lado_este =  new ArrayList<>(Arrays.asList(irCarcel, solar18, solar19, caja, solar20, trans4, suerte, solar21, imp2, solar22));
         posiciones.add(lado_este);
     }
 
-    public CasillaAntiguaBORRAR transporteMasCercano(int posicionActual) {
+    public Casilla transporteMasCercano(int posicionActual) {
         for(int i = 1; i <= 40; i++) {
-            CasillaAntiguaBORRAR c = obtenerCasillaPorNumero(Valor.MOD(posicionActual + i, 40));
+            Casilla c = obtenerCasillaPorNumero(Valor.MOD(posicionActual + i, 40));
             if(c.getTipo().equals("transporte")) {
                 return c;
             }
@@ -204,26 +206,26 @@ public class Tablero {
     private void insertarCartas(){
 
         //Cartas suerte
-        cartasSuerte.add(new CartaMover(1 , "Suerte 1", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", "suerte", encontrar_casilla("Solar19"), true, banca));
-        cartasSuerte.add(new CartaCarcel(2,"Suerte 2", "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", "suerte"));
-        cartasSuerte.add(new CartaDinero(3, "Suerte 3", "¡Has ganado el bote de la lotería! Recibe 1.000.000€.", "suerte", 1000000));
-        cartasSuerte.add(new CartaPagoJugadores(4, "Suerte 4", "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€.", "suerte", 250000 ));
-        cartasSuerte.add(new CartaMover(5, "Suerte 5", "¡Hora punta de tráfico! Retrocede tres casillas.", "suerte", -3, false, banca));
-        cartasSuerte.add(new CartaDinero(6, "Suerte 6", "Te multan por usar el móvil mientras conduces. Paga 150.000€. ", "suerte", 150000));
-        cartasSuerte.add(new CartaMover(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", "suerte",true, 2, banca));
+        cartasSuerte.add(new CartaMoverSuerte(1 , "Suerte 1", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", encontrar_casilla("Solar19"), true, banca));
+        cartasSuerte.add(new CartaCarcelSuerte(2,"Suerte 2", "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€."));
+        cartasSuerte.add(new CartaDineroSuerte(3, "Suerte 3", "¡Has ganado el bote de la lotería! Recibe 1.000.000€.",  1000000));
+        cartasSuerte.add(new CartaPagoJugadoresSuerte(4, "Suerte 4", "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€.",250000));
+        cartasSuerte.add(new CartaMoverSuerte(5, "Suerte 5", "¡Hora punta de tráfico! Retrocede tres casillas.", -3, false, banca));
+        cartasSuerte.add(new CartaDineroSuerte(6, "Suerte 6", "Te multan por usar el móvil mientras conduces. Paga 150.000€. ",  150000));
+        cartasSuerte.add(new CartaMoverSuerte(7, "Suerte 7", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño paga al dueño el doble de la operación indicada.", true, 2, banca));
 
         //Cartas comunidad
-        cartasComunidad.add(new CartaDinero(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.", "comunidad", -500000));
-        cartasComunidad.add(new CartaCarcel(2, "Comunidad 2", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", "comunidad"));
-        cartasComunidad.add(new CartaMover(3, "Comunidad 3", "Colócate en la casilla de Salida. Cobra 2.000.000€.", "comunidad", encontrar_casilla("Salida"), true, banca));
-        cartasComunidad.add(new CartaDinero (4, "Comunidad 4", "Devolución de Hacienda. Cobra 500.000€.", "comunidad", 500000));
-        cartasComunidad.add(new CartaMover(5, "Comunidad 5", "Retrocede hasta Solar1 para comprar antigüedades exóticas.", "comunidad", encontrar_casilla("Solar1"), false, banca));
-        cartasComunidad.add(new CartaMover(6, "Comunidad 6", "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2.000.000€.", "comunidad", encontrar_casilla("Solar20"), true, banca));
+        cartasComunidad.add(new CartaDineroComunidad(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.",  -500000));
+        cartasComunidad.add(new CartaCarcelComunidad(2, "Comunidad 2", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€."));
+        cartasComunidad.add(new CartaMoverComunidad(3, "Comunidad 3", "Colócate en la casilla de Salida. Cobra 2.000.000€.", encontrar_casilla("Salida"), true, banca));
+        cartasComunidad.add(new CartaDineroComunidad(4, "Comunidad 4", "Devolución de Hacienda. Cobra 500.000€.", 500000));
+        cartasComunidad.add(new CartaMoverComunidad(5, "Comunidad 5", "Retrocede hasta Solar1 para comprar antigüedades exóticas.", encontrar_casilla("Solar1"), false, banca));
+        cartasComunidad.add(new CartaMoverComunidad(6, "Comunidad 6", "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2.000.000€.", encontrar_casilla("Solar20"), true, banca));
 
     }
 
     // funcion para obtener el color de una casilla solar
-    private String obtenerColorCasilla(CasillaAntiguaBORRAR c) {
+    private String obtenerColorCasilla(Casilla c) {
         if (!c.getTipo().equalsIgnoreCase("solar")) return Valor.UWHITE;
         String color = c.getGrupo().getColorGrupo();
         return switch (color) {
@@ -241,14 +243,14 @@ public class Tablero {
     };
 
     // funcion para obtener los avatares en una casilla
-    private String obtenerAvataresEnCasilla(CasillaAntiguaBORRAR c){
+    private String obtenerAvataresEnCasilla(Casilla c){
         if (c.getAvatares() == null || c.getAvatares().isEmpty()) return "";
         StringBuilder a = new StringBuilder(" ");
         for (Avatar av : c.getAvatares()) a.append("&").append(av.getId()); // Asumiendo getId()
         return a.toString();
     }
 
-    private String obtenerStringCasilla(CasillaAntiguaBORRAR c) {
+    private String obtenerStringCasilla(Casilla c) {
         String casilla =
                 c.getNombre() +
                 obtenerAvataresEnCasilla(c);
@@ -271,19 +273,19 @@ public class Tablero {
 
             StringBuilder sb = new StringBuilder();
 
-            ArrayList<CasillaAntiguaBORRAR> sur = posiciones.get(0);
-            ArrayList<CasillaAntiguaBORRAR> oeste = posiciones.get(1);
-            ArrayList<CasillaAntiguaBORRAR> norte = posiciones.get(2);
-            ArrayList<CasillaAntiguaBORRAR> este = posiciones.get(3);
+            ArrayList<Casilla> sur = posiciones.get(0);
+            ArrayList<Casilla> oeste = posiciones.get(1);
+            ArrayList<Casilla> norte = posiciones.get(2);
+            ArrayList<Casilla> este = posiciones.get(3);
 
             // primera linea (norte + irCarcel)
             sb.append("\n");
             sb.append(linea__);  //linea separadora horizontal
-            for (CasillaAntiguaBORRAR c: norte) {
+            for (Casilla c: norte) {
                 String s = obtenerStringCasilla(c);
                 sb.append(obtenerStringCasilla(c));
             }
-            CasillaAntiguaBORRAR irCarcel = este.getFirst();
+            Casilla irCarcel = este.getFirst();
             sb.append(obtenerStringCasilla(irCarcel));
             sb.append("|\n");
 
@@ -291,8 +293,8 @@ public class Tablero {
 
             // este y oeste
             for (int i = 1; i <= 9; i++) {
-                CasillaAntiguaBORRAR izquierda = oeste.get(oeste.size() - i);
-                CasillaAntiguaBORRAR derecha = este.get(i);
+                Casilla izquierda = oeste.get(oeste.size() - i);
+                Casilla derecha = este.get(i);
                 sb.append(obtenerStringCasilla(izquierda))
                         .append("|")
                         .append(i == 9 ? linea__centro__ultima : linea__centro__)
@@ -301,9 +303,9 @@ public class Tablero {
             }
 
             // ultima linea (sur + Carcel)
-            CasillaAntiguaBORRAR carcel = oeste.getFirst();
+            Casilla carcel = oeste.getFirst();
             sb.append(obtenerStringCasilla(carcel));
-            for (CasillaAntiguaBORRAR c : sur.reversed()) {
+            for (Casilla c : sur.reversed()) {
                 sb.append(obtenerStringCasilla(c));
             }
             sb.append("|\n");
@@ -313,9 +315,9 @@ public class Tablero {
     }
     
     //Método usado para buscar la casilla con el nombre pasado como argumento:
-    public CasillaAntiguaBORRAR encontrar_casilla(String nombre){
-        for(ArrayList<CasillaAntiguaBORRAR> lado : posiciones){
-            for(CasillaAntiguaBORRAR casilla : lado){
+    public Casilla encontrar_casilla(String nombre){
+        for(ArrayList<Casilla> lado : posiciones){
+            for(Casilla casilla : lado){
                 if(casilla.getNombre().equalsIgnoreCase(nombre)){
                     return casilla;
                 }
