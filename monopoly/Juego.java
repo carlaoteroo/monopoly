@@ -511,46 +511,48 @@ public class Juego {
         Jugador j = JugadorActual();
         Casilla c = j.getCasilla();
 
-        switch(c.getTipo().toLowerCase()) {
-            case "especial":
-                switch(c.getNombre().toLowerCase())
-                {
-                    case "ircarcel":
-                        j.encarcelar(tablero.getPosiciones());
-                        break;
-                    case "parking":
-                        float valor = c.getValor();
-                        j.sumarFortuna(valor);
-                        consola.imprimir(j.getNombre() + " cobra " + valor + "$ del bote del parking.");
-                        c.sumarValor(-valor);
+        if (c instanceof AccionParking parking) {
+            float bote = parking.getBote();
+            if (bote > 0) {
+                j.sumarFortuna(bote);
+                consola.imprimir(j.getNombre() + " cobra " + bote + "$ del bote del parking.");
+                parking.vaciarBote();
+                j.modificarEstadistica(Valor.premiosInversionesOBote, bote);
+            } else {
+                consola.imprimir("El parking está vacío. No hay bote para cobrar.");
+            }
+        }
+        else if (c instanceof CasillaEspecial) {
+            // Ahora aquí sí manejamos las CasillaEspecial
+            switch(c.getNombre().toLowerCase()) {
+                case "ircarcel":
+                    j.encarcelar(tablero.getPosiciones());
+                    break;
+                case "carcel":
+                    consola.imprimir(j.getNombre() + " está de visita en la cárcel");
+                    break;
+            }
+        }
+        else if (c instanceof AccionSuerte) {
+            Carta cars = tablero.obtenerCartaSuerte();
+            consola.imprimir("Caes en suerte y sacas una carta. Te ha tocado la carta " + cars.getNombre());
+            cars.ejecutar(j, jugadores, tablero);
+        }
+        else if (c instanceof AccionComunidad) {
+            Carta carc = tablero.obtenerCartaComunidad();
+            consola.imprimir("Caes en comunidad y sacas una carta. Te ha tocado la carta " + carc.getNombre());
+            carc.ejecutar(j, jugadores, tablero);
+        }
+        else if (c instanceof CasillaImpuesto impuestoCasilla) {
+            float impuestoActual = impuestoCasilla.getImpuesto();
 
-                        j.modificarEstadistica(Valor.premiosInversionesOBote, valor);
-                        break;
-                    case "carcel":
-                        consola.imprimir(j.getNombre() + "está de visita en la carcel");
-                        break;
-
-                }
-                break;
-            case "suerte":
-                Carta cars = tablero.obtenerCartaSuerte();
-                consola.imprimir("Caes en surte y sacas una carta. Te ha tocado la carta " + cars.getNombre());
-                cars.ejecutar(JugadorActual(), jugadores, tablero);
-                break;
-            case "caja":
-                Carta car = tablero.obtenerCartaComunidad();
-                consola.imprimir("Caes en comunidad y sacas una carta. Te ha tocado la carta " + car.getNombre());
-                car.ejecutar(JugadorActual(), jugadores, tablero);
-                break;
-            case "impuesto":
-                Casilla parking = tablero.encontrar_casilla("Parking");
-                if (parking != null) {
-                    float impuestoActual = c.getImpuesto();
-                    parking.sumarValor(impuestoActual);
-                    float boteActual = parking.getValor();
-                    consola.imprimir("Se añaden " + impuestoActual + "€ al bote del Parking. Bote actual: " + boteActual + "€");
-                }
-                break;
+            //Buscar el parking
+            Casilla parking = tablero.encontrar_casilla("Parking");
+            if (parking instanceof AccionParking accionParking) {
+                accionParking.añadirAlBote(impuestoActual);
+                float boteActual = accionParking.getBote();
+                consola.imprimir("Se añaden " + impuestoActual + "€ al bote del Parking. Bote actual: " + boteActual + "€");
+            }
         }
     }
 
@@ -750,7 +752,11 @@ public class Juego {
         float maxRentabilidadGrupo = 0;
         for (Jugador j : jugadores) {
             for (Casilla propiedad : j.getPropiedades()) {
-                float rentabilidad = propiedad.getRentabilidadAcumulada();
+                float rentabilidad = 0;
+
+                if (propiedad instanceof CasillaPropiedad prop) {
+                    rentabilidad = prop.getRentabilidadAcumulada();
+                }
 
                 //Casilla más rentable individual
                 if (rentabilidad > maxRentabilidad) {
@@ -759,15 +765,18 @@ public class Juego {
                 }
 
                 //Sumar al grupo si es solar
-                if (propiedad.getTipo().equals("solar") && propiedad.getGrupo() != null) {
-                    String colorGrupo = propiedad.getGrupo().getColorGrupo(); //Obtiene el color/grupo al que pertenece la propiedad
-                    float rentabilidadActual = rentabilidadGrupos.getOrDefault(colorGrupo, 0f); //Si la clave existe en el HasMap devuelve su valor, sino el por defecto (0.f)
-                    rentabilidadGrupos.put(colorGrupo, rentabilidadActual + rentabilidad); //Le suma al HasMap la rentabilidad de esta propiedad a la rentabilidad total del grupo
+                if (propiedad instanceof PropiedadSolar solar) {
+                    if (solar.getGrupo() != null) {
+                        String colorGrupo = solar.getGrupo().getColorGrupo();
+                        float rentabilidadActual = rentabilidadGrupos.getOrDefault(colorGrupo, 0f);
+                        float nuevaRentabilidad = rentabilidadActual + rentabilidad;
+                        rentabilidadGrupos.put(colorGrupo, nuevaRentabilidad);
 
-                    //Actualizar grupo más rentable
-                    if (rentabilidadActual + rentabilidad > maxRentabilidadGrupo) {
-                        maxRentabilidadGrupo = rentabilidadActual + rentabilidad;
-                        grupoMasRentable = colorGrupo;
+                        //Actualizar grupo más rentable
+                        if (nuevaRentabilidad > maxRentabilidadGrupo) {
+                            maxRentabilidadGrupo = nuevaRentabilidad;
+                            grupoMasRentable = colorGrupo;
+                        }
                     }
                 }
             }
@@ -820,7 +829,7 @@ public class Juego {
         return total;
     }
 
-    private void estadJugador(String[] partes){ //PROBAR SE SUPONE QUE HECHO
+    private void estadJugador(String[] partes){
         String nombreBuscado = partes[1];
 
         for (Jugador j : jugadores) {
