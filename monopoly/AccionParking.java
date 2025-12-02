@@ -10,7 +10,7 @@ public class AccionParking extends CasillaAccion {
     //Constructor
     public AccionParking(String nombre, int posicion) {
         super(nombre, posicion);
-        this.bote = 0; // Empieza vacío
+        this.bote = 0; //Empieza vacío
     }
 
     @Override
@@ -41,7 +41,7 @@ public class AccionParking extends CasillaAccion {
                 "}";
     }
 
-    // Métodos para manejar el bote (desde otras clases)
+    //Métodos para manejar el bote (desde otras clases)
     public void añadirAlBote(float cantidad) {
         if (cantidad > 0) {
             bote += cantidad;

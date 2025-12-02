@@ -4,9 +4,7 @@ import partida.*;
 
 public class CasillaEspecial extends Casilla {
 
-    public CasillaEspecial(String nombre, int posicion, Jugador duenho) {
-        super(nombre, posicion, duenho);
-    }
+    public CasillaEspecial(String nombre, int posicion, Jugador duenho) {super(nombre, posicion, duenho);}
 
     private String imprimirJugadoresEnCarcel() {
         if (this.getAvatares() == null || this.getAvatares().isEmpty()) {
@@ -31,13 +29,39 @@ public class CasillaEspecial extends Casilla {
         return sb.toString();
     }
 
-    @Override
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
-        return false;
+        //Lógica para casillas especiales (cárcel, ir a la cárcel, salida)
+        String nombreCasilla = this.getNombre().toLowerCase();
+
+        switch(nombreCasilla) {
+            case "cárcel":
+            case "carcel":
+                System.out.println(actual.getNombre() + " está de visita en la cárcel");
+                break;
+            case "ircarcel":
+            case "ir a la cárcel":
+                System.out.println(actual.getNombre() + " debe ir a la cárcel");
+                break;
+            case "salida":
+                System.out.println(actual.getNombre() + " está en la salida");
+                break;
+        }
+        return true; //Las casillas especiales no causan bancarrota
     }
 
     @Override
     public String infoCasilla() {
-        return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n")
+                .append("tipo: especial,\n")
+                .append("nombre: ").append(getNombre()).append(",\n")
+                .append("posicion: ").append(getPosicion()).append(",\n");
+
+        if (getNombre().equalsIgnoreCase("carcel") || getNombre().equalsIgnoreCase("cárcel")) {
+            sb.append("jugadores: ").append(imprimirJugadoresEnCarcel()).append("\n");
+        }
+
+        sb.append("}");
+        return sb.toString();
     }
 }

@@ -11,7 +11,6 @@ public abstract class CasillaAccion extends Casilla {
     //Método abstracto es para ejecutar la acción específica
     public abstract void ejecutarAccion(Jugador jugador, Jugador banca);
 
-
     @Override
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
         return false;

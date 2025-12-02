@@ -8,7 +8,7 @@ public class PropiedadTransporte extends CasillaPropiedad {
     }
 
     @Override
-    public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {ç
+    public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
         if (this.getDuenho() != null && !this.getDuenho().equals(actual) && !this.getDuenho().equals(banca)) {
             float alquiler = this.getValor();
 

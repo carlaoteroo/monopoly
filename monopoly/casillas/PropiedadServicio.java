@@ -34,13 +34,21 @@ public class PropiedadServicio extends CasillaPropiedad {
     }
 
     private float calcularAlquiler(int tirada) {
-        // Lógica del Monopoly:
-        // Si el dueño tiene 1 servicio: alquiler = 4 * tirada
-        // Si el dueño tiene 2 servicios: alquiler = 10 * tirada
-        // Necesitarías contar cuántos servicios tiene el dueño
-        // Por ahora, usaremos un factor fijo como en tu código original
+        //Contar cuántos servicios tiene el dueño
+        int serviciosPoseidos = 0;
+        for (Casilla propiedad : getDuenho().getPropiedades()) {
+            if (propiedad instanceof PropiedadServicio) { //Devuelve true si propiedad es un objeto de la clase PropiedadServicio.
+                serviciosPoseidos++;
+            }
+        }
 
-        return 4 * tirada * Valor.FACTOR_SERVICIO;
+        if (serviciosPoseidos == 1) {
+            return 4 * tirada * Valor.FACTOR_SERVICIO;
+        } else if (serviciosPoseidos >= 2) {
+            return 10 * tirada * Valor.FACTOR_SERVICIO;
+        }
+
+        return 4 * tirada * Valor.FACTOR_SERVICIO; //Por defecto
     }
 
     @Override

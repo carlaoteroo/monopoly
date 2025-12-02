@@ -1,6 +1,6 @@
 package monopoly.casillas;
 
-import monopoly.edificios.Edificio;
+import monopoly.edificios.*;
 import monopoly.Valor;
 import partida.Jugador;
 
@@ -132,7 +132,7 @@ public class PropiedadSolar extends CasillaPropiedad {
                     Iterator<Edificio> iterator = edificios.iterator(); //Iterator para recorrer la lista edificios de forma segura (porque vamos a borrar al iterar)
                     while (iterator.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iterator.next();
-                        if (e.getTipo().equals("casa")) {
+                        if (e instanceof Casa) {
                             j.sumarFortuna(e.getPrecio_compra());
                             iterator.remove(); //Se borra ese edificio de la lista edificios
                             numCasas--;
@@ -152,14 +152,14 @@ public class PropiedadSolar extends CasillaPropiedad {
                     return;
                 }
 
-                System.out.println("El jugador no tiene casas que vender en " + this.nombre);
+                System.out.println("El jugador no tiene casas que vender en " + this.getNombre());
                 break;
             case "hotel":
                 Iterator<Edificio> iterator = edificios.iterator();
                 if (nivel == 1) {
                     while (iterator.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iterator.next();
-                        if (e.getTipo().equals("hotel")) {
+                        if (e instanceof Hotel) {
                             j.sumarFortuna(e.getPrecio_compra());
                             iterator.remove(); //Se borra ese edificio de la lista edificios
                             break;
@@ -172,14 +172,14 @@ public class PropiedadSolar extends CasillaPropiedad {
                     }
                 }
 
-                System.out.println("El jugador no tiene hoteles que vender en " + this.nombre);
+                System.out.println("El jugador no tiene hoteles que vender en " + this.getNombre());
                 break;
             case "piscina":
                 if (nivel == 2) {
                     Iterator<Edificio> iteratorPiscina = edificios.iterator();
                     while (iteratorPiscina.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iteratorPiscina.next();
-                        if (e.getTipo().equals("piscina")) {
+                        if (e instanceof Piscina) {
                             j.sumarFortuna(e.getPrecio_compra());
                             iteratorPiscina.remove(); //Se borra ese edificio de la lista edificios
                             break;
@@ -198,7 +198,7 @@ public class PropiedadSolar extends CasillaPropiedad {
                     Iterator<Edificio> iteratorPista = edificios.iterator();
                     while (iteratorPista.hasNext()) { //Mientras el iterator tenga siguiente (haya más edificios en la lista)
                         Edificio e = iteratorPista.next();
-                        if (e.getTipo().equals("pista_deporte")) {
+                        if (e instanceof PistaDeporte) {
                             j.sumarFortuna(e.getPrecio_compra());
                             iteratorPista.remove(); //Se borra ese edificio de la lista edificios
                             break;
@@ -238,7 +238,7 @@ public class PropiedadSolar extends CasillaPropiedad {
 
                     j.sumarFortuna(precios_compra[0] * -1);
                     j.sumarGastos(precios_compra[0]);
-                    this.edificios.add(new Edificio("casa", this, precios_compra[0], precios_alquiler[1]));
+                    this.edificios.add(new Casa(this, precios_compra[0], precios_alquiler[1]));
                     numCasas++;
                     System.out.println("Se ha construido una casa en " + this.getNombre() + " ahora hay: " + numCasas);
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[0]);
@@ -254,10 +254,10 @@ public class PropiedadSolar extends CasillaPropiedad {
                     }
                     j.sumarFortuna(precios_compra[1] * -1);
                     j.sumarGastos(precios_compra[1]);
-                    this.edificios.add(new Edificio("hotel", this, precios_compra[1], precios_alquiler[2]));
+                    this.edificios.add(new Hotel( this, precios_compra[1], precios_alquiler[2]));
 
                     //Al crear hotel borramos las casas
-                    edificios.removeIf(e -> e.getTipo().equals("casa"));
+                    edificios.removeIf(e -> e instanceof Casa);
                     nivel = 1;
                     numCasas = 0;
                     System.out.println("Se ha construido un hotel en " + this.getNombre());
@@ -265,7 +265,7 @@ public class PropiedadSolar extends CasillaPropiedad {
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[1]);
                     return;
                 }
-                System.out.println("No se pueden construir un hotel en " + this.getNombre() + " porque no hay 4 casas.");
+                System.out.println("No se puede construir un hotel en " + this.getNombre() + " porque no hay 4 casas.");
                 break;
             case "piscina":
                 if (this.nivel == 1) {
@@ -275,30 +275,32 @@ public class PropiedadSolar extends CasillaPropiedad {
                     }
                     j.sumarFortuna(precios_compra[2] * -1);
                     j.sumarGastos(precios_compra[2]);
-                    this.edificios.add(new Edificio("piscina", this, precios_compra[2], precios_alquiler[3]));
+                    this.edificios.add(new Piscina( this, precios_compra[2], precios_alquiler[3]));
 
                     nivel = 2;
                     System.out.println("Se ha construido una piscina en " + this.getNombre());
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[2]);
-                    break;
+                    return;
                 }
-                System.out.println("No se pueden construir una piscina en " + this.getNombre() + " porque no hay un hotel.");
+                System.out.println("No se puede construir una piscina en " + this.getNombre() + " porque no hay un hotel.");
                 break;
             case "pista_deporte":
-                if (nivel == 2) {
-                    if (j.getFortuna() < precios_compra[1]) {
-                        System.out.println("El jugador no tiene suficiente dinero para adquirir a pista de deporte");
+                if (nivel == 4) {
+                    if (j.getFortuna() < precios_compra[3]) {
+                        System.out.println("El jugador no tiene suficiente dinero para adquirir una pista de deporte");
                         return;
                     }
+
                     j.sumarFortuna(precios_compra[3] * -1);
                     j.sumarGastos(precios_compra[3]);
-                    this.edificios.add(new Edificio("pista_deporte", this, precios_compra[3], precios_alquiler[4]));
+                    this.edificios.add(new PistaDeporte(this, precios_compra[3], precios_alquiler[4]));
 
                     nivel = 3;
                     System.out.println("Se ha construido una pista de deporte en " + this.getNombre());
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[3]);
+                    return;
                 }
-                System.out.println("No se pueden construir pista de deporte en " + this.getNombre() + " porque no hay una piscina.");
+                System.out.println("No se puede construir una pista de deporte en " + this.getNombre() + " porque no hay una piscina.");
                 break;
             default:
                 System.out.println("Edificio incorrecto, usa: 'casa', 'hotel', 'piscina' o 'pista_deporte'");
@@ -319,21 +321,16 @@ public class PropiedadSolar extends CasillaPropiedad {
 
         boolean primeraCasa = true;
         for (Edificio e : edificios) {
-            switch (e.getTipo()) {
-                case "casa":
-                    if (!primeraCasa) sbCasas.append(", ");
-                    sbCasas.append(e.toString());
-                    primeraCasa = false;
-                    break;
-                case "hotel":
-                    sbHoteles.append(e.toString());
-                    break;
-                case "piscina":
-                    sbPiscinas.append(e.toString());
-                    break;
-                case "pista_deporte":
-                    sbPistas.append(e.toString());
-                    break;
+            if (e instanceof Casa) {
+                if (!primeraCasa) sbCasas.append(", ");
+                sbCasas.append(e.toString());
+                primeraCasa = false;
+            } else if (e instanceof Hotel) {
+                sbHoteles.append(e.toString());
+            } else if (e instanceof Piscina) {
+                sbPiscinas.append(e.toString());
+            } else if (e instanceof PistaDeporte) {
+                sbPistas.append(e.toString());
             }
         }
 
@@ -361,24 +358,41 @@ public class PropiedadSolar extends CasillaPropiedad {
     //Implementar métodos abstractos
     @Override
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
+        //Si la casilla tiene dueño y no es el jugador actual ni la banca
         if (getDuenho() != null && !this.getDuenho().equals(actual) && !this.getDuenho().equals(banca)) {
-            if (hipotecada) {
-                // Si está hipotecada, no se paga alquiler
+
+            if (hipotecada) { //Si está hipotecada, no se paga alquiler
                 return true;
             }
 
+            //Calcular alquiler base + edificios
             float alquiler = this.precios_alquiler[0];
-            for (Edificio ed : this.edificios) {
-                alquiler += ed.getPrecio_alquiler();
+            for (Edificio e : this.edificios) {
+                alquiler += e.getPrecio_alquiler();
             }
 
+            //Verificar si puede pagar
             if (actual.getFortuna() >= alquiler) {
+                //PAGAR ALQUILER
                 actual.sumarFortuna(-alquiler);
                 this.getDuenho().sumarFortuna(alquiler);
                 this.sumarRentabilidad(alquiler);
+                System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.getDuenho().getNombre());
+
+                //Estadísticas
+                actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
+                getDuenho().modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                 return true;
             } else {
+                //NO PUEDE PAGAR -> crear pago pendiente
                 System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre());
+                System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                actual.anhadirPagoPendiente(new Jugador.PagoPendiente(
+                        this.getDuenho(),
+                        alquiler,
+                        Valor.cobroDeAlquileres,
+                        Valor.pagoDeAlquileres
+                ));
                 return false;
             }
         }
@@ -398,5 +412,4 @@ public class PropiedadSolar extends CasillaPropiedad {
                 .append("}");
         return sb.toString();
     }
-}
 }

@@ -3,12 +3,14 @@ package monopoly.cartas;
 import monopoly.CasillaAntiguaBORRAR;
 import monopoly.Tablero;
 import monopoly.Valor;
+import monopoly.casillas.Casilla;
+import monopoly.casillas.CasillaAccion;
 import partida.Jugador;
 
 import java.util.ArrayList;
 
 public class CartaMoverSuerte extends CartaSuerte {
-    private CasillaAntiguaBORRAR destino;
+    private Casilla destino;
     private boolean cobraSalida;
     private int saltos;
     private String subtipo; //TP, SALTAR o TRANS
@@ -45,7 +47,7 @@ public class CartaMoverSuerte extends CartaSuerte {
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
         System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         int tirada = 0;
-        CasillaAntiguaBORRAR casilla_obj = destino;
+        Casilla casilla_obj = destino;
 
         if(subtipo.equalsIgnoreCase("TRANS")) { //Dependiendo del subtipo hace lo que se pida
             casilla_obj = tablero.transporteMasCercano(jugador.getCasilla().getPosicion()); //Busca el transporte más cercano
@@ -61,6 +63,5 @@ public class CartaMoverSuerte extends CartaSuerte {
         jugador.setNo_cobrar_proxima_salida(!cobraSalida);  //ahora que fixen esto doume conta que non facia falta 💕  //si que facia falta 🩹
         jugador.getAvatar().moverAvatar(tablero.getPosiciones(), tirada);
         casilla_obj.evaluarCasilla(jugador, banca, tirada);
-
     }
 }
