@@ -14,7 +14,7 @@ import monopoly.exepciones.Excepcion;
 import monopoly.exepciones.OperacionProhibida;
 import partida.*;
 
-public class Juego {
+public class Juego implements Comando {
 
     //Atributos
     private ArrayList<Jugador> jugadores; //Jugadores de la partida.
@@ -85,57 +85,13 @@ public class Juego {
         Casilla propiedad;
 
         switch (palabras[0]) {
-            case "comandos":
-                leerComandosArchivo();
-                break;
-            case "ayuda":
-                listarAcciones();
-                break;
-            case "crear": //Crear jugador
-                    crearJugador(palabras);
-                break;
-            case "jugador":  //Imprimir que jugador tiene el turno
-                consola.imprimir("El jugador actual es: " + JugadorActual().getNombre());
-                break;
-            case "lanzar":  //Lanzar dados
-                if (jugadores.toArray().length < 2)
-                    throw new ArgumentoInvalido("Tienen que haber mínimo dos jugadores para empezar a jugar");
-
-                partidaEmpezada = true;
-                lanzarDados(comando);
-                consola.imprimir(tablero.toString());
-                break;
-            case "listar":
-                if(palabras.length < 2)
-                    throw new ArgumentoInvalido("Opción incorrecta en comando listar, usar 'jugadores' o 'enventa'");
-
-                switch (palabras[1]) {
-                    case "jugadores":
-                        listarJugadores();
-                        break;
-                    case "enventa":
-                        listarVenta();
-                        break;
-                    case "avatares":
-                        listarAvatares();
-                        break;
-                    case "edificios":
-                            if(palabras.length == 3) // listar edificios por color
-                                listarEdificiosGrupo(palabras[2]);
-                            else //listar edificios
-                                listarEdificios();
-                        break;
-                    default:
-                        consola.imprimir("Opción incorrecta en comando listar, usar 'jugadores', 'enventa', 'edifcios' o 'edificios <color>'");
-                        break;
-                }
-                break;
-            case "salir":
-                if((palabras.length < 2) || !(palabras[1].equals("carcel") || palabras[1].equals("cárcel")))
-                    throw new ArgumentoInvalido("Opción incorrecta en comando salir, usar 'salir carcel'");
-
-                salirCarcel();
-                break;
+            case "comandos" -> leerComandosArchivo();
+            case "ayuda" -> ayuda();
+            case "crear" -> crearJugador(palabras);
+            case "jugador" -> imprimirJugadorActual();
+            case "lanzar" -> lanzarDados(comando);
+            case "listar" -> listar(palabras);
+            case "salir" -> salirCarcel(palabras);
             case "describir":
                 if (palabras.length < 2)
                     throw new ArgumentoInvalido("Opción incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
@@ -151,23 +107,16 @@ public class Juego {
                 else                                  //Describir casilla
                     descCasilla(palabras[1]);
                 break;
-            case "acabar": //Acabar turno
-                acabarTurno();
-                break;
-            case "comprar": //Comprar una propiedad
-                if(palabras.length < 2)
-                    throw new ArgumentoInvalido("Opción incorrecta en comando comprar, usar 'comprar <casilla>'");
-
-                comprar(palabras[1]);
-                break;
+            case "acabar" -> acabarTurno();
+            case "comprar" -> comprar(palabras);
             case "edificar": //Construir un edificio
                 if (palabras.length < 2) {
                     consola.imprimir("Opción incorrecta en comando edificar, usar 'edificar <edificio>'");
                     break;
                 }
 
-                if (JugadorActual().getCasilla() instanceof PropiedadSolar solarActual) {
-                    solarActual.edificarEdificios(palabras[1], JugadorActual());
+                if (jugadorActual().getCasilla() instanceof PropiedadSolar solarActual) {
+                    solarActual.edificarEdificios(palabras[1], jugadorActual());
                 } else {
                     consola.imprimir("No se puede edificar aquí. Solo se puede edificar en solares.");
                 }
@@ -181,7 +130,7 @@ public class Juego {
                 if(propiedad == null)
                     throw new OperacionProhibida("La propiedad no existe");
 
-                if(propiedad.getDuenho() != JugadorActual())
+                if(propiedad.getDuenho() != jugadorActual())
                     throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
 
                 if (propiedad instanceof PropiedadSolar solar) {
@@ -200,7 +149,7 @@ public class Juego {
                 if(propiedad == null)
                     throw new OperacionProhibida("La propiedad no existe");
 
-                if(propiedad.getDuenho() != JugadorActual())
+                if(propiedad.getDuenho() != jugadorActual())
                     throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
 
                 if (propiedad instanceof PropiedadSolar solar) {
@@ -223,130 +172,30 @@ public class Juego {
                     throw new OperacionProhibida("Solo se pueden vender edificios de solares.");
                 }
 
-                solar.venderEdificios(palabras[1], JugadorActual(), cantidad);
+                solar.venderEdificios(palabras[1], jugadorActual(), cantidad);
                 break;
             case "estadisticas":
             case "estadísticas":
                 if(palabras.length==1){
-                    estadJuego(); //Mostrar las estadísticas del juego
+                    estadisticas(); //Mostrar las estadísticas del juego
                 } else{
-                    estadJugador(palabras); //Mostrar las estadísticas del jugador
+                    estadisticasJugador(palabras); //Mostrar las estadísticas del jugador
                 }
                 break;
-            case "ver": //Ver tablero
-                consola.imprimir(tablero.toString());
-                break;
-            default:
-                consola.imprimir("Comando invalido");
-                break;
+            case "ver" -> verTablero();
+            default -> consola.imprimir("Comando invalido");
         }
     }
 
-    private void leerComandosArchivo(){
-        File archivo = new File("./" + nombre_archivo); //Definimos el archivo
-        Scanner leerarchivo;
-        try {
-            leerarchivo = new Scanner(archivo); //Abre el archivo
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e); //Si no funciona da error
-        }
-        while(leerarchivo.hasNextLine()) {
-            String texto = leerarchivo.nextLine(); //lee archivo
-            analizarComando(texto); //Se realizan los comandos dados
-        }
-    }
-
-    private boolean esAvatarValido(String avatar) {
-
-        return Arrays.asList(Avatar.tipos_validos).contains(avatar);
-    }
-
-    private void listarAcciones(){
-        String sb = "Comandos posibles: \n" +
-                "comandos: lee comandos del archivo: " + nombre_archivo + "\n" +
-                "crear jugador <nombre> <avatar>\n" +
-                "lanzar dados: lanza dos dados aleatoriamente \n" +
-                "lanzar dados X+Y: fuerza el valor de los dados a X e Y \n" +
-                "jugador: imprime el jugador que tiene el turno \n" +
-                "listar jugadores: lista los jugadores \n" +
-                "listar enventa: lista las propiedades en venta\n" +
-                "listar edificios: lista los edificios construidos\n" +
-                "listar edificios <color_grupo>: lista los edificios de un grupo (colores: marron, azul, violeta, beis, rojo, amarillo, verde, morado)\n" +
-                "listar avatares: lista los avatares \n" +
-                "salir carcel: paga la fianza para salir de la carcel \n" +
-                "describir jugador <nombre_jugador>: describe al jugador \n" +
-                "describir <casilla>: describe la casilla\n" +
-                "describir <avatar>: describe el avatar con ID <avatar>\n" +
-                "acabar turno: el jugador acaba su turno \n" +
-                "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
-                "edificar <tipo_edificio>: construye un edificio (edificios: casa, hotel, piscina y pista de deporte)\n" +
-                "hipotecar <propiedad>: hipoteca una propiedad\n" +
-                "deshipotecar <propiedad>: deshipoteca una propiedad\n" +
-                "vender <edificio> <propiedad> <cantidad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
-                "estadísticas: muestra las estadísticas del juego \n" +
-                "estadísticas <nombre_jugador> \n" +
-                "ver: imprime el tablero \n";
-        consola.imprimir(sb);
-    }
-
-    private void listarEdificios() {
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("{");
-
-        for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
-            for (Casilla casilla : lado) {
-                if (casilla instanceof PropiedadSolar solar) {
-                    for(Edificio e : solar.getEdificios()) {
-                        consola.imprimir(e.obtenerInformacion());
-                    }
-                }
-            }
-        }
-
-        sb.append("}");
-        consola.imprimir(sb.toString());
-    }
-
-    private void listarEdificiosGrupo(String colorGrupo){
-        Grupo g = tablero.obtenerGrupoPorColor(colorGrupo);
-        if(g == null){
-            consola.imprimir("Grupo " + colorGrupo+ " no encontrado");
-            return;
-        }
-        int[] niveles = {0, 0, 0, 0};
-
-        for(PropiedadSolar c : g.getMiembros()){
-            consola.imprimir(c.obtenerEdificiosString());
-            int nivel = c.getNivel();
-            if(nivel > 0 && nivel < 3)
-                niveles[nivel + 1] += 1;
-            else if (nivel == 0)
-                niveles[0] += 4 - c.getNumCasas();
-                if(c.getNumCasas() == 4)
-                    niveles[1]+= 1;
-        }
-/*        StringBuilder sb = new StringBuilder().append("Aún se pueden construir: ");
-        if(niveles[0] > 0)
-            sb.append(niveles[0]).append(" casas, ");
-        if(niveles[1] > 0)
-            sb.append(niveles[1]).append(" hoteles, ");
-        if(niveles[2] > 0)
-            sb.append(niveles[2]).append(" piscinas, ");
-        if(niveles[3] > 0)
-            sb.append(niveles[3]).append(" pistas de deporte.");*/
-
-        consola.imprimir("Falta por construir: " + niveles[0] + " casas, " + niveles[1] + " hoteles, " + niveles[2] + " piscinas y " + niveles[3] + " pistas de deporte.");
-    }
-
+    //comandos de jugador
     //Crea un jugador con el formato: crear jugador <nombre> <avatar>
-    private void crearJugador(String[] palabras) throws Excepcion {
+    public void crearJugador(String[] palabras) throws Excepcion {
         if(partidaEmpezada)
             throw new OperacionProhibida("La partida ya está empezada, no se pueden añadir nuevos jugadores.");
 
         if (palabras.length < 4)
             throw new ArgumentoInvalido("Comando crear incompleto. Uso: crear jugador <nombre> <avatar>");
-        
+
         if (palabras[1].equals("jugador")) {
             String nombre = palabras[2];
             String avatarTipo = palabras[3];
@@ -373,47 +222,13 @@ public class Juego {
         }
     }
 
-    /*Método que realiza las acciones asociadas al comando 'describir jugador'.
-     * Parámetro: comando introducido
-     */
-    private void descJugador(String[] partes) {
-        String nombreBuscado = partes[2];
-        for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
-            String nombre = j.getNombre(); //Obtenemos el nombre del jugador actual
-            if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayúsculas o minúsculas
-                consola.imprimir(j.toString()); //Mostramos la información del jugador
-                break;
-            }
-        }
-    }
-
-    /*Método que realiza las acciones asociadas al comando 'describir avatar'.
-     * Parámetro: id del avatar a describir.
-     */
-    private void descAvatar(String ID) {
-        for(Avatar av: avatares){
-            if(av.getId().equals(ID)){
-                consola.imprimir(av.toString());
-                return;
-            }
-        }
-        consola.imprimir("No existe el avatar con el id: " + ID);
-    }
-
-    /* Método que realiza las acciones asociadas al comando 'describir nombre_casilla'.
-     * Parámetros: nombre de la casilla a describir.
-     */
-    private void descCasilla(String nombre) {
-        Casilla casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
-        if(casilla == null) //Comprobamos si existe
-            throw new ArgumentoInvalido("Casilla no encontrada");
-
-        consola.imprimir(casilla.infoCasilla()); //Mostramos su informacion
-    }
-
     //Método que ejecuta todas las acciones relacionadas con el comando 'lanzar dados'.
-    private void lanzarDados(String comando) {
-        Jugador jugadorActual = JugadorActual();
+    public void lanzarDados(String comando) throws Excepcion{
+        if (jugadores.toArray().length < 2)
+            throw new OperacionProhibida("Tienen que haber mínimo dos jugadores para empezar a jugar");
+        partidaEmpezada = true;
+
+        Jugador jugadorActual = jugadorActual();
         if(tirado && !jugadorActual.getpuede_volver_tirar()){
             consola.imprimir("El jugador actual ya ha consumido sus tiradas este turno.");
             return;
@@ -473,7 +288,7 @@ public class Juego {
         solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
 
 /*        if(!solvente){
-            bancarrotaJugador(JugadorActual());
+            bancarrotaJugador(jugadorActual());
         }*/
 
         if (doubles) {
@@ -500,86 +315,42 @@ public class Juego {
             if (jugadorActual.getTiradasCarcel() >= 3) {
                 consola.imprimir("Tercer turno en cárcel sin dobles. Debe pagar fianza.");
             } else{
-            jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
-            jugadorActual.setpuede_volver_tirar(false);
+                jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
+                jugadorActual.setpuede_volver_tirar(false);
             }
         }
         analizarCasilla();
+        verTablero();
     }
 
-    private void analizarCasilla(){
-        Jugador j = JugadorActual();
-        Casilla c = j.getCasilla();
+    // Método que realiza las acciones asociadas al comando 'acabar turno'.
+    public void acabarTurno() {
+        if(!this.tirado ||!this.solvente){
+            consola.imprimir("No se puede acabar el turno sin tirar o sin ser solvente");
+            return;
+        }
 
-        if (c instanceof AccionParking parking) {
-            float bote = parking.getBote();
-            if (bote > 0) {
-                j.sumarFortuna(bote);
-                consola.imprimir(j.getNombre() + " cobra " + bote + "$ del bote del parking.");
-                parking.vaciarBote();
-                j.modificarEstadistica(Valor.premiosInversionesOBote, bote);
-            } else {
-                consola.imprimir("El parking está vacío. No hay bote para cobrar.");
+        if(jugadorActual().tienePagosPendientes()){
+            if(jugadorActual().getFortuna() >= jugadorActual().obtenerTotalPendiente())
+                jugadorActual().pagarPendientes();
+            else {
+                consola.imprimir("No se puede acabar el turno, tienes pagos pendientes. Vende o hipoteca. Si no puedes, usa el comando 'bancarrota' para declararte en bancarrota y salir de la partida.");
+                return;
             }
         }
-        else if (c instanceof CasillaEspecial) {
-            // Ahora aquí sí manejamos las CasillaEspecial
-            switch(c.getNombre().toLowerCase()) {
-                case "ircarcel":
-                    j.encarcelar(tablero.getPosiciones());
-                    break;
-                case "carcel":
-                    consola.imprimir(j.getNombre() + " está de visita en la cárcel");
-                    break;
-            }
-        }
-        else if (c instanceof AccionSuerte) {
-            Carta cars = tablero.obtenerCartaSuerte();
-            consola.imprimir("Caes en suerte y sacas una carta. Te ha tocado la carta " + cars.getNombre());
-            cars.ejecutar(j, jugadores, tablero);
-        }
-        else if (c instanceof AccionComunidad) {
-            Carta carc = tablero.obtenerCartaComunidad();
-            consola.imprimir("Caes en comunidad y sacas una carta. Te ha tocado la carta " + carc.getNombre());
-            carc.ejecutar(j, jugadores, tablero);
-        }
-        else if (c instanceof CasillaImpuesto impuestoCasilla) {
-            float impuestoActual = impuestoCasilla.getImpuesto();
 
-            //Buscar el parking
-            Casilla parking = tablero.encontrar_casilla("Parking");
-            if (parking instanceof AccionParking accionParking) {
-                accionParking.añadirAlBote(impuestoActual);
-                float boteActual = accionParking.getBote();
-                consola.imprimir("Se añaden " + impuestoActual + "€ al bote del Parking. Bote actual: " + boteActual + "€");
-            }
-        }
+        this.turno++;
+        this.tirado = false;
+        this.lanzamientos = 0;
+        consola.imprimir("El jugador actual es " + jugadorActual().getNombre());
     }
 
-    private Jugador JugadorActual(){
-        return jugadores.get(turno % jugadores.toArray().length);
-    }
+    //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'.
+    public void salirCarcel(String[] palabras) throws Excepcion {
+        if((palabras.length < 2) || !(palabras[1].equals("carcel") || palabras[1].equals("cárcel")))
+            throw new ArgumentoInvalido("Opción incorrecta en comando salir, usar 'salir carcel'");
 
-    /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
-     * Parámetro: cadena de caracteres con el nombre de la casilla.
-     */
-    private void comprar(String nombre) throws OperacionProhibida, DineroInsuficiente {
-        Jugador jugadorActual = JugadorActual();
-        Casilla casillaActual = jugadorActual.getCasilla();
-
-        if(!(casillaActual instanceof CasillaPropiedad))
-            throw new OperacionProhibida("La casilla que quieres comprar no es una propiedad adquirible.");
-
-        if(!casillaActual.equals(tablero.encontrar_casilla(nombre)))
-            throw new OperacionProhibida("El jugador actual no puede comprar esa casilla pues no está en esa.");
-
-        ((CasillaPropiedad) casillaActual).comprarCasilla(jugadorActual, banca);
-        consola.imprimir(JugadorActual().getNombre() + " ha comprado " + casillaActual.getNombre() + ". Fortuna actualizada: " + jugadorActual.getFortuna());
-    }
-
-    //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'. 
-    private void salirCarcel() {
-        Jugador jugadorActual = JugadorActual();
+        Jugador jugadorActual = jugadorActual();
         if(tirado){
             consola.imprimir("Ya has tirado, no puedes pagar la fianza de la carcel hasta tu proximo turno");
             return;
@@ -603,25 +374,73 @@ public class Juego {
         } else {
             consola.imprimir("No tienes suficiente dinero para pagar la fianza.");
             if(jugadorActual.getTiradasCarcel() >= 3){
-                bancarrotaJugador(JugadorActual());
+                bancarrotaJugador(jugadorActual());
             }
-        }   
+        }
     }
 
-    private void bancarrotaJugador(Jugador j){
-        if(j == null) return;
+    //Comandos de propiedades
+    /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
+     * Parámetro: cadena de caracteres con el nombre de la casilla.
+     */
+    @Override
+    public void comprar(String[] palabras) throws OperacionProhibida, DineroInsuficiente {
+        if(palabras.length < 2)
+            throw new ArgumentoInvalido("Opción incorrecta en comando comprar, usar 'comprar <casilla>'");
 
-        consola.imprimir("El jugador " + j.getNombre() + " ha caído en bancarrota. Se le va eliminar de la partida.");
-        j.bancarrota(banca);
-        avatares.remove(j.getAvatar());
-        jugadores.remove(j);
-        if(jugadores.size() <= 1){
-            partidaAcabada = true;
+        String nombre = palabras[1];
+        Jugador jugadorActual = jugadorActual();
+        Casilla casillaActual = jugadorActual.getCasilla();
+
+        if(!(casillaActual instanceof CasillaPropiedad))
+            throw new OperacionProhibida("La casilla que quieres comprar no es una propiedad adquirible.");
+
+        if(!casillaActual.equals(tablero.encontrar_casilla(nombre)))
+            throw new OperacionProhibida("El jugador actual no puede comprar esa casilla pues no está en esa.");
+
+        ((CasillaPropiedad) casillaActual).comprarCasilla(jugadorActual, banca);
+        consola.imprimir(jugadorActual().getNombre() + " ha comprado " + casillaActual.getNombre() + ". Fortuna actualizada: " + jugadorActual.getFortuna());
+    }
+
+    @Override
+    public void edificar(String edificio){}
+
+    @Override
+    public void hipotecar(String propiedad){}
+
+    @Override
+    public void deshipotecar(String propiedad){}
+
+    @Override
+    public void vender(String edificio, String propiedad, int cantidad){}
+
+    //Comandos de informacion
+    // Método que realiza las acciones asociadas al comando 'listar jugadores'.
+    @Override
+    public void listar(String[] palabras){
+        if(palabras.length < 2)
+            throw new ArgumentoInvalido("Opción incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+
+        switch (palabras[1]) {
+            case "jugadores" -> listarJugadores();
+            case "enventa" -> listarVenta();
+            case "avatares" -> listarAvatares();
+            case "edificios" -> listarEdificios(palabras);
+            default -> throw new ArgumentoInvalido("Opción incorrecta en comando listar, usar 'jugadores', 'enventa', 'edifcios' o 'edificios <color>'");
+        }
+    }
+
+    @Override
+    public void listarJugadores() {
+        consola.imprimir("Jugadores: \n");
+        for (int i = 0; i < jugadores.size(); i++) {
+            consola.imprimir("Jugador " + i + ": " + jugadores.get(i).toString());
         }
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
-    private void listarVenta() {
+    @Override
+    public void listarVenta() {
         consola.imprimir("Propiedades en venta:");
         boolean hayPropiedades = false;
 
@@ -646,70 +465,72 @@ public class Juego {
         }
     }
 
-    // MÉTODO AUXILIAR para reemplazar casEnVenta()
-    private String obtenerInfoVenta(Casilla casilla) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("{\n").append("nombre: ").append(casilla.getNombre()).append(",\n");
+    @Override
+    public void listarEdificios(String[] palabras) {
+        //Listar edificios por Grupo
+        if (palabras.length == 3){
+            String colorGrupo =  palabras[2];
+            Grupo g = tablero.obtenerGrupoPorColor(colorGrupo);
+            if(g == null){
+                consola.imprimir("Grupo " + colorGrupo+ " no encontrado");
+                return;
+            }
+            int[] niveles = {0, 0, 0, 0};
 
-        switch (casilla) { //ESTE SWITCH LO HIZO EL INTELLIJ A PARTIR DE UN IF
-            case PropiedadSolar solar -> {
-                sb.append("tipo: solar,\n");
-                if (solar.getGrupo() != null) {
-                    sb.append("grupo: ").append(solar.getGrupo().getColorGrupo()).append(",\n");
+            for(PropiedadSolar c : g.getMiembros()){
+                consola.imprimir(c.obtenerEdificiosString());
+                int nivel = c.getNivel();
+                if(nivel > 0 && nivel < 3)
+                    niveles[nivel + 1] += 1;
+                else if (nivel == 0)
+                    niveles[0] += 4 - c.getNumCasas();
+                if(c.getNumCasas() == 4)
+                    niveles[1]+= 1;
+            }
+            consola.imprimir("Falta por construir: " + niveles[0] + " casas, " + niveles[1] + " hoteles, " + niveles[2] + " piscinas y " + niveles[3] + " pistas de deporte.");
+        }
+        //Listar todos los edificios
+        else {
+            StringBuilder sb = new StringBuilder();
+            sb.append("{");
+
+            for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
+                for (Casilla casilla : lado) {
+                    if (casilla instanceof PropiedadSolar solar) {
+                        for (Edificio e : solar.getEdificios()) {
+                            consola.imprimir(e.obtenerInformacion());
+                        }
+                    }
                 }
             }
-            case PropiedadServicio propiedadServicio -> sb.append("tipo: servicio,\n");
-            case PropiedadTransporte propiedadTransporte -> sb.append("tipo: transporte,\n");
-            default -> {}
-        }
 
-        if (casilla instanceof CasillaPropiedad prop) {
-            sb.append("valor: ").append(prop.getValor()).append("\n");
-        }
-
-        sb.append("}");
-        return sb.toString();
-    }
-
-    // Método que realiza las acciones asociadas al comando 'listar jugadores'.
-    private void listarJugadores() {
-        consola.imprimir("Jugadores: \n");
-        for (int i = 0; i < jugadores.size(); i++) {
-            consola.imprimir("Jugador " + i + ": " + jugadores.get(i).toString());
+            sb.append("}");
+            consola.imprimir(sb.toString());
         }
     }
 
     // Método que realiza las acciones asociadas al comando 'listar avatares'.
-    private void listarAvatares() {
+    @Override
+    public void listarAvatares() {
         consola.imprimir("Avatares: ");
         for(Avatar av : this.avatares){
             consola.imprimir(av.toString());
         }
     }
 
-    // Método que realiza las acciones asociadas al comando 'acabar turno'.
-    private void acabarTurno() {
-        if(!this.tirado ||!this.solvente){
-            consola.imprimir("No se puede acabar el turno sin tirar o sin ser solvente");
-            return;
-        }
+    //Comandos de descripcion
+    @Override
+    public void describirJugador(String nombre){}
 
-        if(JugadorActual().tienePagosPendientes()){
-            if(JugadorActual().getFortuna() >= JugadorActual().obtenerTotalPendiente())
-                JugadorActual().pagarPendientes();
-            else {
-                consola.imprimir("No se puede acabar el turno, tienes pagos pendientes. Vende o hipoteca. Si no puedes, usa el comando 'bancarrota' para declararte en bancarrota y salir de la partida.");
-                return;
-            }
-        }
+    @Override
+    public void describirCasilla(String nombre){}
 
-        this.turno++;
-        this.tirado = false;
-        this.lanzamientos = 0;
-        consola.imprimir("El jugador actual es " + JugadorActual().getNombre());
-    }
+    @Override
+    public void describirAvatar(String id){}
 
-    private void estadJuego(){
+    //Comandos de estadisticas
+    @Override
+    public void estadisticas(){
         //COMPROBACIÓN DE QUE EMPEZÓ EL JUEGO
         if(!partidaEmpezada){
             consola.imprimir("La partida aún no ha comenzado, no hay estadísticas.");
@@ -811,25 +632,8 @@ public class Juego {
         consola.imprimir(sb.toString());
     }
 
-    private float calcularFortunaTotal(Jugador j) {
-        float total = j.getFortuna();
-
-        for (Casilla propiedad : j.getPropiedades()) {
-            if (propiedad instanceof CasillaPropiedad prop) {
-                total += prop.getValor();
-            }
-
-            //Verificar si es un solar (tiene edificios)
-            if (propiedad instanceof PropiedadSolar solar) {
-                for (Edificio e : solar.getEdificios()) {
-                    total += e.getPrecio_compra();
-                }
-            }
-        }
-        return total;
-    }
-
-    private void estadJugador(String[] partes){
+    @Override
+    public void estadisticasJugador(String[] partes){
         String nombreBuscado = partes[1];
 
         for (Jugador j : jugadores) {
@@ -853,4 +657,214 @@ public class Juego {
             }
         }
     }
+
+    //Comandos del tablero
+    @Override
+    public void verTablero(){
+        consola.imprimir(tablero.toString());
+    }
+
+    @Override
+    public void imprimirJugadorActual(){
+        consola.imprimir("El jugador actual es: " + jugadorActual().getNombre());
+    }
+
+    //Comando de ayuda
+    @Override
+    public void ayuda(){
+        String sb = "Comandos posibles: \n" +
+                "comandos: lee comandos del archivo: " + nombre_archivo + "\n" +
+                "crear jugador <nombre> <avatar>\n" +
+                "lanzar dados: lanza dos dados aleatoriamente \n" +
+                "lanzar dados X+Y: fuerza el valor de los dados a X e Y \n" +
+                "jugador: imprime el jugador que tiene el turno \n" +
+                "listar jugadores: lista los jugadores \n" +
+                "listar enventa: lista las propiedades en venta\n" +
+                "listar edificios: lista los edificios construidos\n" +
+                "listar edificios <color_grupo>: lista los edificios de un grupo (colores: marron, azul, violeta, beis, rojo, amarillo, verde, morado)\n" +
+                "listar avatares: lista los avatares \n" +
+                "salir carcel: paga la fianza para salir de la carcel \n" +
+                "describir jugador <nombre_jugador>: describe al jugador \n" +
+                "describir <casilla>: describe la casilla\n" +
+                "describir <avatar>: describe el avatar con ID <avatar>\n" +
+                "acabar turno: el jugador acaba su turno \n" +
+                "comprar <casilla>: el jugador que tiene el turno compra la casilla \n" +
+                "edificar <tipo_edificio>: construye un edificio (edificios: casa, hotel, piscina y pista de deporte)\n" +
+                "hipotecar <propiedad>: hipoteca una propiedad\n" +
+                "deshipotecar <propiedad>: deshipoteca una propiedad\n" +
+                "vender <edificio> <propiedad> <cantidad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
+                "estadísticas: muestra las estadísticas del juego \n" +
+                "estadísticas <nombre_jugador> \n" +
+                "ver: imprime el tablero \n";
+        consola.imprimir(sb);
+    }
+
+    //Comando de archivo
+    @Override
+    public void leerComandosArchivo(){
+        File archivo = new File("./" + nombre_archivo); //Definimos el archivo
+        Scanner leerarchivo;
+        try {
+            leerarchivo = new Scanner(archivo); //Abre el archivo
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e); //Si no funciona da error
+        }
+        while(leerarchivo.hasNextLine()) {
+            String texto = leerarchivo.nextLine(); //lee archivo
+            analizarComando(texto); //Se realizan los comandos dados
+        }
+    }
+
+
+    private boolean esAvatarValido(String avatar) {
+
+        return Arrays.asList(Avatar.tipos_validos).contains(avatar);
+    }
+
+    /*Método que realiza las acciones asociadas al comando 'describir jugador'.
+     * Parámetro: comando introducido
+     */
+    private void descJugador(String[] partes) {
+        String nombreBuscado = partes[2];
+        for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
+            String nombre = j.getNombre(); //Obtenemos el nombre del jugador actual
+            if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayúsculas o minúsculas
+                consola.imprimir(j.toString()); //Mostramos la información del jugador
+                break;
+            }
+        }
+    }
+
+    /*Método que realiza las acciones asociadas al comando 'describir avatar'.
+     * Parámetro: id del avatar a describir.
+     */
+    private void descAvatar(String ID) {
+        for(Avatar av: avatares){
+            if(av.getId().equals(ID)){
+                consola.imprimir(av.toString());
+                return;
+            }
+        }
+        consola.imprimir("No existe el avatar con el id: " + ID);
+    }
+
+    /* Método que realiza las acciones asociadas al comando 'describir nombre_casilla'.
+     * Parámetros: nombre de la casilla a describir.
+     */
+    private void descCasilla(String nombre) {
+        Casilla casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
+        if(casilla == null) //Comprobamos si existe
+            throw new ArgumentoInvalido("Casilla no encontrada");
+
+        consola.imprimir(casilla.infoCasilla()); //Mostramos su informacion
+    }
+
+    private void analizarCasilla(){
+        Jugador j = jugadorActual();
+        Casilla c = j.getCasilla();
+
+        if (c instanceof AccionParking parking) {
+            float bote = parking.getBote();
+            if (bote > 0) {
+                j.sumarFortuna(bote);
+                consola.imprimir(j.getNombre() + " cobra " + bote + "$ del bote del parking.");
+                parking.vaciarBote();
+                j.modificarEstadistica(Valor.premiosInversionesOBote, bote);
+            } else {
+                consola.imprimir("El parking está vacío. No hay bote para cobrar.");
+            }
+        }
+        else if (c instanceof CasillaEspecial) {
+            // Ahora aquí sí manejamos las CasillaEspecial
+            switch(c.getNombre().toLowerCase()) {
+                case "ircarcel":
+                    j.encarcelar(tablero.getPosiciones());
+                    break;
+                case "carcel":
+                    consola.imprimir(j.getNombre() + " está de visita en la cárcel");
+                    break;
+            }
+        }
+        else if (c instanceof AccionSuerte) {
+            Carta cars = tablero.obtenerCartaSuerte();
+            consola.imprimir("Caes en suerte y sacas una carta. Te ha tocado la carta " + cars.getNombre());
+            cars.ejecutar(j, jugadores, tablero);
+        }
+        else if (c instanceof AccionComunidad) {
+            Carta carc = tablero.obtenerCartaComunidad();
+            consola.imprimir("Caes en comunidad y sacas una carta. Te ha tocado la carta " + carc.getNombre());
+            carc.ejecutar(j, jugadores, tablero);
+        }
+        else if (c instanceof CasillaImpuesto impuestoCasilla) {
+            float impuestoActual = impuestoCasilla.getImpuesto();
+
+            //Buscar el parking
+            Casilla parking = tablero.encontrar_casilla("Parking");
+            if (parking instanceof AccionParking accionParking) {
+                accionParking.añadirAlBote(impuestoActual);
+                float boteActual = accionParking.getBote();
+                consola.imprimir("Se añaden " + impuestoActual + "€ al bote del Parking. Bote actual: " + boteActual + "€");
+            }
+        }
+    }
+
+    private void bancarrotaJugador(Jugador j){
+        if(j == null) return;
+
+        consola.imprimir("El jugador " + j.getNombre() + " ha caído en bancarrota. Se le va eliminar de la partida.");
+        j.bancarrota(banca);
+        avatares.remove(j.getAvatar());
+        jugadores.remove(j);
+        if(jugadores.size() <= 1){
+            partidaAcabada = true;
+        }
+    }
+
+    // MÉTODO AUXILIAR para reemplazar casEnVenta()
+    private String obtenerInfoVenta(Casilla casilla) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n").append("nombre: ").append(casilla.getNombre()).append(",\n");
+
+        switch (casilla) { //ESTE SWITCH LO HIZO EL INTELLIJ A PARTIR DE UN IF
+            case PropiedadSolar solar -> {
+                sb.append("tipo: solar,\n");
+                if (solar.getGrupo() != null) {
+                    sb.append("grupo: ").append(solar.getGrupo().getColorGrupo()).append(",\n");
+                }
+            }
+            case PropiedadServicio propiedadServicio -> sb.append("tipo: servicio,\n");
+            case PropiedadTransporte propiedadTransporte -> sb.append("tipo: transporte,\n");
+            default -> {}
+        }
+
+        if (casilla instanceof CasillaPropiedad prop) {
+            sb.append("valor: ").append(prop.getValor()).append("\n");
+        }
+
+        sb.append("}");
+        return sb.toString();
+    }
+
+    private float calcularFortunaTotal(Jugador j) {
+        float total = j.getFortuna();
+
+        for (Casilla propiedad : j.getPropiedades()) {
+            if (propiedad instanceof CasillaPropiedad prop) {
+                total += prop.getValor();
+            }
+
+            //Verificar si es un solar (tiene edificios)
+            if (propiedad instanceof PropiedadSolar solar) {
+                for (Edificio e : solar.getEdificios()) {
+                    total += e.getPrecio_compra();
+                }
+            }
+        }
+        return total;
+    }
+
+    public Jugador jugadorActual(){
+        return jugadores.get(turno % jugadores.toArray().length);
+    }
+
 }
