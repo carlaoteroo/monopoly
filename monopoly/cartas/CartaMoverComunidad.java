@@ -9,7 +9,7 @@ import partida.Jugador;
 import java.util.ArrayList;
 
 public class CartaMoverComunidad extends CartaComunidad{
-    private PropiedadSolar destino;
+    private Casilla destino;
     private boolean cobraSalida;
     private int saltos;
     private String subtipo; //TP, SALTAR o TRANS
@@ -17,7 +17,7 @@ public class CartaMoverComunidad extends CartaComunidad{
     Jugador banca;
 
     //Constructor para teletransporte a una casilla exacta
-    public CartaMoverComunidad(int ID, String nombre, String descripcion, PropiedadSolar a_ir, boolean pasar_por_inicio, Jugador banca) {
+    public CartaMoverComunidad(int ID, String nombre, String descripcion, Casilla a_ir, boolean pasar_por_inicio, Jugador banca) {
         super(ID, nombre, descripcion);
         this.destino = a_ir;
         this.cobraSalida = pasar_por_inicio;

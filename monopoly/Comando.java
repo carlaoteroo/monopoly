@@ -1,7 +1,5 @@
 package monopoly;
 
-import partida.Jugador;
-
 public interface Comando {
     //Comandos de jugador
     void crearJugador(String[] palabras);
@@ -11,10 +9,10 @@ public interface Comando {
 
     //Comandos de propiedades
     void comprar(String[] palabras);
-    void edificar(String tipoEdificio);
-    void hipotecar(String propiedad);
-    void deshipotecar(String propiedad);
-    void vender(String edificio, String propiedad, int cantidad);
+    void edificar(String[] palabras);
+    void hipotecar(String[] palabras);
+    void deshipotecar(String[] palabras);
+    void vender(String[] palabras);
 
     //Comandos de información
     void listar(String[] palabras);
@@ -24,12 +22,14 @@ public interface Comando {
     void listarAvatares();
 
     //Comandos de descripción
-    void describirJugador(String nombre);
-    void describirCasilla(String nombre);
-    void describirAvatar(String id);
+    void describir(String[] partes);
+    void descJugador(String[] partes);
+    void descCasilla(String nombre);
+    void descAvatar(String id);
 
     //Comandos de estadísticas
-    void estadisticas();
+    void estadisticas(String[] palabras);
+    void estadisticasPartida();
     void estadisticasJugador(String[] partes);
 
     //Comandos del tablero

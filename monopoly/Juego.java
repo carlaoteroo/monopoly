@@ -28,7 +28,6 @@ public class Juego implements Comando {
     private boolean tirado; //Booleano para comprobar si el jugador que tiene el turno ha tirado o no.
     private boolean solvente; //Booleano para comprobar si el jugador que tiene el turno es solvente, es decir, si ha pagado sus deudas.
     private static final String nombre_archivo = "comandos.txt";
-    private Scanner sc;
     private boolean partidaEmpezada = false;
     private boolean partidaAcabada = false;
     private static ConsolaNormal consola;
@@ -54,10 +53,8 @@ public class Juego implements Comando {
         banca.setNombre("Banca");
         this.tablero = new Tablero(banca); //Crear tablero y pasarle la banca
 
-        //Crear scanner que leerá la consola
-        sc = new Scanner(System.in);
 
-        consola.imprimir("Partida inicia, usa el comando 'ayuda' para ver los comandos disponibles.");
+        consola.imprimir("Partida iniciada, usa el comando 'ayuda' para ver los comandos disponibles.");
         //LEER COMANDOS DE CONSOLA
         String comando;
         while (true) {
@@ -66,14 +63,14 @@ public class Juego implements Comando {
                 break;
             }
 
-            consola.imprimir("Introduce un comando: ");
-            comando = sc.nextLine();
+            comando = consola.leer("Introduce un comando: ");
             consola.imprimir("Comando: " + comando);
 
             try {
                 analizarComando(comando);
             } catch (Excepcion e) {
-                consola.imprimir(e.getMessage());            }
+                consola.imprimir(e.getMessage());
+            }
         }
     }
 
@@ -92,96 +89,14 @@ public class Juego implements Comando {
             case "lanzar" -> lanzarDados(comando);
             case "listar" -> listar(palabras);
             case "salir" -> salirCarcel(palabras);
-            case "describir":
-                if (palabras.length < 2)
-                    throw new ArgumentoInvalido("Opción incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
-
-                if (palabras[1].equals("jugador")) {    //Describir jugador
-                    if(palabras.length > 2)
-                        descJugador(palabras);
-                }
-                else if(palabras[1].equals("avatar")) { //Describir avatar
-                    if(palabras.length > 2)
-                        descAvatar(palabras[2]);
-                }
-                else                                  //Describir casilla
-                    descCasilla(palabras[1]);
-                break;
+            case "describir" -> describir(palabras);
             case "acabar" -> acabarTurno();
             case "comprar" -> comprar(palabras);
-            case "edificar": //Construir un edificio
-                if (palabras.length < 2) {
-                    consola.imprimir("Opción incorrecta en comando edificar, usar 'edificar <edificio>'");
-                    break;
-                }
-
-                if (jugadorActual().getCasilla() instanceof PropiedadSolar solarActual) {
-                    solarActual.edificarEdificios(palabras[1], jugadorActual());
-                } else {
-                    consola.imprimir("No se puede edificar aquí. Solo se puede edificar en solares.");
-                }
-                break;
-            case "hipotecar":
-                if(palabras.length < 2)
-                    throw new ArgumentoInvalido("Opción incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
-
-                propiedad = tablero.encontrar_casilla(palabras[1]);
-
-                if(propiedad == null)
-                    throw new OperacionProhibida("La propiedad no existe");
-
-                if(propiedad.getDuenho() != jugadorActual())
-                    throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
-
-                if (propiedad instanceof PropiedadSolar solar) {
-                    solar.hipotecarCasilla();
-                } else {
-                    throw new OperacionProhibida("Esta casilla no se puede hipotecar, no es un solar");
-                }
-
-                break;
-            case "deshipotecar":
-                if(palabras.length < 2)
-                    throw new ArgumentoInvalido("Opción incorrecta en comando deshipotecar, usar 'deshipotecar <propiedad>'");
-
-                propiedad = tablero.encontrar_casilla(palabras[1]);
-
-                if(propiedad == null)
-                    throw new OperacionProhibida("La propiedad no existe");
-
-                if(propiedad.getDuenho() != jugadorActual())
-                    throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
-
-                if (propiedad instanceof PropiedadSolar solar) {
-                    solar.deshipotecarCasilla();
-                } else {
-                    throw new OperacionProhibida("Esta casilla no se puede deshipotecar, no es un solar");
-                }
-                break;
-            case "vender":
-                if(palabras.length < 4)
-                    throw new ArgumentoInvalido("Opción incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
-
-                propiedad = tablero.encontrar_casilla(palabras[2]);
-                int cantidad = Integer.parseInt(palabras[3]);
-
-                if(propiedad == null)
-                    throw new OperacionProhibida("La propiedad no existe");
-
-                if (!(propiedad instanceof PropiedadSolar solar)) {
-                    throw new OperacionProhibida("Solo se pueden vender edificios de solares.");
-                }
-
-                solar.venderEdificios(palabras[1], jugadorActual(), cantidad);
-                break;
-            case "estadisticas":
-            case "estadísticas":
-                if(palabras.length==1){
-                    estadisticas(); //Mostrar las estadísticas del juego
-                } else{
-                    estadisticasJugador(palabras); //Mostrar las estadísticas del jugador
-                }
-                break;
+            case "edificar" -> edificar(palabras);
+            case "hipotecar" -> hipotecar(palabras);
+            case "deshipotecar" -> deshipotecar(palabras);
+            case "vender" -> vender(palabras);
+            case "estadisticas", "estadísticas" -> estadisticas(palabras);
             case "ver" -> verTablero();
             default -> consola.imprimir("Comando invalido");
         }
@@ -379,6 +294,7 @@ public class Juego implements Comando {
         }
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comandos de propiedades
     /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
      * Parámetro: cadena de caracteres con el nombre de la casilla.
@@ -403,17 +319,77 @@ public class Juego implements Comando {
     }
 
     @Override
-    public void edificar(String edificio){}
+    public void edificar(String[] palabras){
+        if (palabras.length < 2)
+            throw new ArgumentoInvalido("Opción incorrecta en comando edificar, usar 'edificar <edificio>'");
+
+        if (jugadorActual().getCasilla() instanceof PropiedadSolar solarActual) {
+            solarActual.edificarEdificios(palabras[1], jugadorActual());
+        } else {
+            throw new OperacionProhibida("No se puede edificar aquí. Solo se puede edificar en solares.");
+        }
+    }
 
     @Override
-    public void hipotecar(String propiedad){}
+    public void hipotecar(String[] palabras){
+        if(palabras.length < 2)
+            throw new ArgumentoInvalido("Opción incorrecta en comando hipotecar, usar 'hipotecar <propiedad>'");
+
+        Casilla propiedad = tablero.encontrar_casilla(palabras[1]);
+
+        if(propiedad == null)
+            throw new OperacionProhibida("La propiedad no existe");
+
+        if(propiedad.getDuenho() != jugadorActual())
+            throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes hipotecar");
+
+        if (propiedad instanceof PropiedadSolar solar) {
+            solar.hipotecarCasilla();
+        } else {
+            throw new OperacionProhibida("Esta casilla no se puede hipotecar, no es un solar");
+        }
+
+    }
 
     @Override
-    public void deshipotecar(String propiedad){}
+    public void deshipotecar(String[] palabras){
+        if(palabras.length < 2)
+            throw new ArgumentoInvalido("Opción incorrecta en comando deshipotecar, usar 'deshipotecar <propiedad>'");
+
+        Casilla propiedad = tablero.encontrar_casilla(palabras[1]);
+
+        if(propiedad == null)
+            throw new OperacionProhibida("La propiedad no existe");
+
+        if(propiedad.getDuenho() != jugadorActual())
+            throw new OperacionProhibida("No eres el dueño de esta propiedad por lo que no la puedes deshipotecar");
+
+        if (propiedad instanceof PropiedadSolar solar) {
+            solar.deshipotecarCasilla();
+        } else {
+            throw new OperacionProhibida("Esta casilla no se puede deshipotecar, no es un solar");
+        }
+    }
 
     @Override
-    public void vender(String edificio, String propiedad, int cantidad){}
+    public void vender(String[] palabras){
+        if(palabras.length < 4)
+            throw new ArgumentoInvalido("Opción incorrecta en comando vender, usar 'vender <edificio> <propiedad> <cantidad>'");
 
+        Casilla propiedad = tablero.encontrar_casilla(palabras[2]);
+        int cantidad = Integer.parseInt(palabras[3]);
+
+        if(propiedad == null)
+            throw new OperacionProhibida("La propiedad no existe");
+
+        if (!(propiedad instanceof PropiedadSolar solar)) {
+            throw new OperacionProhibida("Solo se pueden vender edificios de solares.");
+        }
+
+        solar.venderEdificios(palabras[1], jugadorActual(), cantidad);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comandos de informacion
     // Método que realiza las acciones asociadas al comando 'listar jugadores'.
     @Override
@@ -518,19 +494,80 @@ public class Juego implements Comando {
         }
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comandos de descripcion
     @Override
-    public void describirJugador(String nombre){}
+    public void describir(String[] palabras) throws Excepcion{
+        if (palabras.length < 2)
+            throw new ArgumentoInvalido("Opción incorrecta en comando describir, usar 'jugador <nombre>' o '<casilla>'");
+
+        if (palabras[1].equals("jugador")) {    //Describir jugador
+            if(palabras.length > 2)
+                descJugador(palabras);
+        }
+        else if(palabras[1].equals("avatar")) { //Describir avatar
+            if(palabras.length > 2)
+                descAvatar(palabras[2]);
+        }
+        else                                  //Describir casilla
+            descCasilla(palabras[1]);
+    }
 
     @Override
-    public void describirCasilla(String nombre){}
+    /*Método que realiza las acciones asociadas al comando 'describir jugador'.
+     * Parámetro: comando introducido
+     */
+    public void descJugador(String[] partes) {
+        String nombreBuscado = partes[2];
+        for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
+            String nombre = j.getNombre(); //Obtenemos el nombre del jugador actual
+            if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayúsculas o minúsculas
+                consola.imprimir(j.toString()); //Mostramos la información del jugador
+                return;
+            }
+        }
+        throw new ArgumentoInvalido("No existe el jugador " + nombreBuscado);
+    }
 
+    /* Método que realiza las acciones asociadas al comando 'describir nombre_casilla'.
+     * Parámetros: nombre de la casilla a describir.
+     */
     @Override
-    public void describirAvatar(String id){}
+    public void descCasilla(String nombre) {
+        Casilla casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
+        if(casilla == null) //Comprobamos si existe
+            throw new ArgumentoInvalido("Casilla no encontrada");
 
+        consola.imprimir(casilla.infoCasilla()); //Mostramos su informacion
+    }
+
+    /*Método que realiza las acciones asociadas al comando 'describir avatar'.
+     * Parámetro: id del avatar a describir.
+     */
+    @Override
+    public void descAvatar(String ID) {
+        for(Avatar av: avatares){
+            if(av.getId().equals(ID)){
+                consola.imprimir(av.toString());
+                return;
+            }
+        }
+        throw new ArgumentoInvalido("No existe el avatar con el id: " + ID);
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comandos de estadisticas
     @Override
-    public void estadisticas(){
+    public void estadisticas(String[] palabras){
+        if(palabras.length==1){
+            estadisticasPartida(); //Mostrar las estadísticas del juego
+        } else{
+            estadisticasJugador(palabras); //Mostrar las estadísticas del jugador
+        }
+    }
+
+    @Override
+    public void estadisticasPartida(){
         //COMPROBACIÓN DE QUE EMPEZÓ EL JUEGO
         if(!partidaEmpezada){
             consola.imprimir("La partida aún no ha comenzado, no hay estadísticas.");
@@ -658,6 +695,7 @@ public class Juego implements Comando {
         }
     }
 
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comandos del tablero
     @Override
     public void verTablero(){
@@ -669,6 +707,7 @@ public class Juego implements Comando {
         consola.imprimir("El jugador actual es: " + jugadorActual().getNombre());
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comando de ayuda
     @Override
     public void ayuda(){
@@ -699,6 +738,7 @@ public class Juego implements Comando {
         consola.imprimir(sb);
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Comando de archivo
     @Override
     public void leerComandosArchivo(){
@@ -715,48 +755,12 @@ public class Juego implements Comando {
         }
     }
 
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    //Funciones auxiliares
 
     private boolean esAvatarValido(String avatar) {
 
         return Arrays.asList(Avatar.tipos_validos).contains(avatar);
-    }
-
-    /*Método que realiza las acciones asociadas al comando 'describir jugador'.
-     * Parámetro: comando introducido
-     */
-    private void descJugador(String[] partes) {
-        String nombreBuscado = partes[2];
-        for (Jugador j : jugadores) { //Recorremos la lista de jugadores de la partida
-            String nombre = j.getNombre(); //Obtenemos el nombre del jugador actual
-            if (nombre.equalsIgnoreCase(nombreBuscado)) { //Comprobamos ignorando mayúsculas o minúsculas
-                consola.imprimir(j.toString()); //Mostramos la información del jugador
-                break;
-            }
-        }
-    }
-
-    /*Método que realiza las acciones asociadas al comando 'describir avatar'.
-     * Parámetro: id del avatar a describir.
-     */
-    private void descAvatar(String ID) {
-        for(Avatar av: avatares){
-            if(av.getId().equals(ID)){
-                consola.imprimir(av.toString());
-                return;
-            }
-        }
-        consola.imprimir("No existe el avatar con el id: " + ID);
-    }
-
-    /* Método que realiza las acciones asociadas al comando 'describir nombre_casilla'.
-     * Parámetros: nombre de la casilla a describir.
-     */
-    private void descCasilla(String nombre) {
-        Casilla casilla = tablero.encontrar_casilla(nombre); //Buscamos la casilla con el nombre indicado
-        if(casilla == null) //Comprobamos si existe
-            throw new ArgumentoInvalido("Casilla no encontrada");
-
-        consola.imprimir(casilla.infoCasilla()); //Mostramos su informacion
     }
 
     private void analizarCasilla(){
@@ -808,6 +812,7 @@ public class Juego implements Comando {
         }
     }
 
+    //Elimina a un jugador de la partida
     private void bancarrotaJugador(Jugador j){
         if(j == null) return;
 
@@ -863,6 +868,7 @@ public class Juego implements Comando {
         return total;
     }
 
+    //Obtiene el jugador que tiene el turno
     public Jugador jugadorActual(){
         return jugadores.get(turno % jugadores.toArray().length);
     }

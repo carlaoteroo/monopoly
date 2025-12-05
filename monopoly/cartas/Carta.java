@@ -1,7 +1,8 @@
 package monopoly.cartas;
 
-import monopoly.CasillaAntiguaBORRAR;
+
 import monopoly.Tablero;
+import monopoly.casillas.Casilla;
 import partida.Jugador;
 
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ public abstract class Carta { //Es una clase abstracta porque es una clase base 
     private String tipo; //CAJA O SUERTE
 
 
-    private CasillaAntiguaBORRAR a_ir; //Si la carta implica moverse
+    private Casilla a_ir; //Si la carta implica moverse
     private boolean pasar_por_inicio; //Para saber si es un TP A CIERTA CASILLA o un ANDAR A CIERTA CASILLA
 
     public Carta (int ID, String nombre, String descripcion, String tipo) { //Constructor

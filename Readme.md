@@ -15,6 +15,7 @@
 * [ ] Aceptar trato
 * [ ] Listar tratos
 * [ ] Eliminar trato
+* [ ] Casilla impuesto metodos
 
 ## Done
 * [x] Estadisticas negativas

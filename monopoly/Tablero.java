@@ -217,10 +217,10 @@ public class Tablero {
         //Cartas comunidad
         cartasComunidad.add(new CartaDineroComunidad(1, "Comunidad 1", "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.",  -500000));
         cartasComunidad.add(new CartaCarcelComunidad(2, "Comunidad 2", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€."));
-        cartasComunidad.add(new CartaMoverComunidad(3, "Comunidad 3", "Colócate en la casilla de Salida. Cobra 2.000.000€.", (PropiedadSolar) encontrar_casilla("Salida"), true, banca)); //ESTO: (PropiedadSolar) encontrar_casilla("Salida") HACE UN CAST A PROPIEDAD SOLAR
+        cartasComunidad.add(new CartaMoverComunidad(3, "Comunidad 3", "Colócate en la casilla de Salida. Cobra 2.000.000€.", encontrar_casilla("Salida"), true, banca)); //ESTO: (PropiedadSolar) encontrar_casilla("Salida") HACE UN CAST A PROPIEDAD SOLAR  //non era necesario, cambiei o constructor e ahora recibe Casilla
         cartasComunidad.add(new CartaDineroComunidad(4, "Comunidad 4", "Devolución de Hacienda. Cobra 500.000€.", 500000));
-        cartasComunidad.add(new CartaMoverComunidad(5, "Comunidad 5", "Retrocede hasta Solar1 para comprar antigüedades exóticas.", (PropiedadSolar) encontrar_casilla("Solar1"), false, banca));
-        cartasComunidad.add(new CartaMoverComunidad(6, "Comunidad 6", "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2.000.000€.", (PropiedadSolar) encontrar_casilla("Solar20"), true, banca));
+        cartasComunidad.add(new CartaMoverComunidad(5, "Comunidad 5", "Retrocede hasta Solar1 para comprar antigüedades exóticas.", encontrar_casilla("Solar1"), false, banca));
+        cartasComunidad.add(new CartaMoverComunidad(6, "Comunidad 6", "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2.000.000€.", encontrar_casilla("Solar20"), true, banca));
 
     }
 

@@ -1,6 +1,5 @@
 package monopoly.cartas;
 
-import monopoly.CasillaAntiguaBORRAR;
 import monopoly.Tablero;
 import monopoly.Valor;
 import monopoly.casillas.Casilla;

@@ -13,4 +13,14 @@ public class CasillaImpuesto extends Casilla {
     public float getImpuesto() {
         return this.impuesto;
     }
+
+    @Override
+    public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
+        return false;
+    }
+
+    @Override
+    public String infoCasilla() {
+        return "";
+    }
 }
