@@ -98,6 +98,7 @@ public class Juego implements Comando {
             case "vender" -> vender(palabras);
             case "estadisticas", "estadísticas" -> estadisticas(palabras);
             case "ver" -> verTablero();
+            case "trato" -> proponerTrato(comando);
             default -> consola.imprimir("Comando invalido");
         }
     }
@@ -735,6 +736,7 @@ public class Juego implements Comando {
                 "estadísticas: muestra las estadísticas del juego \n" +
                 "estadísticas <nombre_jugador> \n" +
                 "ver: imprime el tablero \n";
+                //AÑADIR TRATOS
         consola.imprimir(sb);
     }
 
@@ -873,4 +875,58 @@ public class Juego implements Comando {
         return jugadores.get(turno % jugadores.toArray().length);
     }
 
+    private void proponerTrato(String comando) throws Excepcion {
+        String[] partes = comando.split(":");
+        if (partes.length != 2) {
+            throw new ArgumentoInvalido("Formato incorrecto en proponer trato.");
+        }
+        String nombreDestino = partes[0].replace("trato", "").trim(); //elimina trato y el espacio para que solo quede el nombre
+        Jugador jugadorPropone = jugadorActual();
+        Jugador jugadorRecibe = null;
+        for (Jugador j : jugadores) {
+            if (j.getNombre().equalsIgnoreCase(nombreDestino)) {
+                jugadorRecibe = j;
+                break;
+            }
+        }
+        if (jugadorRecibe == null) throw new Excepcion("No existe el jugador " + nombreDestino + ".");
+        if (jugadorRecibe.equals(jugadorPropone)) throw new ArgumentoInvalido("No puedes proponerte trato a ti mismo.");
+
+        String accion = partes[1].trim(); //segunda parte del comando (se elimina el espacio)
+        if (!accion.toLowerCase().startsWith("cambiar")) throw new ArgumentoInvalido("Solo se admiten tratos de tipo cambiar.");
+
+        String contenido = accion.substring(accion.indexOf("(") + 1, accion.lastIndexOf(")")).trim();
+        if (contenido.isEmpty()) throw new ArgumentoInvalido("El trato no contiene datos");
+
+        String[] partesTrato = contenido.split(","); //dividimos por comas
+        if (partesTrato.length < 2) throw new ArgumentoInvalido("El trato no contiene datos suficientes");
+
+        String propOfrece = partesTrato[0].trim();
+        String recibeACambio = partesTrato[1].trim();
+        String propRecibe = null;
+        Float dineroRecibe = null;
+
+        if (recibeACambio.contains(" y ")) {
+            String[] subpartes = recibeACambio.split(" y ");
+            propRecibe = subpartes[0].trim();
+            dineroRecibe = Float.parseFloat(subpartes[1].trim());
+        }else{
+            try {
+                dineroRecibe = Float.parseFloat(recibeACambio); //si es un numero se guarda
+            } catch (NumberFormatException e) { //si no es un numero, lanza un error y se ejecuta lo de dentro del catch
+                propRecibe = recibeACambio;
+            }
+        }
+        Casilla propiedadOfrecida = tablero.encontrar_casilla(propOfrece);
+        if (propiedadOfrecida == null || propiedadOfrecida.getDuenho() != jugadorPropone) throw new OperacionProhibida("No se puede proponer el trato, no posees " + propiedadOfrecida.getNombre());
+
+        Casilla propiedadRecibida = null;
+        if (propRecibe != null) {
+            propiedadRecibida = tablero.encontrar_casilla(propRecibe);
+            if (propiedadRecibida == null || propiedadRecibida.getDuenho() != jugadorRecibe) throw new OperacionProhibida("No se puede proponer el trato: " + propiedadRecibida.getNombre() + " no pertenece a " + jugadorRecibe.getNombre());
+        }
+        Trato trato = new Trato(jugadorPropone, jugadorRecibe, propiedadOfrecida, propiedadRecibida, dineroRecibe);
+        jugadorRecibe.agregarTratoPendiente(trato);
+        consola.imprimir("Trato propuesto correctamente a " + jugadorRecibe.getNombre());
+    }
 }

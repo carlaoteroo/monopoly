@@ -28,6 +28,7 @@ public class Jugador {
     private int multiplicador_proximo_pago = 1;
     private boolean no_cobrar_proxima_salida = false;
     private boolean puede_volver_tirar = false;
+    private ArrayList<Trato> tratosPendientes = new ArrayList<>();
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
@@ -341,6 +342,10 @@ public class Jugador {
         if (o == null || getClass() != o.getClass()) return false;
         Jugador jugador = (Jugador) o;
         return Objects.equals(nombre, jugador.nombre);
+    }
+
+    public void agregarTratoPendiente(Trato t){
+        tratosPendientes.add(t);
     }
 
 }
