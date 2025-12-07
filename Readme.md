@@ -6,6 +6,9 @@
 ## Pendiente:
 * [ ] Arreglar movimiento (+1 random)
 * [ ] Probar todo, ni idea de si está bien hecho, demasiado por hoy
+* [ ] Implementar lógica para sacar carta de comunidad en AccionComunidad
+* [ ] Implementar lógica para sacar carta de suerte en AccionSuerte
+* [ ] Revisar lo que pedían y así, que al cambiarlo todo es muy caótico y hay cosas que se fueron evitando en el proceso que igual están hechas para rellenar o incompletas
 * [x] Jerarquía de casillas
 * [x] Jerarquía de edificios
 * [x] Jerarquía de cartas
