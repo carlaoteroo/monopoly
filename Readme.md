@@ -5,17 +5,19 @@
 
 ## Pendiente:
 * [ ] Arreglar movimiento (+1 random)
-* [ ] Jerarquía de casillas
-* [ ] Jerarquía de edificios
-* [ ] Jerarquía de cartas
-* [ ] Jerarquía de excepciones
-* [ ] Interface Comando -> ES ASÍ O ALGO MÁS???!!!
-* [ ] Interface Consola
-* [ ] Proponer trato
-* [ ] Aceptar trato
-* [ ] Listar tratos
-* [ ] Eliminar trato
-* [ ] Casilla impuesto metodos
+* [ ] Probar todo, ni idea de si está bien hecho, demasiado por hoy
+* [x] Jerarquía de casillas
+* [x] Jerarquía de edificios
+* [x] Jerarquía de cartas
+* [x] Jerarquía de excepciones
+* [x] Interface Comando -> ES ASÍ O ALGO MÁS???!!!
+* [x] Interface Consola
+* [x] Proponer trato
+* [x] Aceptar trato
+* [x] Listar tratos
+* [x] Eliminar trato
+* [x] Casilla impuesto metodos
+* [x] Meter Acción... en carpeta cartas
 
 ## Done
 * [x] Estadisticas negativas

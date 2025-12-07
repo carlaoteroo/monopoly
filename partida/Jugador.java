@@ -28,7 +28,7 @@ public class Jugador {
     private int multiplicador_proximo_pago = 1;
     private boolean no_cobrar_proxima_salida = false;
     private boolean puede_volver_tirar = false;
-    private ArrayList<Trato> tratosPendientes = new ArrayList<>();
+    private ArrayList<Trato> tratosPropuestos = new ArrayList<>();
 
     //Constructor vacío. Se usará para crear la banca.
     public Jugador() {
@@ -36,14 +36,14 @@ public class Jugador {
     }
 
     /*Constructor principal. Requiere parámetros:
-    * Nombre del jugador, tipo del avatar que tendrá, casilla en la que empezará y ArrayList de
-    * avatares creados (usado para dos propósitos: evitar que dos jugadores tengan el mismo nombre y
-    * que dos avatares tengan mismo ID). Desde este constructor también se crea el avatar.
+     * Nombre del jugador, tipo del avatar que tendrá, casilla en la que empezará y ArrayList de
+     * avatares creados (usado para dos propósitos: evitar que dos jugadores tengan el mismo nombre y
+     * que dos avatares tengan mismo ID). Desde este constructor también se crea el avatar.
      */
     public Jugador(String nombre, String tipoAvatar, Casilla inicio, ArrayList<Avatar> avCreados) throws ArgumentoInvalido {
 
-        for(Avatar av: avCreados ){
-            if(av.obtenerJugador().nombre.equalsIgnoreCase(nombre)) {
+        for (Avatar av : avCreados) {
+            if (av.obtenerJugador().nombre.equalsIgnoreCase(nombre)) {
                 throw new ArgumentoInvalido("Nombre repetido.");
             }
         }
@@ -68,22 +68,23 @@ public class Jugador {
         this.pagosPendientes = new ArrayList<>();
     }
 
-    public String getNombre(){
-    return this.nombre;
+    public String getNombre() {
+        return this.nombre;
     }
 
-    public Casilla getCasilla(){
+    public Casilla getCasilla() {
         return this.casilla;
     }
 
     //Esto crea una clase que solo sirve para guardar datos. En este caso el dinero pendiente, el destinatario y el concepto para añadir a las estadisticas
-    public record PagoPendiente(Jugador jugador, float cantidad, String conceptoReceptor, String conceptoEmisor) {}
+    public record PagoPendiente(Jugador jugador, float cantidad, String conceptoReceptor, String conceptoEmisor) {
+    }
 
-    public float getFortuna(){
+    public float getFortuna() {
         return this.fortuna;
     }
 
-    public float getGastos(){
+    public float getGastos() {
         return this.gastos;
     }
 
@@ -95,38 +96,40 @@ public class Jugador {
         this.no_cobrar_proxima_salida = no_cobrar_proxima_salida;
     }
 
-    public Avatar getAvatar(){
+    public Avatar getAvatar() {
         return this.avatar;
     }
 
-    public HashMap<String, Float> getEstadisticas(){return estadisticas;}
+    public HashMap<String, Float> getEstadisticas() {
+        return estadisticas;
+    }
 
-    public boolean getEnCarcel(){
+    public boolean getEnCarcel() {
         return this.enCarcel;
     }
 
-    public int getTiradasCarcel(){
+    public int getTiradasCarcel() {
         return this.tiradasCarcel;
     }
 
-    public boolean tienePagosPendientes(){
-        return this.pagosPendientes.isEmpty();
+    public boolean tienePagosPendientes() {
+        return !this.pagosPendientes.isEmpty();
     }
 
-    public float obtenerTotalPendiente(){
+    public float obtenerTotalPendiente() {
         float total = 0;
-        for(PagoPendiente p: pagosPendientes)
+        for (PagoPendiente p : pagosPendientes)
             total += p.cantidad;
         return total;
     }
 
-    public void pagarPendientes(){
-        if(fortuna < obtenerTotalPendiente()){
+    public void pagarPendientes() {
+        if (fortuna < obtenerTotalPendiente()) {
             System.out.println(nombre + " no tiene dinero para resolver los pagos pendientes.");
             return;
         }
 
-        for(PagoPendiente p: pagosPendientes){
+        for (PagoPendiente p : pagosPendientes) {
             p.jugador.sumarFortuna(p.cantidad);
             this.sumarFortuna(-p.cantidad);
             p.jugador.modificarEstadistica(p.conceptoReceptor, p.cantidad);
@@ -136,31 +139,49 @@ public class Jugador {
         pagosPendientes.clear();
     }
 
-    public boolean getpuede_volver_tirar(){
+    public void agregarTratoPropuesto(Trato t) {
+        if (tratosPropuestos == null) {
+            tratosPropuestos = new ArrayList<>();
+        }
+        tratosPropuestos.add(t);
+    }
+
+    public ArrayList<Trato> getTratosPropuestos() {
+        if (tratosPropuestos == null) {
+            tratosPropuestos = new ArrayList<>();
+        }
+        return tratosPropuestos;
+    }
+
+    public boolean getpuede_volver_tirar() {
         return puede_volver_tirar;
     }
 
-    public void setpuede_volver_tirar(boolean valor){
+    public void setpuede_volver_tirar(boolean valor) {
         this.puede_volver_tirar = valor;
     }
 
-    public void setMultiplicador_proximo_pago(int i){
+    public void setMultiplicador_proximo_pago(int i) {
         multiplicador_proximo_pago = i;
     }
 
-    public int getMultiplicador_proximo_pago(){return multiplicador_proximo_pago;}
+    public int getMultiplicador_proximo_pago() {
+        return multiplicador_proximo_pago;
+    }
 
-    public void resetMultiplicador_proximo_pago(){multiplicador_proximo_pago = 1;}
+    public void resetMultiplicador_proximo_pago() {
+        multiplicador_proximo_pago = 1;
+    }
 
-    public void anhadirPagoPendiente(PagoPendiente p){
+    public void anhadirPagoPendiente(PagoPendiente p) {
         pagosPendientes.add(p);
     }
 
-    public int getVueltas(){
+    public int getVueltas() {
         return this.vueltas;
     }
 
-    public ArrayList<Casilla> getPropiedades(){
+    public ArrayList<Casilla> getPropiedades() {
         return this.propiedades;
     }
 
@@ -187,19 +208,19 @@ public class Jugador {
     //Otros métodos:
     //Método para añadir una propiedad al jugador. Como parámetro, la casilla a añadir.
     public void anhadirPropiedad(Casilla casilla) {
-        if(propiedades == null) {
+        if (propiedades == null) {
             return;
         }
-        if(!propiedades.contains(casilla))
+        if (!propiedades.contains(casilla))
             this.propiedades.add(casilla);
     }
 
     //Método para eliminar una propiedad del arraylist de propiedades de jugador.
     public void eliminarPropiedad(Casilla casilla) {
-        if(propiedades == null) {
+        if (propiedades == null) {
             return;
         }
-        if(propiedades.contains(casilla))
+        if (propiedades.contains(casilla))
             this.propiedades.remove(casilla);
     }
 
@@ -209,8 +230,8 @@ public class Jugador {
         this.fortuna += valor;
     }
 
-    public void modificarEstadistica(String indice, float valor){
-        if(!estadisticas.containsKey(indice)){
+    public void modificarEstadistica(String indice, float valor) {
+        if (!estadisticas.containsKey(indice)) {
             System.out.println("NO EXISTE LA CLAVE " + indice + " EN ESTADÍSTICAS DE JUGADOR");
             return;
         }
@@ -223,8 +244,8 @@ public class Jugador {
         this.gastos += valor;
     }
 
-    /*Método para establecer al jugador en la cárcel. 
-    * Se requiere disponer de las casillas del tablero para ello (por eso se pasan como parámetro).*/
+    /*Método para establecer al jugador en la cárcel.
+     * Se requiere disponer de las casillas del tablero para ello (por eso se pasan como parámetro).*/
     public void encarcelar(ArrayList<ArrayList<Casilla>> pos) {
         this.casilla.eliminarAvatar(this.avatar);
         Casilla carcel = pos.get(1).get(0); // la carcel es el primer elemento del oeste
@@ -239,11 +260,11 @@ public class Jugador {
         modificarEstadistica(Valor.vecesEnLaCarcel, 1);
     }
 
-    public void setFortuna(float f){
+    public void setFortuna(float f) {
         this.fortuna = f;
     }
 
-    public String informacionBasica(){
+    public String informacionBasica() {
         return "{\n" +
                 "nombre: " + this.nombre + "\n" +
                 "avatar: " + this.avatar.getId() +
@@ -288,9 +309,9 @@ public class Jugador {
         StringBuilder sb = new StringBuilder("[");
         String separador = "";
 
-        for(Casilla c: propiedades){
+        for (Casilla c : propiedades) {
             if (c instanceof PropiedadSolar solar) {
-                if(solar.getHipotecada()) {
+                if (solar.getHipotecada()) {
                     sb.append(separador).append(c.getNombre());
                     separador = ", ";
                 }
@@ -310,7 +331,7 @@ public class Jugador {
 
         for (Casilla casilla : this.propiedades) {
             if (casilla instanceof PropiedadSolar solar) {
-                for(Edificio e: solar.getEdificios()){
+                for (Edificio e : solar.getEdificios()) {
                     sb.append(separador).append(e.toString());
                     separador = ", ";
                 }
@@ -320,7 +341,7 @@ public class Jugador {
         return sb.toString();
     }
 
-    public void bancarrota(Jugador duenho){
+    public void bancarrota(Jugador duenho) {
         System.out.println(this.nombre + " se ha declarado en bancarrota.");
 
         //Le damos las propiedades al duenho
@@ -343,10 +364,5 @@ public class Jugador {
         Jugador jugador = (Jugador) o;
         return Objects.equals(nombre, jugador.nombre);
     }
-
-    public void agregarTratoPendiente(Trato t){
-        tratosPendientes.add(t);
-    }
-
 }
 

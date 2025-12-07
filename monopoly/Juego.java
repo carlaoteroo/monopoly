@@ -99,6 +99,9 @@ public class Juego implements Comando {
             case "estadisticas", "estadísticas" -> estadisticas(palabras);
             case "ver" -> verTablero();
             case "trato" -> proponerTrato(comando);
+            case "aceptar" -> aceptarTrato(palabras);
+            case "rechazar" -> rechazarTrato(palabras);
+            case "eliminar" -> eliminarTrato(palabras);
             default -> consola.imprimir("Comando invalido");
         }
     }
@@ -154,12 +157,12 @@ public class Juego implements Comando {
         String[] partes = comando.split(" ");
 
         if (partes.length == 3){ //Lanzar dados forzado
-            String[] valores = partes[2].split("\\+"); //separa la cadena por el signo + y devuelve un array con ambos números
+            String[] valores = partes[2].split("\\+"); //Separa la cadena por el signo + y devuelve un array con ambos números
             if(valores.length!=2){
                 consola.imprimir("Error analizando el comando lanzar dados forzado");
                 return;
             }
-            n1 = Integer.parseInt(valores[0]); //convierte el texto en un número entero
+            n1 = Integer.parseInt(valores[0]); //Convierte el texto en un número entero
             n2 = Integer.parseInt(valores[1]);
 
             //Forzar los valores de los dados
@@ -225,13 +228,12 @@ public class Juego implements Comando {
                 tirado = true;
             }
         }
-        else if (jugadorActual.getEnCarcel()) { // si no se han sacado dobles.
+        else if (jugadorActual.getEnCarcel()) { //Si no se han sacado dobles.
             tirado = true; //Marcamos que el jugador actual ya ha tirado para que no tire más veces de las que debería
             jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
             if (jugadorActual.getTiradasCarcel() >= 3) {
                 consola.imprimir("Tercer turno en cárcel sin dobles. Debe pagar fianza.");
             } else{
-                jugadorActual.setTiradasCarcel(jugadorActual.getTiradasCarcel() + 1);
                 jugadorActual.setpuede_volver_tirar(false);
             }
         }
@@ -258,7 +260,16 @@ public class Juego implements Comando {
         this.turno++;
         this.tirado = false;
         this.lanzamientos = 0;
+
         consola.imprimir("El jugador actual es " + jugadorActual().getNombre());
+        //MOSTRAR TRATOS AL NUEVO JUGADOR
+        ArrayList<Trato> propuestos = jugadorActual().getTratosPropuestos();
+        if (!propuestos.isEmpty()) {
+            consola.imprimir("\n--- TRATOS PROPUESTOS ---\n");
+            for (Trato t : propuestos) {
+                consola.imprimir(t.mostrarTrato());
+            }
+        }
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'.
@@ -403,6 +414,7 @@ public class Juego implements Comando {
             case "enventa" -> listarVenta();
             case "avatares" -> listarAvatares();
             case "edificios" -> listarEdificios(palabras);
+            case "tratos" -> listarTratos();
             default -> throw new ArgumentoInvalido("Opción incorrecta en comando listar, usar 'jugadores', 'enventa', 'edifcios' o 'edificios <color>'");
         }
     }
@@ -723,6 +735,7 @@ public class Juego implements Comando {
                 "listar edificios: lista los edificios construidos\n" +
                 "listar edificios <color_grupo>: lista los edificios de un grupo (colores: marron, azul, violeta, beis, rojo, amarillo, verde, morado)\n" +
                 "listar avatares: lista los avatares \n" +
+                "listar tratos: lista los tratos propuestos al jugador actual\n" +
                 "salir carcel: paga la fianza para salir de la carcel \n" +
                 "describir jugador <nombre_jugador>: describe al jugador \n" +
                 "describir <casilla>: describe la casilla\n" +
@@ -733,6 +746,10 @@ public class Juego implements Comando {
                 "hipotecar <propiedad>: hipoteca una propiedad\n" +
                 "deshipotecar <propiedad>: deshipoteca una propiedad\n" +
                 "vender <edificio> <propiedad> <cantidad>: el jugador que tiene el turno vende el edificio de la propiedad \n" +
+                "trato <jugador>: cambiar(<propiedad/dinero>, <propiedad/dinero>): propone un trato\n" +
+                "aceptar <id_trato>: acepta un trato propuesto\n" +
+                "rechazar <id_trato>: rechaza un trato propuesto\n" +
+                "eliminar <id_trato>: elimina un trato que has propuesto\n" +
                 "estadísticas: muestra las estadísticas del juego \n" +
                 "estadísticas <nombre_jugador> \n" +
                 "ver: imprime el tablero \n";
@@ -781,7 +798,6 @@ public class Juego implements Comando {
             }
         }
         else if (c instanceof CasillaEspecial) {
-            // Ahora aquí sí manejamos las CasillaEspecial
             switch(c.getNombre().toLowerCase()) {
                 case "ircarcel":
                     j.encarcelar(tablero.getPosiciones());
@@ -878,55 +894,333 @@ public class Juego implements Comando {
     private void proponerTrato(String comando) throws Excepcion {
         String[] partes = comando.split(":");
         if (partes.length != 2) {
-            throw new ArgumentoInvalido("Formato incorrecto en proponer trato.");
+            throw new ArgumentoInvalido("Formato incorrecto. Uso: trato <jugador>: cambiar(<ofrece>, <recibe>)");
         }
-        String nombreDestino = partes[0].replace("trato", "").trim(); //elimina trato y el espacio para que solo quede el nombre
+
+        //Obtener jugador destino
+        String parteTrato = partes[0].trim(); //.trim() elimina los espacios en blanco al principio y al final de una cadena
+        String[] partesTrato = parteTrato.split(" ");
+        if (partesTrato.length != 2) {
+            throw new ArgumentoInvalido("Debe especificar un jugador: trato <jugador>");
+        }
+
+        String nombreDestino = partesTrato[1].trim();
         Jugador jugadorPropone = jugadorActual();
         Jugador jugadorRecibe = null;
+
         for (Jugador j : jugadores) {
             if (j.getNombre().equalsIgnoreCase(nombreDestino)) {
                 jugadorRecibe = j;
                 break;
             }
         }
-        if (jugadorRecibe == null) throw new Excepcion("No existe el jugador " + nombreDestino + ".");
-        if (jugadorRecibe.equals(jugadorPropone)) throw new ArgumentoInvalido("No puedes proponerte trato a ti mismo.");
 
-        String accion = partes[1].trim(); //segunda parte del comando (se elimina el espacio)
-        if (!accion.toLowerCase().startsWith("cambiar")) throw new ArgumentoInvalido("Solo se admiten tratos de tipo cambiar.");
+        if (jugadorRecibe == null) {
+            throw new Excepcion("No existe el jugador " + nombreDestino + ".");
+        }
+        if (jugadorRecibe.equals(jugadorPropone)) {
+            throw new ArgumentoInvalido("No puedes proponerte trato a ti mismo.");
+        }
 
-        String contenido = accion.substring(accion.indexOf("(") + 1, accion.lastIndexOf(")")).trim();
-        if (contenido.isEmpty()) throw new ArgumentoInvalido("El trato no contiene datos");
+        //Ver la oferta "cambiar(<ofrece>, <recibe>)"
+        String accion = partes[1].trim();
+        if (!accion.toLowerCase().startsWith("cambiar")) {
+            throw new ArgumentoInvalido("Solo se admiten tratos de tipo cambiar.");
+        }
 
-        String[] partesTrato = contenido.split(","); //dividimos por comas
-        if (partesTrato.length < 2) throw new ArgumentoInvalido("El trato no contiene datos suficientes");
+        //Extraer contenido entre paréntesis
+        int inicioParentesis = accion.indexOf("(");
+        int finParentesis = accion.lastIndexOf(")");
+        if (inicioParentesis == -1 || finParentesis == -1) {
+            throw new ArgumentoInvalido("Formato incorrecto. Uso: cambiar(<ofrece>, <recibe>)");
+        }
 
-        String propOfrece = partesTrato[0].trim();
-        String recibeACambio = partesTrato[1].trim();
+        String contenido = accion.substring(inicioParentesis + 1, finParentesis).trim();
+        if (contenido.isEmpty()) {
+            throw new ArgumentoInvalido("El trato no contiene datos.");
+        }
+
+        //Separar por la coma principal
+        String[] partesContenido = contenido.split(",");
+        if (partesContenido.length < 2) {
+            throw new ArgumentoInvalido("Formato: cambiar(<ofrece>, <recibe>)");
+        }
+
+        String strOfrece = partesContenido[0].trim();
+        String strRecibe = partesContenido[1].trim();
+
+        //Ver lo que se ofrece (puede ser: "propiedad", "dinero", o "propiedad y dinero")
+        String propOfrece = null;
+        Float dineroOfrece = null;
+
+        if (strOfrece.contains(" y ")) {
+            String[] subpartes = strOfrece.split(" y ");
+            if (subpartes.length != 2) {
+                throw new ArgumentoInvalido("Formato incorrecto en: " + strOfrece);
+            }
+
+            //Determinar cuál es propiedad y cuál es dinero
+            String parte1 = subpartes[0].trim();
+            String parte2 = subpartes[1].trim();
+
+            if (esNumero(parte1)) {
+                dineroOfrece = Float.parseFloat(parte1);
+                propOfrece = parte2;
+            } else if (esNumero(parte2)) {
+                dineroOfrece = Float.parseFloat(parte2);
+                propOfrece = parte1;
+            } else {
+                throw new ArgumentoInvalido("Una parte debe ser un número: " + strOfrece);
+            }
+        } else {
+            //Solo un elemento
+            if (esNumero(strOfrece)) {
+                dineroOfrece = Float.parseFloat(strOfrece);
+            } else {
+                propOfrece = strOfrece;
+            }
+        }
+
+        //Ver lo que ser recibe
         String propRecibe = null;
         Float dineroRecibe = null;
 
-        if (recibeACambio.contains(" y ")) {
-            String[] subpartes = recibeACambio.split(" y ");
-            propRecibe = subpartes[0].trim();
-            dineroRecibe = Float.parseFloat(subpartes[1].trim());
-        }else{
-            try {
-                dineroRecibe = Float.parseFloat(recibeACambio); //si es un numero se guarda
-            } catch (NumberFormatException e) { //si no es un numero, lanza un error y se ejecuta lo de dentro del catch
-                propRecibe = recibeACambio;
+        if (strRecibe.contains(" y ")) {
+            String[] subpartes = strRecibe.split(" y ");
+            if (subpartes.length != 2) {
+                throw new ArgumentoInvalido("Formato incorrecto en: " + strRecibe);
+            }
+
+            String parte1 = subpartes[0].trim();
+            String parte2 = subpartes[1].trim();
+
+            if (esNumero(parte1)) {
+                dineroRecibe = Float.parseFloat(parte1);
+                propRecibe = parte2;
+            } else if (esNumero(parte2)) {
+                dineroRecibe = Float.parseFloat(parte2);
+                propRecibe = parte1;
+            } else {
+                throw new ArgumentoInvalido("Una parte debe ser un número: " + strRecibe);
+            }
+        } else {
+            if (esNumero(strRecibe)) {
+                dineroRecibe = Float.parseFloat(strRecibe);
+            } else {
+                propRecibe = strRecibe;
             }
         }
-        Casilla propiedadOfrecida = tablero.encontrar_casilla(propOfrece);
-        if (propiedadOfrecida == null || propiedadOfrecida.getDuenho() != jugadorPropone) throw new OperacionProhibida("No se puede proponer el trato, no posees " + propiedadOfrecida.getNombre());
+
+        //Validar y obtener propiedades
+        Casilla propiedadOfrecida = null;
+        if (propOfrece != null) {
+            propiedadOfrecida = tablero.encontrar_casilla(propOfrece);
+            if (propiedadOfrecida == null) {
+                throw new OperacionProhibida("La propiedad " + propOfrece + " no existe.");
+            }
+            if (propiedadOfrecida.getDuenho() != jugadorPropone) {
+                throw new OperacionProhibida("No posees " + propiedadOfrecida.getNombre() + ".");
+            }
+        }
 
         Casilla propiedadRecibida = null;
         if (propRecibe != null) {
             propiedadRecibida = tablero.encontrar_casilla(propRecibe);
-            if (propiedadRecibida == null || propiedadRecibida.getDuenho() != jugadorRecibe) throw new OperacionProhibida("No se puede proponer el trato: " + propiedadRecibida.getNombre() + " no pertenece a " + jugadorRecibe.getNombre());
+            if (propiedadRecibida == null) {
+                throw new OperacionProhibida("La propiedad " + propRecibe + " no existe.");
+            }
+            if (propiedadRecibida.getDuenho() != jugadorRecibe) {
+                throw new OperacionProhibida(propiedadRecibida.getNombre() + " no pertenece a " + jugadorRecibe.getNombre() + ".");
+            }
         }
-        Trato trato = new Trato(jugadorPropone, jugadorRecibe, propiedadOfrecida, propiedadRecibida, dineroRecibe);
-        jugadorRecibe.agregarTratoPendiente(trato);
-        consola.imprimir("Trato propuesto correctamente a " + jugadorRecibe.getNombre());
+
+        //Validar dinero
+        if (dineroOfrece != null && jugadorPropone.getFortuna() < dineroOfrece) {
+            throw new OperacionProhibida("No tienes suficiente dinero para ofrecer " + dineroOfrece + "€.");
+        }
+
+        if (dineroRecibe != null && jugadorRecibe.getFortuna() < dineroRecibe) {
+            throw new OperacionProhibida(jugadorRecibe.getNombre() + " no tiene suficiente dinero para ofrecer " + dineroRecibe + "€.");
+        }
+
+        //Crear trato
+        Trato trato = new Trato(jugadorPropone, jugadorRecibe, propiedadOfrecida, propiedadRecibida, dineroOfrece, dineroRecibe);
+        jugadorRecibe.agregarTratoPropuesto(trato);
+
+        consola.imprimir(trato.mostrarTrato());
+    }
+
+    //Método auxiliar para verificar si es número
+    private boolean esNumero(String str) {
+        try {
+            Float.parseFloat(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private void ejecutarTrato(Trato trato) throws OperacionProhibida {
+        Jugador jugadorPropone = trato.getJugadorPropone();
+        Jugador jugadorRecibe = trato.getJugadorRecibe();
+
+        //Verificar que sigue siendo válido
+        if (trato.getPropiedadOfrecida() != null && trato.getPropiedadOfrecida().getDuenho() != jugadorPropone) {
+            throw new OperacionProhibida(jugadorPropone.getNombre() + " ya no posee " + trato.getPropiedadOfrecida().getNombre());
+        }
+
+        if (trato.getPropiedadRecibida() != null && trato.getPropiedadRecibida().getDuenho() != jugadorRecibe) {
+            throw new OperacionProhibida(jugadorRecibe.getNombre() + " ya no posee " + trato.getPropiedadRecibida().getNombre());
+        }
+
+        //Verificar dinero
+        if (trato.getDineroOfrece() != null && jugadorPropone.getFortuna() < trato.getDineroOfrece()) {
+            throw new OperacionProhibida(jugadorPropone.getNombre() + " no dispone de " + trato.getDineroOfrece() + "€.");
+        }
+
+        if (trato.getDineroRecibe() != null && jugadorRecibe.getFortuna() < trato.getDineroRecibe()) {
+            throw new OperacionProhibida(jugadorRecibe.getNombre() + " no dispone de " + trato.getDineroRecibe() + "€.");
+        }
+
+        //EJECUTAR INTERCAMBIO
+        //Transferir propiedades
+        if (trato.getPropiedadOfrecida() != null) {
+            trato.getPropiedadOfrecida().setDuenho(jugadorRecibe);
+            jugadorPropone.eliminarPropiedad(trato.getPropiedadOfrecida());
+            jugadorRecibe.anhadirPropiedad(trato.getPropiedadOfrecida());
+        }
+
+        if (trato.getPropiedadRecibida() != null) {
+            trato.getPropiedadRecibida().setDuenho(jugadorPropone);
+            jugadorRecibe.eliminarPropiedad(trato.getPropiedadRecibida());
+            jugadorPropone.anhadirPropiedad(trato.getPropiedadRecibida());
+        }
+
+        //Transferir dinero
+        if (trato.getDineroOfrece() != null) {
+            jugadorPropone.sumarFortuna(-trato.getDineroOfrece());
+            jugadorRecibe.sumarFortuna(trato.getDineroOfrece());
+        }
+
+        if (trato.getDineroRecibe() != null) {
+            jugadorRecibe.sumarFortuna(-trato.getDineroRecibe());
+            jugadorPropone.sumarFortuna(trato.getDineroRecibe());
+        }
+    }
+
+    public void aceptarTrato(String[] palabras) {
+        if (palabras.length < 2) {
+            throw new ArgumentoInvalido("Uso: aceptar <id_trato>");
+        }
+
+        String idTrato = palabras[1].trim();
+        Jugador actual = jugadorActual();
+        ArrayList<Trato> propuestos = actual.getTratosPropuestos();
+
+        //Buscar trato por ID
+        Trato trato = null;
+        for (Trato t : propuestos) {
+            if (t.getId().equalsIgnoreCase(idTrato)) {
+                trato = t;
+                break;
+            }
+        }
+
+        if (trato == null) {
+            throw new ArgumentoInvalido("No tienes ningún trato con ID " + idTrato + ".");
+        }
+
+        try {
+            ejecutarTrato(trato);
+            //Eliminar de la lista del receptor (ya aceptado)
+            propuestos.remove(trato);
+
+            consola.imprimir("Se ha aceptado el siguiente trato con " + trato.getJugadorPropone().getNombre() + ": le doy " +
+                    (trato.getPropiedadRecibida() != null ? trato.getPropiedadRecibida().getNombre() + " " : "") +
+                    (trato.getDineroRecibe() != null ? trato.getDineroRecibe() + "€ " : "") +
+                    "y " + trato.getJugadorPropone().getNombre() + " me da " +
+                    (trato.getPropiedadOfrecida() != null ? trato.getPropiedadOfrecida().getNombre() + " " : "") +
+                    (trato.getDineroOfrece() != null ? trato.getDineroOfrece() + "€" : ""));
+        } catch (OperacionProhibida e) {
+            consola.imprimir("El trato no puede ser aceptado: " + e.getMessage());
+        }
+    }
+
+    public void rechazarTrato(String[] palabras) {
+        if (palabras.length < 2) {
+            throw new ArgumentoInvalido("Uso: rechazar <id_trato>");
+        }
+
+        String idTrato = palabras[1].trim();
+        Jugador actual = jugadorActual();
+        ArrayList<Trato> propuestos = actual.getTratosPropuestos();
+
+        //Buscar trato por ID
+        Trato trato = null;
+        for (Trato t : propuestos) {
+            if (t.getId().equalsIgnoreCase(idTrato)) {
+                trato = t;
+                break;
+            }
+        }
+
+        if (trato == null) {
+            throw new ArgumentoInvalido("No tienes ningún trato con ID " + idTrato + ".");
+        }
+
+        propuestos.remove(trato);
+        consola.imprimir("Trato " + idTrato + " rechazado.");
+    }
+
+    public void eliminarTrato(String[] palabras) {
+        if (palabras.length < 2) {
+            throw new ArgumentoInvalido("Uso: eliminar <id_trato>");
+        }
+
+        String idTrato = palabras[1].trim();
+        Jugador actual = jugadorActual();
+        boolean encontrado = false;
+
+        //Buscar en todos los jugadores tratos propuestos por el actual
+        for (Jugador j : jugadores) {
+            if (!j.equals(actual)) {
+                ArrayList<Trato> propuestos = j.getTratosPropuestos();
+                for (Trato t : propuestos) {
+                    if (t.getId().equalsIgnoreCase(idTrato) && t.getJugadorPropone().equals(actual)) {
+                        //Eliminar trato de la lista del otro jugador
+                        propuestos.remove(t);
+                        consola.imprimir("Se ha eliminado el " + idTrato + ".");
+                        encontrado = true;
+                        break;
+                    }
+                }
+            }
+            if (encontrado) break;
+        }
+
+        if (!encontrado) {
+            throw new ArgumentoInvalido("No puedes eliminar el trato " + idTrato + ". Solo puedes eliminar tratos que hayas propuesto y no hayan sido aceptados.");
+        }
+    }
+
+    public void listarTratos() {
+        Jugador actual = jugadorActual();
+        ArrayList<Trato> propuestos = actual.getTratosPropuestos();
+
+        if (propuestos.isEmpty()) {
+            consola.imprimir("{}");
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < propuestos.size(); i++) {
+            Trato t = propuestos.get(i);
+            sb.append(t.imprimirTratos());
+            if (i < propuestos.size() - 1) {
+                sb.append(",\n");
+            }
+        }
+
+        consola.imprimir(sb.toString());
     }
 }

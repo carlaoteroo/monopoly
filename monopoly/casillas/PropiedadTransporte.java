@@ -1,5 +1,6 @@
 package monopoly.casillas;
 
+import monopoly.Valor;
 import partida.Jugador;
 
 public class PropiedadTransporte extends CasillaPropiedad {
@@ -16,9 +17,22 @@ public class PropiedadTransporte extends CasillaPropiedad {
                 actual.sumarFortuna(-alquiler);
                 this.getDuenho().sumarFortuna(alquiler);
                 this.sumarRentabilidad(alquiler);
+
+                //Estadísticas
+                actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
+                getDuenho().modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                 return true;
+            } else {
+                //NO PUEDE PAGAR -> crear pago pendiente
+                System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre());
+                System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                actual.anhadirPagoPendiente(new Jugador.PagoPendiente(
+                        this.getDuenho(),
+                        alquiler,
+                        Valor.cobroDeAlquileres,
+                        Valor.pagoDeAlquileres
+                ));
             }
-            return false;
         }
         return true;
     }

@@ -285,7 +285,7 @@ public class PropiedadSolar extends CasillaPropiedad {
                 System.out.println("No se puede construir una piscina en " + this.getNombre() + " porque no hay un hotel.");
                 break;
             case "pista_deporte":
-                if (nivel == 4) {
+                if (nivel == 2) {
                     if (j.getFortuna() < precios_compra[3]) {
                         System.out.println("El jugador no tiene suficiente dinero para adquirir una pista de deporte");
                         return;

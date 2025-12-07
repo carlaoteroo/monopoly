@@ -1,6 +1,5 @@
-package monopoly;
+package monopoly.casillas;
 
-import monopoly.casillas.CasillaAccion;
 import partida.Jugador;
 
 public class AccionSuerte extends CasillaAccion {
@@ -20,7 +19,7 @@ public class AccionSuerte extends CasillaAccion {
         return "{\n" +
                 "tipo: suerte,\n" +
                 "nombre: " + getNombre() + ",\n" +
-                "posicion: " + getPosicion() + "\n" +
+                "posición: " + getPosicion() + "\n" +
                 "}";
     }
 }

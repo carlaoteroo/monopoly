@@ -1,8 +1,6 @@
-package monopoly;
+package monopoly.casillas;
 
-import monopoly.casillas.CasillaAccion;
 import partida.Jugador;
-import partida.Avatar;
 
 public class AccionParking extends CasillaAccion {
     private float bote; //Dinero acumulado en el parking
