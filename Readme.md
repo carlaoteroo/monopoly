@@ -6,6 +6,12 @@
 ## Pendiente:
 * [ ] Probar todo, ni idea de si está bien hecho, demasiado por hoy
 * [ ] Revisar lo que pedían y así, que al cambiarlo todo es muy caótico y hay cosas que se fueron evitando en el proceso que igual están hechas para rellenar o incompletas
+* [ ] Parece ser que cada tipo de excepcion ten que ser resolta de distinta forma.
+* [ ] getValor() en solares deberia obter o valor en base aos edificios contruidos
+
+## Done
+* [x] Estadisticas negativas
+* [x] Crear la clase Juego
 * [x] Jerarquía de casillas
 * [x] Jerarquía de edificios
 * [x] Jerarquía de cartas
@@ -21,7 +27,3 @@
 * [x] Arreglar movimiento (+1 random)
 * [x] Implementar lógica para sacar carta de comunidad en AccionComunidad
 * [x] Implementar lógica para sacar carta de suerte en AccionSuerte
-
-## Done
-* [x] Estadisticas negativas
-* [x] Crear la clase Juego
