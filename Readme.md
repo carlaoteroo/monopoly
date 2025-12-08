@@ -9,6 +9,7 @@
 * [ ] Implementar lógica para sacar carta de comunidad en AccionComunidad
 * [ ] Implementar lógica para sacar carta de suerte en AccionSuerte
 * [ ] Revisar lo que pedían y así, que al cambiarlo todo es muy caótico y hay cosas que se fueron evitando en el proceso que igual están hechas para rellenar o incompletas
+* [ ] Al poner los tratos propuestos al inicio del turno tiene que imprimir el ID para que se pueda aceptar o rechazar
 * [x] Jerarquía de casillas
 * [x] Jerarquía de edificios
 * [x] Jerarquía de cartas
