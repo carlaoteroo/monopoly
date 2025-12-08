@@ -1,6 +1,7 @@
 package monopoly.casillas;
 
 import monopoly.Valor;
+import monopoly.exepciones.DineroInsuficiente;
 import partida.Jugador;
 
 public class PropiedadTransporte extends CasillaPropiedad {
@@ -24,21 +25,20 @@ public class PropiedadTransporte extends CasillaPropiedad {
                 return true;
             } else {
                 //NO PUEDE PAGAR -> crear pago pendiente
-                System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre());
-                System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
                 actual.anhadirPagoPendiente(new Jugador.PagoPendiente(
                         this.getDuenho(),
                         alquiler,
                         Valor.cobroDeAlquileres,
                         Valor.pagoDeAlquileres
                 ));
+                throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre() + "Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
             }
         }
         return true;
     }
 
     @Override
-    // REVISAAAAAAAAAAAR RARETE
+    // REVISAAAAAAAAAAAR RARETE  //por ?
     public String infoCasilla() {
         return "{\ntipo: transporte,\nvalor: " + getValor() + ",\npropietario: " + (getDuenho() != null ? getDuenho().getNombre() : "Banca") + "\n}";
     }

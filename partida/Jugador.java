@@ -10,6 +10,9 @@ import monopoly.*;
 import monopoly.casillas.*;
 import monopoly.edificios.Edificio;
 import monopoly.exepciones.ArgumentoInvalido;
+import monopoly.exepciones.DineroInsuficiente;
+import monopoly.exepciones.ErrorInterno;
+import monopoly.exepciones.Excepcion;
 
 public class Jugador {
 
@@ -123,20 +126,21 @@ public class Jugador {
         return total;
     }
 
-    public void pagarPendientes() {
-        if (fortuna < obtenerTotalPendiente()) {
-            System.out.println(nombre + " no tiene dinero para resolver los pagos pendientes.");
-            return;
-        }
+    public String pagarPendientes() {
+        if (fortuna < obtenerTotalPendiente())
+            throw new DineroInsuficiente(nombre + " no tiene dinero para resolver los pagos pendientes.");
+
+        StringBuilder mensaje_final = new StringBuilder();
 
         for (PagoPendiente p : pagosPendientes) {
             p.jugador.sumarFortuna(p.cantidad);
             this.sumarFortuna(-p.cantidad);
             p.jugador.modificarEstadistica(p.conceptoReceptor, p.cantidad);
             this.modificarEstadistica(p.conceptoEmisor, p.cantidad);
-            System.out.println(nombre + " paga a " + p.jugador.nombre + " " + p.cantidad + "$");
+            mensaje_final.append(nombre).append(" paga a ").append(p.jugador.nombre).append(" ").append(p.cantidad).append("$\n");
         }
         pagosPendientes.clear();
+        return mensaje_final.toString();
     }
 
     public void agregarTratoPropuesto(Trato t) {
@@ -230,11 +234,10 @@ public class Jugador {
         this.fortuna += valor;
     }
 
-    public void modificarEstadistica(String indice, float valor) {
-        if (!estadisticas.containsKey(indice)) {
-            System.out.println("NO EXISTE LA CLAVE " + indice + " EN ESTADÍSTICAS DE JUGADOR");
-            return;
-        }
+    public void modificarEstadistica(String indice, float valor) throws Excepcion {
+        if (!estadisticas.containsKey(indice))
+            throw new ErrorInterno("NO EXISTE LA CLAVE " + indice + " EN ESTADÍSTICAS DE JUGADOR");
+
         estadisticas.put(indice, estadisticas.get(indice) + valor);
     }
 
@@ -256,7 +259,6 @@ public class Jugador {
         this.avatar.setLugar(carcel);
         this.enCarcel = true;
         this.tiradasCarcel = 0;
-        System.out.println(this.nombre + " ha entrado en la carcel.");
         modificarEstadistica(Valor.vecesEnLaCarcel, 1);
     }
 
@@ -342,7 +344,6 @@ public class Jugador {
     }
 
     public void bancarrota(Jugador duenho) {
-        System.out.println(this.nombre + " se ha declarado en bancarrota.");
 
         //Le damos las propiedades al duenho
         for (Casilla propiedad : this.propiedades) {

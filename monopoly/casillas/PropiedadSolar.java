@@ -1,7 +1,9 @@
 package monopoly.casillas;
 
+import monopoly.Juego;
 import monopoly.edificios.*;
 import monopoly.Valor;
+import monopoly.exepciones.*;
 import partida.Jugador;
 
 import java.util.ArrayList;
@@ -70,40 +72,36 @@ public class PropiedadSolar extends CasillaPropiedad {
         return this.numCasas;
     }
 
+    public float getHipoteca() {
+        return this.hipoteca;
+    }
+
     public ArrayList<Edificio> getEdificios() {
         return edificios;
     }
 
     public void hipotecarCasilla(){
-        if(hipotecada){
-            System.out.println("Esta casilla ya está hipotecada.");
-            return;
-        }
+        if(hipotecada)
+            throw new OperacionProhibida("Esta casilla ya está hipotecada.");
 
-        if (this.nivel > 0 || this.numCasas > 0 || !edificios.isEmpty()) {
-            System.out.println("No puedes hipotecar esta propiedad porque tiene edificios. Véndelos si quieres hipotecarla.");
-            return;
-        }
+        if (this.nivel > 0 || this.numCasas > 0 || !edificios.isEmpty())
+            throw new OperacionProhibida("No puedes hipotecar esta propiedad porque tiene edificios. Véndelos si quieres hipotecarla.");
 
         getDuenho().sumarFortuna(this.hipoteca);
         this.hipotecada = true;
-        System.out.println(getDuenho().getNombre() + " recibe " + this.hipoteca + "€ por la hipoteca de " + this.getNombre() + ". No puede recibir alquileres ni edificar en el grupo " + this.grupo.getColorGrupo() + ".");
     }
 
     public void deshipotecarCasilla(){
-        if(!hipotecada){
-            System.out.println("Esta casilla no está hipotecada.");
-            return;
-        }
+        if(!hipotecada)
+            throw new OperacionProhibida("Esta casilla no está hipotecada.");
 
-        if (getDuenho().getFortuna() < hipoteca){
-            System.out.println("No tienes suficiente dinero para deshipotecar esta propiedad, necesitas: " + hipoteca);
-            return;
-        }
+
+        if (getDuenho().getFortuna() < hipoteca)
+            throw new DineroInsuficiente("No tienes suficiente dinero para deshipotecar esta propiedad, necesitas: " + hipoteca);
+
 
         getDuenho().sumarFortuna(-hipoteca);
         this.hipotecada = false;
-        System.out.println(getDuenho().getNombre() + " paga " + this.hipoteca + "€ y adquiere de vuelta " + this.getNombre() + ". Ahora puede recibir alquileres");
     }
 
     public void anhadirPreciosAlquiler(float alquiler, float casa, float hotel, float piscina, float pista) {
@@ -117,12 +115,14 @@ public class PropiedadSolar extends CasillaPropiedad {
                 "Alquiler casa: " + this.precios_alquiler[1] + ",\nAlquiler hotel: " + this.precios_alquiler[2] + ",\nAlquiler piscina: " + this.precios_alquiler[3] + ",\nAlquiler pista de deportes: " + this.precios_alquiler[4] + "\n";
     }
 
-    public void venderEdificios(String edificio, Jugador j, int cantidad) {
+    public String venderEdificios(String edificio, Jugador j, int cantidad) throws Excepcion {
         int restantes = cantidad; //Edificios que faltan por vender
         int vendidos = 0; //Edificios vendidos
 
+        StringBuilder mensaje_final = new StringBuilder();
+
         if (cantidad > 1 && !edificio.equalsIgnoreCase("casas")) {
-            System.out.println("Solo puedes vender 1 " + edificio);
+            mensaje_final.append("Solo puedes vender 1 ").append(edificio).append(".\n");
             restantes = 1;
         }
 
@@ -147,13 +147,13 @@ public class PropiedadSolar extends CasillaPropiedad {
                             }
                         }
                     }
-                    System.out.println("El jugador vende " + vendidos + " casas y obtiene " + vendidos * precios_compra[0] + "$");
+                    mensaje_final.append("El jugador vende ").append(vendidos).append(" casas y obtiene ").append(vendidos * precios_compra[0]).append("$");
                     this.numCasas = 0;
-                    return;
+
+                    return mensaje_final.toString();
                 }
 
-                System.out.println("El jugador no tiene casas que vender en " + this.getNombre());
-                break;
+                throw new OperacionProhibida("El jugador no tiene casas que vender en " + this.getNombre());
             case "hotel":
                 Iterator<Edificio> iterator = edificios.iterator();
                 if (nivel == 1) {
@@ -165,15 +165,15 @@ public class PropiedadSolar extends CasillaPropiedad {
                             break;
                         }
 
-                        System.out.println("El jugador vende 1 hotel y obtiene " + precios_compra[1] + "$");
+                        mensaje_final.append("El jugador vende 1 hotel y obtiene ").append(precios_compra[1]).append("$");
                         this.nivel = 0;
                         this.numCasas = 0;
-                        return;
+
+                        return mensaje_final.toString();
                     }
                 }
 
-                System.out.println("El jugador no tiene hoteles que vender en " + this.getNombre());
-                break;
+                throw new OperacionProhibida("El jugador no tiene hoteles que vender en " + this.getNombre());
             case "piscina":
                 if (nivel == 2) {
                     Iterator<Edificio> iteratorPiscina = edificios.iterator();
@@ -186,13 +186,14 @@ public class PropiedadSolar extends CasillaPropiedad {
                         }
                     }
 
-                    System.out.println("El jugador vende 1 piscina y obtiene " + precios_compra[2] + "$");
+                    mensaje_final.append("El jugador vende 1 piscina y obtiene ").append(precios_compra[2]).append("$");
                     this.nivel = 0;
                     this.numCasas = 0;
-                    return;
+
+                    return mensaje_final.toString();
                 }
 
-                System.out.println("El jugador no tiene piscinas que vender en " + this.getNombre());
+                throw new OperacionProhibida("El jugador no tiene piscinas que vender en " + this.getNombre());
             case "pista_deporte":
                 if (nivel == 3) {
                     Iterator<Edificio> iteratorPista = edificios.iterator();
@@ -205,53 +206,49 @@ public class PropiedadSolar extends CasillaPropiedad {
                         }
                     }
 
-                    System.out.println("El jugador vende 1 pista de deporte y obtiene " + precios_compra[3] + "$");
+                    mensaje_final.append("El jugador vende 1 pista de deporte y obtiene ").append(precios_compra[3]).append("$");
                     this.nivel = 0;
                     this.numCasas = 0;
-                    return;
+
+                    return mensaje_final.toString();
                 }
 
-                System.out.println("El jugador no tiene pistas de deporte que vender en " + this.getNombre());
+                throw new OperacionProhibida("El jugador no tiene pistas de deporte que vender en " + this.getNombre());
             default:
-                System.out.println("Edificio incorrecto, usa: 'casas', 'hotel', 'piscina' o 'pista_deporte'");
+                throw new ArgumentoInvalido("Edificio incorrecto, usa: 'casas', 'hotel', 'piscina' o 'pista_deporte'");
         }
     }
 
-    public void edificarEdificios(String edificio, Jugador j) {
-        if (this.grupo == null) {
-            System.out.println("Esta casilla no tiene grupo por lo que no se puede edificar en ella");
-            return;
-        }
+    public String edificarEdificios(String edificio, Jugador j) throws Excepcion {
+        if (this.grupo == null)
+            throw new ErrorInterno("Esta casilla no tiene grupo por lo que no se puede edificar en ella");
 
-        if (!this.grupo.esDuenhoGrupo(j)) {
-            System.out.println("El jugador no puede edificar aquí pues no posee el grupo.");
-            return;
-        }
+        if (!this.grupo.esDuenhoGrupo(j))
+            throw new OperacionProhibida("El jugador no puede edificar aquí pues no posee el grupo.");
+
+        StringBuilder mensaje_final = new StringBuilder();
 
         switch (edificio) {
             case "casa":
                 if (this.nivel == 0 && this.numCasas < 4) {
-                    if (j.getFortuna() < precios_compra[0]) {
-                        System.out.println("El jugador no tiene suficiente dinero para adquirir una casa");
-                        return;
-                    }
+                    if (j.getFortuna() < precios_compra[0])
+                        throw new DineroInsuficiente("El jugador no tiene suficiente dinero para adquirir una casa");
 
                     j.sumarFortuna(precios_compra[0] * -1);
                     j.sumarGastos(precios_compra[0]);
                     this.edificios.add(new Casa(this, precios_compra[0], precios_alquiler[1]));
                     numCasas++;
-                    System.out.println("Se ha construido una casa en " + this.getNombre() + " ahora hay: " + numCasas);
+                    mensaje_final.append("Se ha construido una casa en ").append(this.getNombre()).append(" ahora hay: ").append(numCasas);
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[0]);
-                    return;
+
+                    return mensaje_final.toString();
                 }
-                System.out.println("No se pueden construir mas casas en " + this.getNombre() + " porque ya hay 4.");
-                break;
+                throw new OperacionProhibida("No se pueden construir mas casas en " + this.getNombre() + " porque ya hay 4.");
             case "hotel":
                 if (this.nivel == 0 && this.numCasas == 4) {
-                    if (j.getFortuna() < precios_compra[1]) {
-                        System.out.println("El jugador no tiene suficiente dinero para adquirir un hotel");
-                        return;
-                    }
+                    if (j.getFortuna() < precios_compra[1])
+                        throw new DineroInsuficiente("El jugador no tiene suficiente dinero para adquirir un hotel");
+
                     j.sumarFortuna(precios_compra[1] * -1);
                     j.sumarGastos(precios_compra[1]);
                     this.edificios.add(new Hotel( this, precios_compra[1], precios_alquiler[2]));
@@ -260,50 +257,48 @@ public class PropiedadSolar extends CasillaPropiedad {
                     edificios.removeIf(e -> e instanceof Casa);
                     nivel = 1;
                     numCasas = 0;
-                    System.out.println("Se ha construido un hotel en " + this.getNombre());
+                    mensaje_final.append("Se ha construido un hotel en ").append(this.getNombre());
 
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[1]);
-                    return;
+
+                    return mensaje_final.toString();
                 }
-                System.out.println("No se puede construir un hotel en " + this.getNombre() + " porque no hay 4 casas.");
-                break;
+                throw new OperacionProhibida("No se puede construir un hotel en " + this.getNombre() + " porque no hay 4 casas.");
             case "piscina":
                 if (this.nivel == 1) {
-                    if (j.getFortuna() < precios_compra[2]) {
-                        System.out.println("El jugador no tiene suficiente dinero para adquirir una piscina");
-                        return;
-                    }
+                    if (j.getFortuna() < precios_compra[2])
+                        throw new DineroInsuficiente("El jugador no tiene suficiente dinero para adquirir una piscina");
+
                     j.sumarFortuna(precios_compra[2] * -1);
                     j.sumarGastos(precios_compra[2]);
                     this.edificios.add(new Piscina( this, precios_compra[2], precios_alquiler[3]));
 
                     nivel = 2;
-                    System.out.println("Se ha construido una piscina en " + this.getNombre());
+                    mensaje_final.append("Se ha construido una piscina en ").append(this.getNombre());
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[2]);
-                    return;
+
+                    return mensaje_final.toString();
                 }
-                System.out.println("No se puede construir una piscina en " + this.getNombre() + " porque no hay un hotel.");
-                break;
+                throw new OperacionProhibida("No se puede construir una piscina en " + this.getNombre() + " porque no hay un hotel.");
             case "pista_deporte":
                 if (nivel == 2) {
-                    if (j.getFortuna() < precios_compra[3]) {
-                        System.out.println("El jugador no tiene suficiente dinero para adquirir una pista de deporte");
-                        return;
-                    }
+                    if (j.getFortuna() < precios_compra[3])
+                        throw new DineroInsuficiente("El jugador no tiene suficiente dinero para adquirir una pista de deporte");
+
 
                     j.sumarFortuna(precios_compra[3] * -1);
                     j.sumarGastos(precios_compra[3]);
                     this.edificios.add(new PistaDeporte(this, precios_compra[3], precios_alquiler[4]));
 
                     nivel = 3;
-                    System.out.println("Se ha construido una pista de deporte en " + this.getNombre());
+                    mensaje_final.append("Se ha construido una pista de deporte en ").append(this.getNombre());
                     j.modificarEstadistica(Valor.dineroInvertido, precios_compra[3]);
-                    return;
+
+                    return mensaje_final.toString();
                 }
-                System.out.println("No se puede construir una pista de deporte en " + this.getNombre() + " porque no hay una piscina.");
-                break;
+                throw new OperacionProhibida("No se puede construir una pista de deporte en " + this.getNombre() + " porque no hay una piscina.");
             default:
-                System.out.println("Edificio incorrecto, usa: 'casa', 'hotel', 'piscina' o 'pista_deporte'");
+                throw new ArgumentoInvalido("Edificio incorrecto, usa: 'casa', 'hotel', 'piscina' o 'pista_deporte'");
         }
     }
 
@@ -377,7 +372,7 @@ public class PropiedadSolar extends CasillaPropiedad {
                 actual.sumarFortuna(-alquiler);
                 this.getDuenho().sumarFortuna(alquiler);
                 this.sumarRentabilidad(alquiler);
-                System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.getDuenho().getNombre());
+                Juego.consola.imprimir(actual.getNombre() + " paga " + alquiler + " a " + this.getDuenho().getNombre());
 
                 //Estadísticas
                 actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
@@ -385,15 +380,13 @@ public class PropiedadSolar extends CasillaPropiedad {
                 return true;
             } else {
                 //NO PUEDE PAGAR -> crear pago pendiente
-                System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre());
-                System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
                 actual.anhadirPagoPendiente(new Jugador.PagoPendiente(
                         this.getDuenho(),
                         alquiler,
                         Valor.cobroDeAlquileres,
                         Valor.pagoDeAlquileres
                 ));
-                return false;
+                throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre() + "Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
             }
         }
         return true;

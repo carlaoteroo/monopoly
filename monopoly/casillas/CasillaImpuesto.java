@@ -1,6 +1,7 @@
 package monopoly.casillas;
 
 import monopoly.Valor;
+import monopoly.exepciones.DineroInsuficiente;
 import partida.Jugador;
 
 public class CasillaImpuesto extends Casilla {
@@ -25,15 +26,13 @@ public class CasillaImpuesto extends Casilla {
             return true; //Puede pagar
         } else {
             //NO PUEDE PAGAR -> crear pago pendiente
-            System.out.println(actual.getNombre() + " no puede pagar el impuesto " + this.getNombre());
-            System.out.println("Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
             actual.anhadirPagoPendiente(new Jugador.PagoPendiente(
                     this.getDuenho(),
                     impuesto,
                     Valor.cobroDeAlquileres,
                     Valor.pagoDeAlquileres
             ));
-            return false; //No puede pagar
+        throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el impuesto " + this.getNombre() + "Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
         }
     }
 

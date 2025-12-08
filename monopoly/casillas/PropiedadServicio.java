@@ -1,6 +1,8 @@
 package monopoly.casillas;
 
+import monopoly.Juego;
 import monopoly.Valor;
+import monopoly.exepciones.DineroInsuficiente;
 import partida.Jugador;
 
 public class PropiedadServicio extends CasillaPropiedad {
@@ -18,16 +20,14 @@ public class PropiedadServicio extends CasillaPropiedad {
                 actual.sumarFortuna(-alquiler);
                 this.getDuenho().sumarFortuna(alquiler);
                 this.sumarRentabilidad(alquiler);
-                System.out.println(actual.getNombre() + " paga " + alquiler + " a " + this.getDuenho().getNombre() +
-                        " por el servicio " + this.getNombre());
+                Juego.consola.imprimir(actual.getNombre() + " paga " + alquiler + " a " + this.getDuenho().getNombre() + " por el servicio " + this.getNombre());
 
                 //Estadísticas
                 actual.modificarEstadistica(Valor.pagoDeAlquileres, alquiler);
                 getDuenho().modificarEstadistica(Valor.cobroDeAlquileres, alquiler);
                 return true;
             } else {
-                System.out.println(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre());
-                return false;
+                throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre());
             }
         }
         return true;

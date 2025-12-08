@@ -11,7 +11,6 @@ public class CartaCarcelComunidad extends CartaComunidad {
 
     @Override
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println("Acción: " + getDescripcion());
         jugador.encarcelar(tablero.getPosiciones());
         jugador.setpuede_volver_tirar(false);
         jugador.setTiradasCarcel(0);

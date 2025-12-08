@@ -1,5 +1,6 @@
 package monopoly.casillas;
 
+import monopoly.Juego;
 import partida.Jugador;
 
 public class AccionComunidad extends CasillaAccion {
@@ -10,7 +11,9 @@ public class AccionComunidad extends CasillaAccion {
     @Override
     public void ejecutarAccion(Jugador jugador, Jugador banca) {
         //Lógica para sacar carta de comunidad
-        System.out.println(jugador.getNombre() + " cae en casilla de Comunidad");
+        // la logica está en analizarCasilla en juego
+        Juego.consola.imprimir((jugador.getNombre() + " cae en casilla de Comunidad"));
+
     }
 
     @Override

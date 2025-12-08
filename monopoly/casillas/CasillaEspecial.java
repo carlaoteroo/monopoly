@@ -1,5 +1,6 @@
 package monopoly.casillas;
 
+import monopoly.Juego;
 import partida.*;
 
 public class CasillaEspecial extends Casilla {
@@ -36,14 +37,14 @@ public class CasillaEspecial extends Casilla {
         switch(nombreCasilla) {
             case "cárcel":
             case "carcel":
-                System.out.println(actual.getNombre() + " está de visita en la cárcel");
+                Juego.consola.imprimir(actual.getNombre() + " está de visita en la cárcel");
                 break;
             case "ircarcel":
             case "ir a la cárcel":
-                System.out.println(actual.getNombre() + " debe ir a la cárcel");
+                Juego.consola.imprimir(actual.getNombre() + " debe ir a la cárcel");
                 break;
             case "salida":
-                System.out.println(actual.getNombre() + " está en la salida");
+                Juego.consola.imprimir(actual.getNombre() + " está en la salida");
                 break;
         }
         return true; //Las casillas especiales no causan bancarrota

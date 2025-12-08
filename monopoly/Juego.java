@@ -30,7 +30,7 @@ public class Juego implements Comando {
     private static final String nombre_archivo = "comandos.txt";
     private boolean partidaEmpezada = false;
     private boolean partidaAcabada = false;
-    private static ConsolaNormal consola;
+    public static ConsolaNormal consola;
 
     public Juego(){
         iniciarPartida();
@@ -192,7 +192,7 @@ public class Juego implements Comando {
         int totalTirada = n1 + n2;
 
         if (!jugadorActual.getEnCarcel()) {
-            avatarActual.moverAvatar(tablero.getPosiciones(), totalTirada);
+            consola.imprimir(avatarActual.moverAvatar(tablero.getPosiciones(), totalTirada));
             jugadorActual.setpuede_volver_tirar(false);
         }
 
@@ -204,7 +204,13 @@ public class Juego implements Comando {
 
         //Evaluamos la casilla donde cae el jugador
         Casilla casillaActual = jugadorActual.getCasilla();
-        solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
+        try {
+            solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
+        }
+        catch (Excepcion e){
+            consola.imprimir(e.getMessage());
+            solvente = false;  //si ha habido un error es que no es solvente le jugador
+        }
 
 /*        if(!solvente){
             bancarrotaJugador(jugadorActual());
@@ -250,7 +256,7 @@ public class Juego implements Comando {
 
         if(jugadorActual().tienePagosPendientes()){
             if(jugadorActual().getFortuna() >= jugadorActual().obtenerTotalPendiente())
-                jugadorActual().pagarPendientes();
+                consola.imprimir(jugadorActual().pagarPendientes());
             else {
                 consola.imprimir("No se puede acabar el turno, tienes pagos pendientes. Vende o hipoteca. Si no puedes, usa el comando 'bancarrota' para declararte en bancarrota y salir de la partida.");
                 return;
@@ -336,7 +342,8 @@ public class Juego implements Comando {
             throw new ArgumentoInvalido("Opción incorrecta en comando edificar, usar 'edificar <edificio>'");
 
         if (jugadorActual().getCasilla() instanceof PropiedadSolar solarActual) {
-            solarActual.edificarEdificios(palabras[1], jugadorActual());
+            String msg = solarActual.edificarEdificios(palabras[1], jugadorActual());
+            consola.imprimir(msg);
         } else {
             throw new OperacionProhibida("No se puede edificar aquí. Solo se puede edificar en solares.");
         }
@@ -357,6 +364,8 @@ public class Juego implements Comando {
 
         if (propiedad instanceof PropiedadSolar solar) {
             solar.hipotecarCasilla();
+            consola.imprimir(solar.getDuenho().getNombre() + " recibe " + solar.getHipoteca() + "€ por la hipoteca de " + solar.getNombre() + ". No puede recibir alquileres ni edificar en el grupo " + solar.getGrupo().getColorGrupo() + ".");
+
         } else {
             throw new OperacionProhibida("Esta casilla no se puede hipotecar, no es un solar");
         }
@@ -378,6 +387,7 @@ public class Juego implements Comando {
 
         if (propiedad instanceof PropiedadSolar solar) {
             solar.deshipotecarCasilla();
+            consola.imprimir(solar.getDuenho().getNombre() + " paga " + solar.getHipoteca() + "€ y adquiere de vuelta " + solar.getNombre() + ". Ahora puede recibir alquileres");
         } else {
             throw new OperacionProhibida("Esta casilla no se puede deshipotecar, no es un solar");
         }
@@ -398,7 +408,8 @@ public class Juego implements Comando {
             throw new OperacionProhibida("Solo se pueden vender edificios de solares.");
         }
 
-        solar.venderEdificios(palabras[1], jugadorActual(), cantidad);
+        String msg = solar.venderEdificios(palabras[1], jugadorActual(), cantidad);
+        consola.imprimir(msg);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -770,8 +781,13 @@ public class Juego implements Comando {
         }
         while(leerarchivo.hasNextLine()) {
             String texto = leerarchivo.nextLine(); //lee archivo
-            analizarComando(texto); //Se realizan los comandos dados
+            try {
+                analizarComando(texto); //Se realizan los comandos dados
+                 }
+            catch(Excepcion e){
+            consola.imprimir(e.getMessage());  //catcheamos aqui la expresion para que siga leyendo todos los msgs
         }
+      }
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -801,7 +817,10 @@ public class Juego implements Comando {
             switch(c.getNombre().toLowerCase()) {
                 case "ircarcel":
                     j.encarcelar(tablero.getPosiciones());
+                    consola.imprimir(jugadorActual().getNombre() + " ha entrado en la carcel.");
+
                     break;
+                case "cárcel":
                 case "carcel":
                     consola.imprimir(j.getNombre() + " está de visita en la cárcel");
                     break;
@@ -810,11 +829,13 @@ public class Juego implements Comando {
         else if (c instanceof AccionSuerte) {
             Carta cars = tablero.obtenerCartaSuerte();
             consola.imprimir("Caes en suerte y sacas una carta. Te ha tocado la carta " + cars.getNombre());
+            consola.imprimir(cars.getDescripcion());
             cars.ejecutar(j, jugadores, tablero);
         }
         else if (c instanceof AccionComunidad) {
             Carta carc = tablero.obtenerCartaComunidad();
             consola.imprimir("Caes en comunidad y sacas una carta. Te ha tocado la carta " + carc.getNombre());
+            consola.imprimir(carc.getDescripcion());
             carc.ejecutar(j, jugadores, tablero);
         }
         else if (c instanceof CasillaImpuesto impuestoCasilla) {
@@ -892,7 +913,7 @@ public class Juego implements Comando {
     }
 
     private void proponerTrato(String comando) throws Excepcion {
-        String[] partes = comando.split(":");
+        String[] partes = comando.toLowerCase().split(":");
         if (partes.length != 2) {
             throw new ArgumentoInvalido("Formato incorrecto. Uso: trato <jugador>: cambiar(<ofrece>, <recibe>)");
         }

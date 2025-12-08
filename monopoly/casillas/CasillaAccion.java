@@ -13,7 +13,7 @@ public abstract class CasillaAccion extends Casilla {
 
     @Override
     public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
-        return false;
+        return true;  //la logica de sacar cartas está en una funcion de juego (analizarCasilla())
     }
 
     @Override

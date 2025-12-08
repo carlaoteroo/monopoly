@@ -44,7 +44,6 @@ public class CartaMoverComunidad extends CartaComunidad{
     }
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         int tirada = 0;
         Casilla casilla_obj = destino;
 

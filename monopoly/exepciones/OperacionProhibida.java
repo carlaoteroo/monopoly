@@ -1,6 +1,6 @@
 package monopoly.exepciones;
 
-public class OperacionProhibida extends Excepcion {
+public class OperacionProhibida extends ErrorJugador {
     public OperacionProhibida(String message) {
         super(message);
     }

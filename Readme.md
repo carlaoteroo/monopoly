@@ -4,11 +4,16 @@
 [Enlace a PDF-2](https://cv.usc.es/pluginfile.php/2906630/mod_resource/content/8/2025_POO_Monopoly_ETSE_Parte2.pdf)
 
 ## Pendiente:
-* [ ] Arreglar movimiento (+1 random)
 * [ ] Probar todo, ni idea de si está bien hecho, demasiado por hoy
 * [ ] Implementar lógica para sacar carta de comunidad en AccionComunidad
 * [ ] Implementar lógica para sacar carta de suerte en AccionSuerte
 * [ ] Revisar lo que pedían y así, que al cambiarlo todo es muy caótico y hay cosas que se fueron evitando en el proceso que igual están hechas para rellenar o incompletas
+
+
+## Done
+* [x] Estadisticas negativas
+* [x] Crear la clase Juego
+* * [x] Arreglar movimiento (+1 random)
 * [x] Jerarquía de casillas
 * [x] Jerarquía de edificios
 * [x] Jerarquía de cartas
@@ -21,7 +26,3 @@
 * [x] Eliminar trato
 * [x] Casilla impuesto metodos
 * [x] Meter Acción... en carpeta cartas
-
-## Done
-* [x] Estadisticas negativas
-* [x] Crear la clase Juego

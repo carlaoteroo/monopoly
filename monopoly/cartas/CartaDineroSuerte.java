@@ -15,7 +15,6 @@ public class CartaDineroSuerte extends CartaSuerte{
     }
 
     public void ejecutar(Jugador jugador, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println("Acción: " + getDescripcion()); //Muestra la descripción de la carta
         jugador.sumarFortuna(cantidad);
         if(cantidad > 0)
             jugador.modificarEstadistica(Valor.premiosInversionesOBote, cantidad);

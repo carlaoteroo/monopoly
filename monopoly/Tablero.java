@@ -114,8 +114,8 @@ public class Tablero {
         PropiedadSolar solar8 = new PropiedadSolar("Solar8", 14, 1600000, this.banca);
         PropiedadTransporte trans2 = new PropiedadTransporte("Trans2", 15, 2000000, this.banca);
         PropiedadSolar solar9 = new PropiedadSolar("Solar9", 16, 1800000, this.banca);
-        PropiedadSolar solar10 = new PropiedadSolar("Solar10",17, 1800000, this.banca);
-        AccionComunidad caja = new AccionComunidad("Caja", 18);
+        AccionComunidad caja = new AccionComunidad("Caja", 17);  //estaban intercambiadas caja e solar10😭
+        PropiedadSolar solar10 = new PropiedadSolar("Solar10",18, 1800000, this.banca);
         PropiedadSolar solar11 = new PropiedadSolar("Solar11",19, 2200000, this.banca);
 
         solar6.anhadirPreciosAlquiler(100000f, 1500000f, 7500000f, 1500000f, 1500000f);

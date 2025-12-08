@@ -1,5 +1,6 @@
 package monopoly.casillas;
 
+import monopoly.Juego;
 import partida.Jugador;
 
 public class AccionSuerte extends CasillaAccion {
@@ -10,8 +11,8 @@ public class AccionSuerte extends CasillaAccion {
 
     @Override
     public void ejecutarAccion(Jugador jugador, Jugador banca) {
-        //Implementar lógica de carta de suerte
-        System.out.println(jugador.getNombre() + " cae en casilla de Suerte");
+        //Implementar lógica de carta de suerte -> está en analizar casilla
+        Juego.consola.imprimir((jugador.getNombre() + " cae en casilla de Suerte"));
     }
 
     @Override
