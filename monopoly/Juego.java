@@ -8,10 +8,7 @@ import java.util.Scanner;
 import monopoly.cartas.Carta;
 import monopoly.casillas.*;
 import monopoly.edificios.Edificio;
-import monopoly.exepciones.ArgumentoInvalido;
-import monopoly.exepciones.DineroInsuficiente;
-import monopoly.exepciones.Excepcion;
-import monopoly.exepciones.OperacionProhibida;
+import monopoly.exepciones.*;
 import partida.*;
 
 public class Juego implements Comando {
@@ -101,6 +98,7 @@ public class Juego implements Comando {
             case "aceptar" -> aceptarTrato(palabras);
             case "rechazar" -> rechazarTrato(palabras);
             case "eliminar" -> eliminarTrato(palabras);
+            case "bancarrota" -> bancarrotaJugador(jugadorActual());
             default -> consola.imprimir("Comando invalido");
         }
     }
@@ -206,6 +204,10 @@ public class Juego implements Comando {
         try {
             solvente = casillaActual.evaluarCasilla(jugadorActual, banca, totalTirada);
         }
+        catch (NoSolvente e){
+            consola.imprimir(e.getMessage());
+            e.solucionar(jugadorActual());  //anhade pagos pendientes al jugador
+        }
         catch (Excepcion e){
             consola.imprimir(e.getMessage());
             solvente = false;  //si ha habido un error es que no es solvente le jugador
@@ -307,7 +309,8 @@ public class Juego implements Comando {
         } else {
             consola.imprimir("No tienes suficiente dinero para pagar la fianza.");
             if(jugadorActual.getTiradasCarcel() >= 3){
-                bancarrotaJugador(jugadorActual());
+                jugadorActual.anhadirPagoPendiente(new Jugador.PagoPendiente(banca, Valor.FIANZA_CARCEL, Valor.cobroDeAlquileres, Valor.pagoTasasEImpuestos));
+                //bancarrotaJugador(jugadorActual());  en vez de mandarlo a bancarrota, añadimos pago pendiente y asi puede hipotecar o lo que sea
             }
         }
     }
@@ -763,7 +766,8 @@ public class Juego implements Comando {
                 "eliminar <id_trato>: elimina un trato que has propuesto\n" +
                 "estadísticas: muestra las estadísticas del juego \n" +
                 "estadísticas <nombre_jugador> \n" +
-                "ver: imprime el tablero \n";
+                "ver: imprime el tablero \n"+
+                "bancarrota: declarate en bancarrota y abandona la partida";
                 //AÑADIR TRATOS
         consola.imprimir(sb);
     }
@@ -784,9 +788,14 @@ public class Juego implements Comando {
             try {
                 analizarComando(texto); //Se realizan los comandos dados
                  }
+            catch (NoSolvente e){
+                consola.imprimir(e.getMessage());
+                e.solucionar(jugadorActual());  //anhade pagos pendientes al jugador
+            }
             catch(Excepcion e){
             consola.imprimir(e.getMessage());  //catcheamos aqui la expresion para que siga leyendo todos los msgs
         }
+
       }
     }
 

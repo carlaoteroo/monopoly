@@ -19,12 +19,14 @@ public class PropiedadSolar extends CasillaPropiedad {
     private float[] precios_alquiler;       //longitud 5 para los precios de compra, casa, hotel, piscina, pista de deporte
     private int nivel;                      // para saber si es casa, hotel....
     private int numCasas;
+    private float valor;
 
     //Constructor específico para solares
     public PropiedadSolar(String nombre, int posicion, float valor, Jugador duenho) {
         super(nombre, posicion, valor, duenho);
         this.edificios = new ArrayList<>();
         this.nivel = 0;
+        this.valor = valor;
         this.numCasas = 0;
         this.hipotecada = false;
         this.hipoteca = valor / 2;
@@ -55,6 +57,14 @@ public class PropiedadSolar extends CasillaPropiedad {
         return this.nivel;
     }
 
+    @Override  //creo que e asi
+    public float getValor(){
+        float valor_total = valor;
+        for(Edificio ed : this.edificios){
+            valor_total += ed.getPrecio_alquiler();
+        }
+        return valor_total;
+    }
 
     //Nivel: 0-Casa, 1-Hotel, 2-Piscina, 3-Deporte
     public float obtenerPrecioCompra(int nivel) {
@@ -380,13 +390,14 @@ public class PropiedadSolar extends CasillaPropiedad {
                 return true;
             } else {
                 //NO PUEDE PAGAR -> crear pago pendiente
-                actual.anhadirPagoPendiente(new Jugador.PagoPendiente(
+                NoSolvente e = new NoSolvente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre() + ". Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                e.anhadirPago(new Jugador.PagoPendiente(
                         this.getDuenho(),
                         alquiler,
                         Valor.cobroDeAlquileres,
                         Valor.pagoDeAlquileres
                 ));
-                throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre() + ". Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                throw e;
             }
         }
         return true;
