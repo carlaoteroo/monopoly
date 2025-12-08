@@ -39,6 +39,7 @@ public class Trato {
 
     public String mostrarTrato() {
         StringBuilder sb = new StringBuilder();
+        sb.append("Trato: ").append(id).append(": ");
         sb.append(jugadorRecibe.getNombre()).append(", ¿te doy ");
 
         //Lo que ofrece el que propone

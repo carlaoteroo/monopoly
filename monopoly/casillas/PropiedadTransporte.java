@@ -31,7 +31,7 @@ public class PropiedadTransporte extends CasillaPropiedad {
                         Valor.cobroDeAlquileres,
                         Valor.pagoDeAlquileres
                 ));
-                throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre() + "Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
+                throw new DineroInsuficiente(actual.getNombre() + " no puede pagar el alquiler de " + this.getNombre() + ". Prueba a hipotecar o vender edificios. Recuerda que puedes usar el comando 'bancarrota' para declararte en bancarrota y abandonar la partida.");
             }
         }
         return true;

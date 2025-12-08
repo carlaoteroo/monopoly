@@ -79,7 +79,6 @@ public class Juego implements Comando {
      */
     private void analizarComando(String comando) throws Excepcion {
         String[] palabras = comando.toLowerCase().split(" "); //Dividir por palabras
-        Casilla propiedad;
 
         switch (palabras[0]) {
             case "comandos" -> leerComandosArchivo();
@@ -249,8 +248,8 @@ public class Juego implements Comando {
 
     // Método que realiza las acciones asociadas al comando 'acabar turno'.
     public void acabarTurno() {
-        if(!this.tirado ||!this.solvente){
-            consola.imprimir("No se puede acabar el turno sin tirar o sin ser solvente");
+        if(!this.tirado){
+            consola.imprimir("No se puede acabar el turno sin tirar");
             return;
         }
 
@@ -266,6 +265,7 @@ public class Juego implements Comando {
         this.turno++;
         this.tirado = false;
         this.lanzamientos = 0;
+        this.solvente = true;
 
         consola.imprimir("El jugador actual es " + jugadorActual().getNombre());
         //MOSTRAR TRATOS AL NUEVO JUGADOR
@@ -418,7 +418,7 @@ public class Juego implements Comando {
     @Override
     public void listar(String[] palabras){
         if(palabras.length < 2)
-            throw new ArgumentoInvalido("Opción incorrecta en comando listar, usar 'jugadores' o 'enventa'");
+            throw new ArgumentoInvalido("Opción incorrecta en comando listar, usar 'jugadores', 'enventa' o 'tratos'");
 
         switch (palabras[1]) {
             case "jugadores" -> listarJugadores();
